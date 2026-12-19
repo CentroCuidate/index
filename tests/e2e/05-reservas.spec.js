@@ -115,6 +115,36 @@ test('reserva sin pagar de hace 3 días: no se borra, avisa y se puede cobrar', 
   await ctx.close();
 });
 
+test('eliminar una reserva sin pagar libera la plaza y borra sus datos', async ({ browser }) => {
+  const db = nuevaBD();
+  const viejo = new Date(Date.now() - 165 * 86400000).toISOString();
+  const att = 'req_1700000000001_cd34';
+  taller(db, 'w1', { date: '2026-07-08', time: '17:00', price: 20, sumupLink: 'https://pay.sumup.com/b2c/x',
+    attendees: { [att]: { status: 'pending_payment', requestId: att, createdAt: viejo } } });
+  db.set('centrocuidate/booking/cc/ocupadas/w1', 1);
+  db.set(`centrocuidate/booking/cc/attendeesPrivate/w1/${att}`, { name: 'Prueba Jesús', phone: '600444555' });
+  db.set(`centrocuidate/booking/cc/requests/${att}`, { id: att, status: 'pending_payment', paid: false, isWorkshop: true, workshopId: 'w1',
+    service: 'Taller Skin Care', date: '2026-07-08', time: '17:00', clientName: 'Prueba Jesús', clientPhone: '600444555', createdAt: viejo });
+  const ctx = await browser.newContext();
+  const page = await abrir(ctx, db);
+  await page.evaluate(() => openBookingRequests());
+  const tarjeta = page.locator(`.bk-card-wrap[data-req-id="${att}"]`);
+  await expect(tarjeta).toContainText('Pendiente de pago');
+  await tarjeta.locator('button', { hasText: 'Eliminar reserva' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${CAPTURAS}/35-eliminar-reserva.png` });
+  await tarjeta.locator('button', { hasText: 'Eliminar reserva' }).click();
+  await expect(page.locator('#modRoot')).toContainText('Prueba Jesús');
+  await page.locator('#modRoot .sbtn.dan').click();
+  await expect.poll(() => db.get(`centrocuidate/booking/cc/requests/${att}`), { timeout: 15000 }).toBeNull();
+  expect(db.get(`${WS}/w1/attendees/${att}`)).toBeNull();
+  expect(db.get(`centrocuidate/booking/cc/attendeesPrivate/w1/${att}`)).toBeNull();
+  await expect.poll(() => db.get('centrocuidate/booking/cc/ocupadas/w1')).toBe(0);
+  await expect(page.locator('.mdc-toast', { hasText: 'Reserva eliminada' })).toHaveCount(1);
+  await expect(page.locator(`.bk-card-wrap[data-req-id="${att}"]`)).toHaveCount(0);
+  expect(page.__errores).toEqual([]);
+  await ctx.close();
+});
+
 test('cancelar un taller con inscritas: conserva la lista y desaparece de la web', async ({ browser }) => {
   const db = nuevaBD();
   const att = 'req_1700000000001_cd34';

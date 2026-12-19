@@ -1,0 +1,30 @@
+# A23 · Comprueba cada PR (y cada cambio en main) con las mismas pruebas que se pasan a mano:
+# sintaxis de los scripts, pruebas unitarias y recorridos "como usuaria" con Firebase simulada.
+# No publica nada ni usa secretos.
+name: Verificar
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verificar -- --trace off
+      - name: Capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: test-results/capturas
+          retention-days: 7

@@ -56,18 +56,31 @@ self.addEventListener("fetch", function(e) {
   }
 });
 
-/* ── MENSAJES: programar notificaciones de recordatorio ── */
+/* ── MENSAJES: programar notificaciones de recordatorio ──
+   A19: un temporizador por id (reprogramar no duplica), nada a más de 24 días
+   (setTimeout no admite más de ~24,8 días y saltaría al instante) y se pueden cancelar. */
+var _temporizadores = {};
+var MAX_ESPERA = 24 * 86400000;
 self.addEventListener("message", function(e) {
-  if (!e.data || e.data.type !== "SCHEDULE_NOTIF") return;
   var d = e.data;
-  setTimeout(function() {
+  if (!d) return;
+  if (d.type === "CANCEL_NOTIF") {
+    if (_temporizadores[d.id]) { clearTimeout(_temporizadores[d.id]); delete _temporizadores[d.id]; }
+    return;
+  }
+  if (d.type !== "SCHEDULE_NOTIF") return;
+  var espera = typeof d.delay === "number" ? d.delay : 0;
+  if (espera < 0 || espera > MAX_ESPERA) return;
+  if (_temporizadores[d.id]) clearTimeout(_temporizadores[d.id]);
+  _temporizadores[d.id] = setTimeout(function() {
+    delete _temporizadores[d.id];
     self.registration.showNotification(d.title || "Centro Cuídate", {
       body: d.body || "Recordatorio",
       tag: "rem-" + d.id,
       requireInteraction: true,
       vibrate: [200, 100, 200]
     });
-  }, d.delay || 0);
+  }, espera);
 });
 
 /* ── CLICK EN NOTIFICACIÓN: abrir la app ── */

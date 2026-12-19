@@ -3131,6 +3131,9 @@ function showApp(user){
     FB_PATH = getUserPath(user.uid);
     FB_CONFIG_PATH = getUserConfigPath(user.uid);
     FB_STOCK_PATH = getUserStockPath(user.uid);
+    // Cambios hechos en este dispositivo que aún no han llegado a la nube
+    _syncSnap=null;
+    _syncLoadOutbox();
     // Load saved sede preference
     try{var savedSede=localStorage.getItem('ccuida_sede_'+user.uid.slice(0,8));if(savedSede&&SEDES[savedSede])activeSede=savedSede;}catch(e){}
     // CRÍTICO: cargar localStorage del usuario ANTES de Firebase.
@@ -3171,6 +3174,7 @@ function showApp(user){
             // luego trae más datos, se aplicarán; si trae menos, las guardias bloquearán
             // la regresión.
             _initialLoadComplete = true;
+            _syncResetSnap();
             dlog('[Startup] Datos locales cargados para uid='+user.uid.slice(0,8)+
               ', ventas='+(pSedeCC.ventas||[]).length+
               ', clientes='+(pSedeCC.clients||[]).length+
@@ -3301,12 +3305,20 @@ function loadUserDataFromFirebase(user, isBackgroundRefresh){
         d.products=makeDefault();
         showSyncBar('⚠️ Catálogo restaurado por defecto','warn');
       }
-      data=d;
-      if(d.customImgs&&typeof d.customImgs==='object'){
-        CUSTOM_IMGS=d.customImgs;
-        try{localStorage.setItem('ccuida_imgs',JSON.stringify(CUSTOM_IMGS));}catch(e){}
+      // Antes: data=d (lo de la nube sustituía todo, y una venta hecha sin
+      // conexión se perdía al reabrir). Ahora se aplican encima los cambios
+      // pendientes de la bandeja de salida.
+      if(_syncSnap&&_initialLoadComplete){
+        _syncAdopt(d);
+      }else{
+        data=_syncApply(d,_syncOutbox,false);
+        _syncResetSnap();
+        if(data.customImgs&&typeof data.customImgs==='object'){
+          CUSTOM_IMGS=data.customImgs;
+          try{localStorage.setItem('ccuida_imgs',JSON.stringify(CUSTOM_IMGS));}catch(e){}
+        }
+        _saveLocalRaw(JSON.stringify(data));
       }
-      save();
       // CRÍTICO: registrar la huella de datos remotos como protección.
       // SOLO actualizar si la nueva huella es MAYOR o IGUAL en cada métrica.
       // Si los datos remotos son menores que los que ya teníamos en local,
@@ -3342,6 +3354,7 @@ function loadUserDataFromFirebase(user, isBackgroundRefresh){
       };
       save();
       _initialLoadComplete = true; // ahora sí podemos escribir
+      _syncNeedCreate=true; // crear el documento solo si la nube sigue vacía
       fbSave();
       showSyncBar('\u2705 Cat\u00e1logo cargado en tu cuenta','ok');
     }
@@ -3349,7 +3362,7 @@ function loadUserDataFromFirebase(user, isBackgroundRefresh){
     var svcNames={};
     for(var i=0;i<data.products.length;i++)if(data.products[i].cat==='servicios')svcNames[data.products[i].name]=true;
     for(var k=0;k<SERVICIOS_DEFAULT.length;k++){
-      if(!svcNames[SERVICIOS_DEFAULT[k].name])data.products.push({id:uid(),name:SERVICIOS_DEFAULT[k].name,cat:'servicios',stock:-1,minStock:0,costPrice:0,sellPrice:SERVICIOS_DEFAULT[k].sellPrice,isService:true,sales:[]});
+      if(!svcNames[SERVICIOS_DEFAULT[k].name])data.products.push({id:_svcDefaultId(SERVICIOS_DEFAULT[k].name),name:SERVICIOS_DEFAULT[k].name,cat:'servicios',stock:-1,minStock:0,costPrice:0,sellPrice:SERVICIOS_DEFAULT[k].sellPrice,isService:true,sales:[]});
     }
     if(!data.sedes)data.sedes={cc:makeSedeData('')};
     if(!data.sedes.cc)data.sedes.cc=makeSedeData('');
@@ -3371,6 +3384,8 @@ function loadUserDataFromFirebase(user, isBackgroundRefresh){
     });
     setupFBListener();
     updateSedeUI();
+    // Si quedaron cambios sin subir (p. ej. ventas hechas sin conexión), subirlos ya
+    if(_syncOutbox.length)setTimeout(function(){fbSave();},300);
     // Marcar éxito: la nube respondió, actualizamos indicador
     _lastSyncAt=Date.now();
     _lastSaveError=null;
@@ -3855,15 +3870,8 @@ function _confirmRestore(sourceIdx){
           sedeFields.forEach(function(k){if(d[k]!==undefined){d.sedes.cc[k]=d[k];}});
         }
         if(!d.sedes.cc)d.sedes.cc=makeSedeData('');
-        data=d;
-        save();
-        fbSave();
         closeMod();
-        showToast('\u2705 Datos restaurados · '+s.ventas+' ventas recuperadas');
-        setTimeout(function(){
-          if(currentPage==='contabilidad')setContabSubTab('ventas');
-          else renderDashboard();
-        },500);
+        _restoreWithFeedback(d);
       }catch(e){
         showToast('\u26a0\uFE0F Error al restaurar: '+e.message);
       }
@@ -3876,7 +3884,9 @@ window._confirmRestore = _confirmRestore;
 window._renderRecoverySources = _renderRecoverySources;
 
 function doLogout(){
-  if(!confirm('¿Cerrar sesión?'))return;
+  if(_syncOutbox.length){
+    if(!confirm('⚠️ Hay '+_syncOutbox.length+' cambios de este dispositivo que aún NO se han subido a la nube.\n\nSi cierras sesión ahora se perderán.\n\nCancelar = esperar a que se suban (recomendado).\nAceptar = cerrar sesión igualmente.'))return;
+  } else if(!confirm('¿Cerrar sesión?'))return;
   // Clear all intervals and timers to prevent memory leaks
   if(_clockInterval){clearInterval(_clockInterval);_clockInterval=null;}
   if(_gcalSyncInterval){clearInterval(_gcalSyncInterval);_gcalSyncInterval=null;}
@@ -3897,6 +3907,8 @@ function doLogout(){
   _fbListenerPath=null;
   _fbListenerCallback=null;
   // Reset sync state
+  try{var _ok=_syncOutboxKey();if(_ok)localStorage.removeItem(_ok);}catch(e){}
+  _syncOutbox=[];_syncSnap=null;_syncNeedCreate=false;_syncAllowRegression=false;
   _pendingFbSave=false;
   _fbSaveRetries=0;
   _lastSyncAt=0;
@@ -4354,7 +4366,9 @@ function setupFBListener(){
   _fbListenerActive=true;
   _fbListenerPath=FB_PATH;
   _fbListenerCallback=function(snap){
-    if(fbSyncing)return;
+    // (Antes se ignoraba todo lo que llegaba mientras se guardaba y Firebase
+    // no lo volvía a enviar. Ahora es seguro procesarlo: los cambios
+    // pendientes se aplican encima.)
     // PROTECCIÓN CRÍTICA: el listener NO debe procesar snaps hasta que la
     // carga inicial haya terminado. Si llega un snap antes de que
     // loadUserData haya cargado los datos buenos, podría pisar `data` con
@@ -4391,49 +4405,13 @@ function setupFBListener(){
       }
       var hasAny=d.products||d.sedes||d._ts;
       if(!hasAny)return;
-      var localTs=data._ts||0;
-      var remoteTs=d._ts||0;
-      // FIX 9: antes descartábamos cualquier snap más viejo que el local.
-      // Eso era peligroso porque si el local quedaba "adelantado" por
-      // cualquier motivo (reloj desincronizado, cambios fantasma…),
-      // los snaps remotos legítimos se ignoraban PARA SIEMPRE.
-      // Ahora también comparamos un hash rápido del contenido: si el
-      // contenido es claramente distinto, aplicamos el snap aunque el
-      // timestamp no avance.
-      if(remoteTs<localTs-500){
-        // Heurística de divergencia: nº de productos, ventas y clientes
-        var lProds=(data.products||[]).length;
-        var rProds=(Array.isArray(d.products)?d.products.length:Object.keys(d.products||{}).length);
-        var lVentas=((data.sedes&&data.sedes.cc&&data.sedes.cc.ventas)||[]).length;
-        var rVentas=((d.sedes&&d.sedes.cc&&d.sedes.cc.ventas)||[]).length;
-        var lClients=((data.sedes&&data.sedes.cc&&data.sedes.cc.clients)||[]).length;
-        var rClients=((d.sedes&&d.sedes.cc&&d.sedes.cc.clients)||[]).length;
-        var divergence=Math.abs(lProds-rProds)+Math.abs(lVentas-rVentas)+Math.abs(lClients-rClients);
-        // Si el contenido es prácticamente igual y el remoto es más viejo, ignorar
-        if(divergence<=1){
-          dlog('[FBListener] snap descartado (más viejo y contenido similar)');
-          return;
-        }
-        // Si hay divergencia clara, aplicamos el snap remoto: significa que
-        // el local quedó desfasado y es prioritario unificar
-        console.warn('[FBListener] snap remoto más viejo pero contenido diverge ('+divergence+' diff). Aplicando.');
-      }
       // Preserve active sede preference across sync
       var prevSede=activeSede;
-      d=normalizeFBData(d);
-      // Ensure sedes structure survives sync
-      if(!d.sedes)d.sedes={cc:makeSedeData('')};
-      if(!d.sedes.cc)d.sedes.cc=makeSedeData('');
-      data=d;
+      var _changed=_syncAdopt(d);
       activeSede=prevSede;
-      if(d.customImgs&&typeof d.customImgs==='object'){
-        CUSTOM_IMGS=d.customImgs;
-        try{localStorage.setItem('ccuida_imgs',JSON.stringify(CUSTOM_IMGS));}catch(e){}
-      }
-      save();
       // Actualizar fingerprint: solo aumentar el "máximo conocido", nunca bajarlo.
       // Si llega un snap menor, no hay que rebajar el guard (sería peligroso).
-      var newFp=computeDataFingerprint(d);
+      var newFp=computeDataFingerprint(data);
       if(_remoteDataFingerprint&&newFp){
         ['products','ventas','clients','appointments','gastos','bonos'].forEach(function(k){
           if(newFp[k]>_remoteDataFingerprint[k])_remoteDataFingerprint[k]=newFp[k];
@@ -4443,25 +4421,13 @@ function setupFBListener(){
       }
       // Marcar como cargado por si el listener llega antes del once() inicial
       _initialLoadComplete=true;
-      updateSedeUI();
-      showPages();
-      if(currentPage==='inicio'){
-        if(_dashView==='comparativo')renderDashboardComparativo();
-        else renderDashboard();
+      // Solo se vuelve a pintar si algo cambió (si no, se perdería lo que la
+      // usuaria esté escribiendo en un formulario)
+      if(_changed){
+        updateSedeUI();
+        showPages();
+        _rerenderCurrentPage();
       }
-      else if(currentPage==='ventas')renderVentasList();
-      else if(currentPage==='stock')renderStock();
-      else if(currentPage==='contabilidad'){
-        if(contabSubTab==='gastos')renderGastos();
-        else setContabSubTab(contabSubTab||'ventas');
-      }
-      else if(currentPage==='reminders')renderReminders();
-      else if(currentPage==='settings')renderSettings();
-      else if(currentPage==='citas'){
-        if(citasActiveTab==='agenda')renderAgenda();
-        else if(citasActiveTab==='clientes')renderClientes();
-      }
-      else if(currentPage==='mas')renderMas();
       // Indicador discreto: actualizamos la fecha del último sync
       _lastSyncAt=Date.now();
       updateSyncIndicator();
@@ -4478,6 +4444,27 @@ function setupFBListener(){
   dlog('[FBListener] suscrito a',_fbListenerPath);
 }
 
+
+/* Vuelve a pintar la pantalla en la que está la usuaria. */
+function _rerenderCurrentPage(){
+  if(currentPage==='inicio'){
+    if(_dashView==='comparativo')renderDashboardComparativo();
+    else renderDashboard();
+  }
+  else if(currentPage==='ventas')renderVentasList();
+  else if(currentPage==='stock')renderStock();
+  else if(currentPage==='contabilidad'){
+    if(contabSubTab==='gastos')renderGastos();
+    else setContabSubTab(contabSubTab||'ventas');
+  }
+  else if(currentPage==='reminders')renderReminders();
+  else if(currentPage==='settings')renderSettings();
+  else if(currentPage==='citas'){
+    if(citasActiveTab==='agenda')renderAgenda();
+    else if(citasActiveTab==='clientes')renderClientes();
+  }
+  else if(currentPage==='mas')renderMas();
+}
 
 var _fbSaveTimer=null;
 function fbSaveDebounced(){
@@ -4499,6 +4486,8 @@ var _lastSaveError=null;      // último mensaje de error
 function updateSyncIndicator(){
   var el=document.getElementById('syncDot2');
   if(!el)return;
+  var _npend=(typeof _syncOutbox!=='undefined')?_syncOutbox.length:0;
+  var _pendTxt=_npend?(' · '+_npend+' cambios guardados en este dispositivo, pendientes de subir a la nube'):'';
   if(_lastSaveError){
     // Si el error es "Sin conexión a la nube" y no llevamos mucho tiempo así,
     // mostrar amarillo (conectando) en vez de rojo (error fatal).
@@ -4508,14 +4497,15 @@ function updateSyncIndicator(){
     if(isConnIssue && sinceLastSync<60000){
       // Hace <60s que estábamos OK — esto es transitorio, mostrar amarillo
       el.style.background='var(--gold2,#e8a82a)';
-      el.title=_lastSaveError+' (reintentando…)';
+      el.title=_lastSaveError+' (reintentando…)'+_pendTxt;
     } else {
       el.style.background='var(--red,#e84a2a)';
-      el.title='Error: '+_lastSaveError+'. Toca para diagnosticar.';
+      el.title='Error: '+_lastSaveError+'. Toca para diagnosticar.'+_pendTxt;
     }
   } else if(_pendingFbSave){
     el.style.background='var(--gold2,#e8a82a)';
-    el.title='Sincronizando con la nube…';
+    var _np=(typeof _syncOutbox!=='undefined')?_syncOutbox.length:0;
+    el.title=_np?(_np+' cambios guardados en este dispositivo, pendientes de subir a la nube'):'Sincronizando con la nube…';
   } else if(_lastSyncAt){
     el.style.background='var(--green,#2ecc8e)';
     var s=Math.round((Date.now()-_lastSyncAt)/1000);
@@ -4526,8 +4516,644 @@ function updateSyncIndicator(){
   }
 }
 
+/* SYNC:INICIO ══════════════════════════════════════════════════════
+   [SEC-06b] SINCRONIZACIÓN POR CAMBIOS (bandeja de salida)
+   Antes cada guardado subía el documento ENTERO y el último dispositivo
+   en guardar borraba lo que había hecho el otro. Además, una venta hecha
+   sin conexión se perdía al cerrar y reabrir la app. Ahora:
+   1) save() compara los datos con la última foto (_syncSnap) y apunta
+      los cambios en una bandeja de salida que se guarda en el
+      dispositivo. Cada cambio afecta a un registro concreto (por su id)
+      o a un campo de él.
+   2) fbSave() aplica esos cambios SOBRE lo que haya en la nube dentro
+      de una transacción, sin pisar lo que haya hecho otro dispositivo.
+   3) Al cargar o recibir datos de la nube, los cambios pendientes se
+      vuelven a aplicar encima y los datos se actualizan "en el sitio",
+      sin sustituir el objeto entero.
+   Aplicar dos veces el mismo cambio da el mismo resultado. Los cambios
+   que suman (stock) llevan marca de aplicado en _syncInc.
+   Este bloque no toca el DOM: lo prueban tests/unit con Node.
+══════════════════════════════════════════════════════════════════ */
+var _syncSnap=null;        // foto (JSON) de los datos tras el último registro de cambios
+var _syncOutbox=[];        // cambios pendientes de subir (persistidos en localStorage)
+var _syncSeq=0;            // número correlativo de cambio
+var _syncInFlight=null;    // promesa del guardado en curso
+var _syncAgain=false;      // hubo cambios mientras se guardaba
+var _syncLsFailed=false;   // no cabe la bandeja en el dispositivo
+var SYNC_SKIP_ROOT={_ts:1,_syncInc:1};
+var SYNC_INC_KEYS={stock:1};
+var SYNC_MARK_DAYS=21;
+
+/* Id fijo (derivado del nombre) para los servicios que la app añade sola:
+   así, si dos móviles los añaden a la vez, la nube los une en uno y no se duplican. */
+function _svcDefaultId(name){
+  return 'svc-'+String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+function _syncIsObj(v){return v!==null&&typeof v==='object'&&!Array.isArray(v);}
+function _syncClone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
+function _syncEq(a,b){
+  if(a===b)return true;
+  if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+  var aa=Array.isArray(a),ba=Array.isArray(b);
+  if(aa!==ba)return false;
+  if(aa){
+    if(a.length!==b.length)return false;
+    for(var i=0;i<a.length;i++)if(!_syncEq(a[i],b[i]))return false;
+    return true;
+  }
+  var ka=Object.keys(a),kb=Object.keys(b);
+  if(ka.length!==kb.length)return false;
+  for(var j=0;j<ka.length;j++){
+    var k=ka[j];
+    if(!Object.prototype.hasOwnProperty.call(b,k)||!_syncEq(a[k],b[k]))return false;
+  }
+  return true;
+}
+/* ¿Es una lista de registros con id único? */
+function _syncKeyed(a){
+  if(!a.length)return true;
+  var seen={};
+  for(var i=0;i<a.length;i++){
+    var x=a[i];
+    if(!_syncIsObj(x)||x.id===undefined||x.id===null||x.id==='')return false;
+    var k=String(x.id);
+    if(seen[k])return false;
+    seen[k]=1;
+  }
+  return true;
+}
+function _syncNewId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+function _syncLast(path){
+  for(var i=path.length-1;i>=0;i--)if(typeof path[i]==='string')return path[i];
+  return '';
+}
+
+/* Diferencias entre a (antes) y b (después) → lista de cambios. */
+function _syncDiff(a,b,path,ops){
+  if(_syncEq(a,b))return;
+  if(Array.isArray(a)&&Array.isArray(b)){
+    if(_syncKeyed(a)&&_syncKeyed(b)&&(a.length||b.length)){
+      var am={},bm={},i,k;
+      for(i=0;i<a.length;i++)am[String(a[i].id)]=a[i];
+      for(i=0;i<b.length;i++)bm[String(b[i].id)]=b[i];
+      for(i=0;i<a.length;i++){
+        k=String(a[i].id);
+        if(!bm[k])ops.push({o:'del',p:path.concat([{id:a[i].id}])});
+      }
+      for(i=0;i<b.length;i++){
+        k=String(b[i].id);
+        if(!am[k])ops.push({o:'set',p:path.concat([{id:b[i].id}]),v:_syncClone(b[i]),at:(i===0&&b.length>1)?0:-1});
+        else _syncDiff(am[k],b[i],path.concat([{id:b[i].id}]),ops);
+      }
+      // ¿Cambió el orden de los registros comunes?
+      var oa=[],ob=[];
+      for(i=0;i<a.length;i++)if(bm[String(a[i].id)])oa.push(String(a[i].id));
+      for(i=0;i<b.length;i++)if(am[String(b[i].id)])ob.push(String(b[i].id));
+      if(oa.join('\u0001')!==ob.join('\u0001')){
+        ops.push({o:'ord',p:path,v:b.map(function(x){return x.id;})});
+      }
+      return;
+    }
+    // Lista sin ids: se trata como bolsa de elementos (altas y bajas)
+    var ca={},cb={},s;
+    for(i=0;i<a.length;i++){s=JSON.stringify(a[i]);ca[s]=(ca[s]||0)+1;}
+    for(i=0;i<b.length;i++){s=JSON.stringify(b[i]);cb[s]=(cb[s]||0)+1;}
+    Object.keys(ca).forEach(function(s2){
+      for(var n=(cb[s2]||0);n<ca[s2];n++)ops.push({o:'mrm',p:path,v:JSON.parse(s2),i:_syncNewId()});
+    });
+    var added={};
+    for(i=0;i<b.length;i++){
+      s=JSON.stringify(b[i]);
+      added[s]=(added[s]||0)+1;
+      if(added[s]>(ca[s]||0))ops.push({o:'madd',p:path,v:_syncClone(b[i]),i:_syncNewId()});
+    }
+    return;
+  }
+  if(_syncIsObj(a)&&_syncIsObj(b)){
+    var keys={};
+    Object.keys(a).forEach(function(x){keys[x]=1;});
+    Object.keys(b).forEach(function(x){keys[x]=1;});
+    Object.keys(keys).forEach(function(key){
+      if(!path.length&&SYNC_SKIP_ROOT[key])return;
+      var p=path.concat([key]);
+      if(!Object.prototype.hasOwnProperty.call(b,key))ops.push({o:'del',p:p});
+      else if(!Object.prototype.hasOwnProperty.call(a,key))ops.push({o:'set',p:p,v:_syncClone(b[key])});
+      else _syncDiff(a[key],b[key],p,ops);
+    });
+    return;
+  }
+  var last=_syncLast(path);
+  if(typeof a==='number'&&typeof b==='number'&&isFinite(a)&&isFinite(b)){
+    if(SYNC_INC_KEYS[last]&&a>=0&&b>=0){ops.push({o:'inc',p:path,v:Math.round((b-a)*1000)/1000,i:_syncNewId()});return;}
+    if(/Counter$/.test(last)){ops.push({o:'max',p:path,v:b});return;}
+  }
+  ops.push({o:'set',p:path,v:_syncClone(b)});
+}
+
+/* Busca un registro por id dentro de una lista. */
+function _syncFind(arr,id){
+  var k=String(id);
+  for(var i=0;i<arr.length;i++){var x=arr[i];if(x&&typeof x==='object'&&String(x.id)===k)return i;}
+  return -1;
+}
+/* Convierte en lista un objeto de claves numéricas (formato de Firebase). */
+function _syncAsArr(holder,key){
+  var v=holder[key];
+  if(Array.isArray(v))return v;
+  if(v&&typeof v==='object'){
+    var ks=Object.keys(v).filter(function(x){return/^\d+$/.test(x);}).sort(function(x,y){return x-y;});
+    var arr=ks.map(function(x){return v[x];}).filter(function(x){return x!=null;});
+    holder[key]=arr;return arr;
+  }
+  return null;
+}
+/* Devuelve {c: contenedor, k: clave o {id}} del último tramo de la ruta. */
+function _syncWalk(doc,path,create){
+  var cur=doc;
+  for(var i=0;i<path.length-1;i++){
+    var seg=path[i],nxt=path[i+1];
+    if(typeof seg==='object'){
+      if(!Array.isArray(cur))return null;
+      var idx=_syncFind(cur,seg.id);
+      if(idx<0)return null;
+      cur=cur[idx];
+    }else{
+      if(cur===null||typeof cur!=='object'||Array.isArray(cur))return null;
+      if(typeof nxt==='object'){
+        if(cur[seg]==null){if(!create)return null;cur[seg]=[];}
+        var arr=_syncAsArr(cur,seg);
+        if(!arr)return null;
+        cur=arr;
+      }else{
+        if(cur[seg]==null||typeof cur[seg]!=='object'||Array.isArray(cur[seg])){
+          if(!create)return null;
+          if(cur[seg]!=null&&typeof cur[seg]==='object')return null; // no pisar listas
+          cur[seg]={};
+        }
+        cur=cur[seg];
+      }
+    }
+  }
+  return {c:cur,k:path[path.length-1]};
+}
+function _syncMarks(doc){
+  if(!_syncIsObj(doc._syncInc))doc._syncInc={};
+  return doc._syncInc;
+}
+/* Aplica una lista de cambios sobre doc (lo modifica y lo devuelve).
+   plain=true: sin marcas de aplicado (para poner al día los datos locales). */
+function _syncApply(doc,ops,plain){
+  for(var n=0;n<ops.length;n++){
+    var op=ops[n];
+    if(op.o==='all'){
+      var keep=doc._syncInc;
+      Object.keys(doc).forEach(function(k){delete doc[k];});
+      var v=_syncClone(op.v)||{};
+      Object.keys(v).forEach(function(k){doc[k]=v[k];});
+      if(keep&&!plain)doc._syncInc=keep;
+      continue;
+    }
+    var needsMark=!plain&&(op.o==='inc'||op.o==='madd'||op.o==='mrm');
+    if(needsMark&&_syncMarks(doc)[op.i])continue;
+    var isList=(op.o==='madd'||op.o==='mrm'||op.o==='ord');
+    var w;
+    if(isList){
+      if(!op.p.length)continue;
+      w=_syncWalk(doc,op.p,op.o==='madd');
+      if(!w||typeof w.k==='object'||w.c===null||typeof w.c!=='object'||Array.isArray(w.c))continue;
+      var holder=w.c,lk=w.k,list;
+      if(holder[lk]==null){if(op.o!=='madd')continue;holder[lk]=[];}
+      list=_syncAsArr(holder,lk);
+      if(!list)continue;
+      if(op.o==='madd'){list.push(_syncClone(op.v));}
+      else if(op.o==='mrm'){
+        var sv=JSON.stringify(op.v);
+        for(var r=0;r<list.length;r++){if(JSON.stringify(list[r])===sv){list.splice(r,1);break;}}
+      }else{
+        var pos={};op.v.forEach(function(id,ix){pos[String(id)]=ix;});
+        var inOrder=list.filter(function(x){return x&&pos[String(x.id)]!==undefined;}).sort(function(x,y){return pos[String(x.id)]-pos[String(y.id)];});
+        var rest=list.filter(function(x){return !(x&&pos[String(x.id)]!==undefined);});
+        list.length=0;
+        inOrder.concat(rest).forEach(function(x){list.push(x);});
+      }
+      if(needsMark)_syncMarks(doc)[op.i]=Date.now();
+      continue;
+    }
+    w=_syncWalk(doc,op.p,op.o==='set'||op.o==='max');
+    if(!w)continue;
+    var c=w.c,k=w.k;
+    if(typeof k==='object'){
+      if(!Array.isArray(c))continue;
+      var idx=_syncFind(c,k.id);
+      if(op.o==='del'){if(idx>=0)c.splice(idx,1);}
+      else if(op.o==='set'){
+        if(idx>=0)c[idx]=_syncClone(op.v);
+        else if(op.at===0)c.unshift(_syncClone(op.v));
+        else c.push(_syncClone(op.v));
+      }
+      continue;
+    }
+    if(Array.isArray(c))continue;
+    if(op.o==='del'){delete c[k];}
+    else if(op.o==='set'){c[k]=_syncClone(op.v);}
+    else if(op.o==='max'){var cv=Number(c[k])||0;c[k]=Math.max(cv,Number(op.v)||0);}
+    else if(op.o==='inc'){
+      if(typeof c[k]==='number'&&isFinite(c[k]))c[k]=Math.round((c[k]+op.v)*1000)/1000;
+      if(needsMark)_syncMarks(doc)[op.i]=Date.now();
+    }
+  }
+  return doc;
+}
+/* Borra marcas de aplicado antiguas. */
+function _syncPruneMarks(doc){
+  if(!_syncIsObj(doc._syncInc))return;
+  var lim=Date.now()-SYNC_MARK_DAYS*86400000;
+  Object.keys(doc._syncInc).forEach(function(k){if(!(doc._syncInc[k]>lim))delete doc._syncInc[k];});
+}
+/* Recuentos para la guardia de regresión. */
+function _syncCounts(d){
+  var cc=d&&d.sedes&&d.sedes.cc||{};
+  function n(x){return Array.isArray(x)?x.length:(x&&typeof x==='object'?Object.keys(x).length:0);}
+  return {ventas:n(cc.ventas),clients:n(cc.clients),appointments:n(cc.appointments),products:n(d&&d.products)};
+}
+/* ¿El resultado borra más de la mitad de alguna lista importante? */
+function _syncRegression(before,after){
+  var r=null;
+  [['ventas','ventas',5],['clients','clientes',5],['appointments','citas',5],['products','productos',10]].forEach(function(t){
+    if(r)return;
+    var b=before[t[0]],a=after[t[0]];
+    if(b>t[2]&&a<b*0.5)r=t[1]+' '+b+'→'+a;
+  });
+  return r;
+}
+/* Números de venta repetidos (dos dispositivos dieron el mismo número):
+   la venta que llega después recibe el siguiente número libre. */
+function _syncRenumber(doc,ops){
+  var renamed=[];
+  ops.forEach(function(op){
+    if(op.o!=='set'||op.p.length!==4||op.p[0]!=='sedes'||op.p[2]!=='ventas'||typeof op.p[3]!=='object')return;
+    var s=doc.sedes&&doc.sedes[op.p[1]];
+    if(!s||!Array.isArray(s.ventas))return;
+    var idx=_syncFind(s.ventas,op.p[3].id);
+    if(idx<0)return;
+    var v=s.ventas[idx],num=v&&v.ventaNum;
+    if(!num)return;
+    var dup=s.ventas.some(function(x,j){return j!==idx&&x&&x.ventaNum===num;});
+    if(!dup)return;
+    var m=/^(.*?)(\d+)$/.exec(String(num));
+    if(!m)return;
+    var used={};s.ventas.forEach(function(x){if(x&&x.ventaNum)used[x.ventaNum]=1;});
+    var c=Math.max(Number(s.ventaCounter)||1,1),nuevo;
+    do{nuevo=m[1]+String(c).padStart(m[2].length,'0');c++;}while(used[nuevo]);
+    s.ventaCounter=c;
+    v.ventaNum=nuevo;
+    // Los movimientos de stock de ESA venta (añadidos en este mismo lote)
+    var movIds={};
+    ops.forEach(function(o2){if(o2.o==='set'&&o2.p.length===2&&o2.p[0]==='stockMovements'&&typeof o2.p[1]==='object')movIds[String(o2.p[1].id)]=1;});
+    (Array.isArray(doc.stockMovements)?doc.stockMovements:[]).forEach(function(mv){
+      if(mv&&movIds[String(mv.id)]&&mv.ventaNum===num){
+        mv.ventaNum=nuevo;
+        if(typeof mv.note==='string')mv.note=mv.note.split(num).join(nuevo);
+      }
+    });
+    renamed.push({antes:num,despues:nuevo});
+  });
+  return renamed;
+}
+/* Prepara el documento para subirlo: quita imágenes locales (base64). */
+function _syncPrepareUpload(d){
+  if(d&&d.customImgs&&typeof d.customImgs==='object'){
+    var clean={};
+    Object.keys(d.customImgs).forEach(function(k){
+      var v=d.customImgs[k];
+      if(typeof v==='string'&&(v.indexOf('https://')===0||v.indexOf('http://')===0))clean[k]=v;
+    });
+    d.customImgs=clean;
+  }
+  return d;
+}
+/* Construye el documento a escribir a partir de lo que hay en la nube.
+   Devuelve undefined para abortar (la transacción no escribe nada). */
+function _syncBuildCommit(cur,ops,info,localFull){
+  info.abort=null;info.renamed=[];
+  var replaces=ops.some(function(o){return o.o==='all';});
+  var d;
+  if(cur===null||cur===undefined||typeof cur!=='object'){
+    if(!localFull){info.abort='nube-vacia';return undefined;}
+    d=_syncClone(localFull);
+  }else{
+    d=_syncClone(cur);
+    if(typeof normalizeFBData==='function')d=normalizeFBData(d);
+    var before=_syncCounts(d);
+    _syncApply(d,ops,false);
+    info.renamed=_syncRenumber(d,ops);
+    if(!replaces&&!(typeof _syncAllowRegression!=='undefined'&&_syncAllowRegression)){
+      var reg=_syncRegression(before,_syncCounts(d));
+      if(reg){info.abort='regresion';info.detalle=reg;return undefined;}
+    }
+  }
+  _syncPruneMarks(d);
+  d._ts=Date.now();
+  return _syncPrepareUpload(d);
+}
+
+/* ── Conexión con la app ── */
+var _syncNeedCreate=false;     // cuenta nueva: crear el documento en la nube
+var _syncAllowRegression=false;// la usuaria confirmó un borrado grande
+var _syncLastAutoBk=0;
+function _syncOutboxKey(){
+  var u=fbAuth&&fbAuth.currentUser;
+  return u?('ccuida_outbox_'+u.uid.slice(0,8)):null;
+}
+function _syncPersist(){
+  var k=_syncOutboxKey();if(!k)return true;
+  var val=_syncOutbox.length?JSON.stringify({seq:_syncSeq,ops:_syncOutbox}):null;
+  try{
+    if(val)localStorage.setItem(k,val);else localStorage.removeItem(k);
+    _syncLsFailed=false;return true;
+  }catch(e){
+    // Sin espacio: las copias automáticas locales son prescindibles
+    try{localStorage.removeItem('ccuida_autobackup');if(val)localStorage.setItem(k,val);_syncLsFailed=false;return true;}catch(e2){}
+    _syncLsFailed=true;
+    try{showSyncBar('⚠️ El móvil no tiene espacio para guardar los cambios pendientes. No cierres la app hasta que se suban.','err');}catch(e3){}
+    return false;
+  }
+}
+function _syncLoadOutbox(){
+  _syncOutbox=[];
+  var k=_syncOutboxKey();if(!k)return;
+  try{
+    var o=JSON.parse(localStorage.getItem(k)||'null');
+    if(o&&Array.isArray(o.ops)){_syncOutbox=o.ops;_syncSeq=Math.max(_syncSeq,Number(o.seq)||0);}
+  }catch(e){}
+  if(_syncOutbox.length)_pendingFbSave=true;
+}
+function _syncResetSnap(){
+  try{_syncSnap=JSON.parse(JSON.stringify(data));}catch(e){_syncSnap=null;}
+}
+function _syncPendingCount(){return _syncOutbox.length;}
+/* Guarda en el dispositivo sin apuntar cambios (los datos ya vienen de la nube). */
+function _saveLocalRaw(j){
+  var user=fbAuth&&fbAuth.currentUser;
+  var storageKey=user?(KEY+'_'+user.uid.slice(0,8)):KEY;
+  if(safeLsSet(storageKey,j))return true;
+  try{sessionStorage.setItem(storageKey,j);}catch(e){}
+  try{showSyncBar('⚠️ No queda espacio en el navegador para la copia local. Tus datos siguen en la nube.','warn');}catch(e2){}
+  return false;
+}
+/* Apunta en la bandeja los cambios hechos desde la última foto. */
+function _syncRecord(json){
+  if(!_initialLoadComplete)return 0;
+  var cur;
+  try{cur=JSON.parse(json!==undefined?json:JSON.stringify(data));}catch(e){return 0;}
+  if(!_syncSnap){_syncSnap=cur;return 0;}
+  var ops=[];
+  _syncDiff(_syncSnap,cur,[],ops);
+  _syncSnap=cur;
+  // Las imágenes guardadas solo en el dispositivo (base64) no se suben
+  ops=ops.filter(function(op){
+    if(op.p[0]!=='customImgs'||op.o==='del')return true;
+    if(op.p.length===1)return true;
+    return typeof op.v==='string'&&/^https?:\/\//.test(op.v);
+  });
+  if(!ops.length)return 0;
+  ops.forEach(function(op){op.n=++_syncSeq;});
+  Array.prototype.push.apply(_syncOutbox,ops);
+  _syncPersist();
+  _pendingFbSave=true;
+  try{updateSyncIndicator();}catch(e){}
+  // Si nadie pide subirlo, se sube solo en unos segundos
+  if(!_fbSaveTimer&&!_syncInFlight&&typeof fbSaveDebounced==='function')fbSaveDebounced();
+  return ops.length;
+}
+/* Pone al día los datos locales con lo que llega de la nube, sin perder
+   los cambios pendientes y sin sustituir el objeto data (los formularios
+   abiertos siguen apuntando a los mismos registros).
+   Devuelve true si algo cambió en pantalla. */
+function _syncAdopt(remote){
+  if(!remote||typeof remote!=='object')return false;
+  _syncRecord();
+  var target=_syncClone(remote);
+  if(typeof normalizeFBData==='function')target=normalizeFBData(target);
+  if(!target.sedes)target.sedes={cc:makeSedeData('')};
+  if(!target.sedes.cc)target.sedes.cc=makeSedeData('');
+  _syncApply(target,_syncOutbox,false);
+  // Imágenes solo locales (base64): se conservan
+  if(data&&data.customImgs&&typeof data.customImgs==='object'){
+    if(!target.customImgs||typeof target.customImgs!=='object')target.customImgs={};
+    Object.keys(data.customImgs).forEach(function(k){
+      var v=data.customImgs[k];
+      if(typeof v==='string'&&!/^https?:\/\//.test(v)&&!target.customImgs[k])target.customImgs[k]=v;
+    });
+  }
+  var cur=JSON.parse(JSON.stringify(data));
+  var patch=[];
+  _syncDiff(cur,target,[],patch);
+  ['_ts','_syncInc'].forEach(function(k){
+    if(!_syncEq(cur[k],target[k])){if(target[k]===undefined)delete data[k];else data[k]=_syncClone(target[k]);}
+  });
+  if(patch.length)_syncApply(data,patch,true);
+  var j=JSON.stringify(data);
+  _syncSnap=JSON.parse(j);
+  _saveLocalRaw(j);
+  if(data.customImgs&&typeof data.customImgs==='object'){
+    CUSTOM_IMGS=data.customImgs;
+    try{localStorage.setItem('ccuida_imgs',JSON.stringify(CUSTOM_IMGS));}catch(e){}
+  }
+  return patch.length>0;
+}
+/* Sustituye TODO (restaurar una copia). El cambio queda en la bandeja
+   hasta que la nube lo confirme, así que sobrevive a un cierre de la app. */
+function _syncReplaceAll(d){
+  d=_syncClone(d);
+  if(typeof normalizeFBData==='function')d=normalizeFBData(d);
+  if(!d.sedes){
+    d.sedes={cc:makeSedeData(d.userName||'')};
+    ['ventas','ventaCounter','cheques','clients','appointments','gastos','packBundles','objetivoMes','waitingList','bonos','promociones','userName'].forEach(function(k){if(d[k]!==undefined)d.sedes.cc[k]=d[k];});
+  }
+  if(!d.sedes.cc)d.sedes.cc=makeSedeData('');
+  data=d;
+  _syncOutbox=[{o:'all',v:_syncPrepareUpload(_syncClone(d)),n:++_syncSeq}];
+  _syncPersist();
+  var j=JSON.stringify(data);
+  _syncSnap=JSON.parse(j);
+  _saveLocalRaw(j);
+  _pendingFbSave=true;
+  // La guardia de "menos datos que antes" no debe frenar una restauración
+  _remoteDataFingerprint=computeDataFingerprint(data);
+  _syncAllowRegression=true;
+  if(data.customImgs&&typeof data.customImgs==='object')CUSTOM_IMGS=data.customImgs;
+}
+/* Lee la nube (SDK o REST, lo primero que responda). */
+function _syncReadCloud(ms){
+  return new Promise(function(resolve,reject){
+    var done=false,fails=0;
+    function ok(v){if(done)return;done=true;resolve(v);}
+    function ko(e){fails++;if(fails>=2&&!done){done=true;reject(e);}}
+    try{fbDB.ref(FB_PATH).once('value').then(function(s){ok(s.val());}).catch(ko);}catch(e){ko(e);}
+    fbRestGet(FB_PATH).then(ok).catch(ko);
+    setTimeout(function(){if(!done){done=true;reject(new Error('Sin respuesta de la nube'));}},ms||15000);
+  });
+}
+/* Restaura una copia y COMPRUEBA en la nube que ha quedado guardada. */
+function _syncRestoreAndVerify(d){
+  _syncReplaceAll(d);
+  var want=_syncCounts(data);
+  return fbSave().then(function(res){
+    if(!res||!res.ok)return {ok:false,local:true,motivo:(res&&res.motivo)||'sin respuesta'};
+    return _syncReadCloud(15000).then(function(cloud){
+      var got=_syncCounts(cloud||{});
+      var same=got.ventas===want.ventas&&got.clients===want.clients&&got.appointments===want.appointments;
+      return same?{ok:true,counts:got}:{ok:false,local:true,motivo:'la nube tiene '+got.clients+' clientes y '+got.ventas+' ventas'};
+    },function(e){return {ok:false,local:true,motivo:'no se pudo comprobar ('+((e&&e.message)||e)+')'};});
+  });
+}
+/* Guarda en la nube por transacción (SDK) con respaldo REST condicional. */
+function _syncRestTx(ops,localFull){
+  if(!fbAuth||!fbAuth.currentUser)return Promise.reject(new Error('Sin sesión'));
+  var tries=0;
+  function attempt(){
+    tries++;
+    return fbAuth.currentUser.getIdToken(false).then(function(token){
+      var url=fbRestUrl(FB_PATH)+'?auth='+encodeURIComponent(token);
+      return fetch(url,{method:'GET',headers:{'X-Firebase-ETag':'true'}}).then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        var etag=r.headers.get('ETag');
+        if(!etag)throw new Error('sin-etag');
+        return r.json().then(function(cur){
+          var info={};
+          var next=_syncBuildCommit(cur,ops,info,localFull);
+          if(next===undefined)return {ok:false,motivo:info.abort,detalle:info.detalle,regresion:info.abort==='regresion'};
+          return fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(next)}).then(function(r2){
+            if(r2.status===412&&tries<6)return attempt();
+            if(!r2.ok)throw new Error('HTTP '+r2.status);
+            return {ok:true,val:next,renamed:info.renamed,via:'REST'};
+          });
+        });
+      });
+    });
+  }
+  return attempt();
+}
+function _syncRun(ops,localFull,onLate){
+  return new Promise(function(resolve){
+    var done=false,restStarted=false,t1=null,t2=null;
+    function finish(r){
+      if(done){if(r&&r.ok&&onLate)onLate(r);return;}
+      done=true;clearTimeout(t1);clearTimeout(t2);resolve(r);
+    }
+    function startRest(){
+      if(restStarted||done||typeof fetch!=='function')return;
+      restStarted=true;
+      _syncRestTx(ops,localFull).then(function(r){if(r)finish(r);}).catch(function(e){
+        dlog('[sync] REST no disponible:',e&&(e.message||e));
+      });
+    }
+    var info={};
+    try{
+      fbDB.ref(FB_PATH).transaction(function(cur){
+        return _syncBuildCommit(cur,ops,info,localFull);
+      },function(err,committed,snap){
+        if(err){
+          var m=(err&&err.message)||String(err);
+          return finish({ok:false,motivo:m,permiso:/permission|denied/i.test(m)});
+        }
+        if(!committed)return finish({ok:false,motivo:info.abort||'abortado',detalle:info.detalle,regresion:info.abort==='regresion'});
+        finish({ok:true,val:snap?snap.val():null,renamed:info.renamed,via:'SDK'});
+      },false);
+    }catch(e){startRest();}
+    t1=setTimeout(startRest,6000);
+    t2=setTimeout(function(){finish({ok:false,motivo:'Sin respuesta de la nube',timeout:true});},25000);
+  });
+}
+function _syncDropUpTo(maxN){
+  _syncOutbox=_syncOutbox.filter(function(op){return op.n>maxN;});
+  _syncPersist();
+}
+function _syncCommit(){
+  if(_syncInFlight){_syncAgain=true;return _syncInFlight;}
+  _syncRecord();
+  if(!_syncOutbox.length&&!_syncNeedCreate){
+    _pendingFbSave=false;
+    try{updateSyncIndicator();}catch(e){}
+    return Promise.resolve({ok:true,vacio:true});
+  }
+  var ops=_syncOutbox.slice();
+  var maxN=ops.length?ops[ops.length-1].n:0;
+  var localFull=_syncPrepareUpload(_syncClone(data));
+  // Copia local de seguridad (como mucho cada 10 minutos)
+  if(Date.now()-_syncLastAutoBk>600000){
+    _syncLastAutoBk=Date.now();
+    try{
+      var _ab=[];try{_ab=JSON.parse(localStorage.getItem('ccuida_autobackup')||'[]');}catch(ex){}
+      _ab.unshift({ts:Date.now(),data:JSON.stringify(localFull)});
+      if(_ab.length>3)_ab=_ab.slice(0,3);
+      localStorage.setItem('ccuida_autobackup',JSON.stringify(_ab));
+    }catch(abErr){}
+  }
+  fbSyncing=true;_pendingFbSave=true;
+  try{updateSyncIndicator();}catch(e){}
+  var allowReg=_syncAllowRegression;
+  var p=_syncRun(ops,localFull,function(late){
+    _syncDropUpTo(maxN);
+    if(late.val)_syncAfterAdopt(_syncAdopt(late.val));
+  }).then(function(res){
+    fbSyncing=false;
+    if(res.ok){
+      _syncDropUpTo(maxN);
+      _syncNeedCreate=false;
+      if(allowReg)_syncAllowRegression=false;
+      _fbSaveRetries=0;_lastSaveError=null;_lastSyncAt=Date.now();
+      if(res.val)_syncAfterAdopt(_syncAdopt(res.val));
+      if(res.renamed&&res.renamed.length){
+        res.renamed.forEach(function(r){
+          showToast('ℹ️ Otro dispositivo ya había usado el número '+r.antes+'. Esta venta queda como '+r.despues+'.',7000);
+        });
+      }
+    }else if(res.regresion){
+      _lastSaveError='Guardado frenado por seguridad';
+      var msg='Los cambios pendientes borrarían muchos datos de la nube ('+(res.detalle||'')+').\n\n¿Lo has borrado tú a propósito?\n\nAceptar = sí, guardar el borrado.\nCancelar = no subir nada (tus datos de la nube no se tocan).';
+      if(typeof confirm==='function'&&confirm(msg)){
+        _syncAllowRegression=true;
+        setTimeout(fbSave,50);
+      }else{
+        showSyncBar('⚠️ Guardado frenado por seguridad: borraría '+(res.detalle||'muchos datos')+'. Tus cambios siguen en este dispositivo.','err');
+      }
+    }else{
+      _lastSaveError=res.permiso?('Permisos: '+res.motivo):(res.motivo||'Error al guardar');
+      _fbSaveRetries++;
+      var delays=[5000,15000,45000,120000,300000];
+      var d=delays[Math.min(_fbSaveRetries-1,delays.length-1)];
+      if(_fbSaveRetryTimer)clearTimeout(_fbSaveRetryTimer);
+      _fbSaveRetryTimer=setTimeout(function(){_fbSaveRetryTimer=null;fbSave();},d);
+    }
+    _pendingFbSave=_syncOutbox.length>0;
+    try{updateSyncIndicator();}catch(e){}
+    return res;
+  });
+  _syncInFlight=p.then(function(r){
+    _syncInFlight=null;
+    if(_syncAgain){_syncAgain=false;if(_syncOutbox.length)setTimeout(fbSave,50);}
+    return r;
+  },function(e){
+    _syncInFlight=null;fbSyncing=false;
+    return {ok:false,motivo:(e&&e.message)||String(e)};
+  });
+  return _syncInFlight;
+}
+/* Vuelve a pintar la pantalla actual tras recibir datos de la nube. */
+function _syncAfterAdopt(changed){
+  if(!changed)return;
+  try{_rerenderCurrentPage();}catch(e){console.warn('[sync] re-render:',e);}
+}
+/* SYNC:FIN */
+
+
 function fbSave(){
-  if(!fbDB||typeof firebase==='undefined') return Promise.resolve();
+  /* Sube los cambios pendientes (bandeja de salida) por transacción.
+     Devuelve SIEMPRE una promesa con {ok:true|false, motivo}: quien la
+     llame puede saber de verdad si se ha guardado en la nube. */
+  if(!fbDB||typeof firebase==='undefined') return Promise.resolve({ok:false,motivo:'Firebase no disponible'});
   if(!fbAuth||!fbAuth.currentUser){
     // Sesión no disponible — marcar como pendiente y reintentar cuando vuelva
     _pendingFbSave=true;
@@ -4539,151 +5165,20 @@ function fbSave(){
         fbSave();
       },5000);
     }
-    return Promise.resolve();
+    return Promise.resolve({ok:false,motivo:'Sin sesión'});
   }
-  // GUARDIA CRÍTICA 1: no escribir nada si la carga inicial no terminó.
-  // Sin esto, durante el arranque la app podría subir defaults vacíos y
-  // borrar las ventas/clientes guardados en Firebase.
+  // GUARDIA CRÍTICA: no escribir nada si la carga inicial no terminó.
   if(!_initialLoadComplete){
-    console.warn('[fbSave] BLOQUEADO — carga inicial no completa. Datos en memoria son defaults vacíos.');
-    return Promise.resolve();
-  }
-  // GUARDIA CRÍTICA 2: comparar tamaño actual con la huella inicial.
-  // Si los datos son SUSTANCIALMENTE menores (>50% menos en alguna lista),
-  // probablemente son defaults vacíos por algún bug. Abortar.
-  if(_remoteDataFingerprint){
-    var current=computeDataFingerprint(data);
-    var fp=_remoteDataFingerprint;
-    var threshold=0.5; // 50%
-    var safetyAbort=false;
-    var reason='';
-    // Solo verificar listas que tenían contenido previamente
-    if(fp.ventas>5 && current.ventas < fp.ventas*threshold){safetyAbort=true;reason='ventas '+fp.ventas+'→'+current.ventas;}
-    if(fp.clients>5 && current.clients < fp.clients*threshold){safetyAbort=true;reason='clientes '+fp.clients+'→'+current.clients;}
-    if(fp.appointments>5 && current.appointments < fp.appointments*threshold){safetyAbort=true;reason='citas '+fp.appointments+'→'+current.appointments;}
-    if(safetyAbort){
-      console.error('[fbSave] BLOQUEADO POR SEGURIDAD — regresión masiva detectada ('+reason+'). Si es intencional, exporta backup y restaura.');
-      showSyncBar('⚠️ Guardado bloqueado por seguridad — datos extraños','err');
-      _lastSaveError='Regresión detectada — guardado abortado';
-      updateSyncIndicator();
-      return Promise.resolve();
-    }
+    console.warn('[fbSave] BLOQUEADO — carga inicial no completa.');
+    return Promise.resolve({ok:false,motivo:'Carga inicial no completa'});
   }
   try{
-    fbSyncing = true;
-    _pendingFbSave=true;
-    updateSyncIndicator();
-    // WATCHDOG: si en 12s no resolvió ni rechazó, liberar fbSyncing.
-    // 12s es suficiente para set() normal en buena conexión, y evita esperas largas.
-    var _watchdog=setTimeout(function(){
-      if(fbSyncing){
-        console.warn('[fbSave] watchdog disparado — set() colgado, liberando fbSyncing');
-        fbSyncing=false;
-        _lastSaveError='Sin respuesta de la nube (12s)';
-        updateSyncIndicator();
-        // Reintentar con backoff exponencial (5s, 10s, 20s, 40s, max 60s)
-        _fbSaveRetries++;
-        var retryDelay=Math.min(5000*Math.pow(2,_fbSaveRetries-1),60000);
-        if(_fbSaveRetryTimer)clearTimeout(_fbSaveRetryTimer);
-        _fbSaveRetryTimer=setTimeout(function(){
-          _fbSaveRetryTimer=null;
-          fbSave();
-        },retryDelay);
-      }
-    },12000);
-    data._ts = Date.now();
-    var saveData=safeJsonClone(data, data);
-    var cleanImgs={};
-    Object.keys(saveData.customImgs||{}).forEach(function(k){
-      var v=saveData.customImgs[k];
-      if(v&&(v.startsWith('https://')||v.startsWith('http://')))cleanImgs[k]=v;
-    });
-    saveData.customImgs=cleanImgs;
-    var _payloadSize=JSON.stringify(saveData).length;
-    if(_payloadSize>8*1024*1024){
-      console.warn('[fbSave] Payload muy grande:',Math.round(_payloadSize/1024)+'KB');
-    }
-    // AUTO-BACKUP rolling
-    try{
-      var _abKey='ccuida_autobackup';
-      var _ab=[];try{_ab=JSON.parse(localStorage.getItem(_abKey)||'[]');}catch(ex){}
-      _ab.unshift({ts:Date.now(),data:JSON.stringify(saveData)});
-      if(_ab.length>3)_ab=_ab.slice(0,3);
-      localStorage.setItem(_abKey,JSON.stringify(_ab));
-    }catch(abErr){}
-    // ESTRATEGIA RACE: SDK + REST en paralelo. El primero que termine gana.
-    // El SDK websocket puede colgar; REST por HTTPS es más fiable.
-    var saveSettled=false;
-    function onSaveOK(via){
-      if(saveSettled)return;saveSettled=true;
-      dlog('[fbSave] OK vía',via);
-      clearTimeout(_watchdog);
-      fbSyncing = false;
-      _pendingFbSave=false;
-      _fbSaveRetries=0;
-      _lastSaveError=null;
-      _lastSyncAt=Date.now();
-      updateSyncIndicator();
-    }
-    function onSaveErr(via, e){
-      // Solo procesar el error si AMBAS vías han fallado
-      console.warn('[fbSave]',via,'falló:',e&&(e.message||e));
-      // Si ya está resuelto, ignorar
-      if(saveSettled)return;
-      // Si es error de permisos, fallar inmediatamente sin esperar la otra vía
-      var msg=(e&&e.message)||String(e);
-      if(/permission|401|403/i.test(msg)){
-        if(saveSettled)return;saveSettled=true;
-        clearTimeout(_watchdog);
-        fbSyncing = false;
-        _lastSaveError='Permisos: '+msg;
-        updateSyncIndicator();
-      }
-    }
-    // 1) Vía SDK
-    try{
-      fbDB.ref(FB_PATH).set(saveData).then(function(){onSaveOK('SDK');}).catch(function(e){onSaveErr('SDK',e);});
-    }catch(ex){onSaveErr('SDK',ex);}
-    // 2) Vía REST (en paralelo)
-    fbRestSet(FB_PATH, saveData).then(function(){onSaveOK('REST');}).catch(function(e){onSaveErr('REST',e);});
-
-    // Promesa que se resuelve cuando cualquiera tenga éxito; el watchdog cubre fallos
-    return new Promise(function(resolve){
-      var poll=setInterval(function(){
-        if(saveSettled){clearInterval(poll);resolve();}
-      },200);
-      // Watchdog seguro: si en 13s nada, parar y reintentar
-      setTimeout(function(){
-        clearInterval(poll);
-        if(!saveSettled){
-          saveSettled=true;
-          clearTimeout(_watchdog);
-          fbSyncing = false;
-          _lastSaveError='Sin respuesta de la nube';
-          updateSyncIndicator();
-          // Reintento exponencial
-          _fbSaveRetries++;
-          var delays=[5000,15000,45000,120000,300000];
-          var d=delays[Math.min(_fbSaveRetries-1,delays.length-1)];
-          if(_fbSaveRetryTimer)clearTimeout(_fbSaveRetryTimer);
-          _fbSaveRetryTimer=setTimeout(function(){
-            _fbSaveRetryTimer=null;
-            fbSave();
-          },d);
-        }
-        resolve();
-      },13000);
-    });
-    /* ─── Vía SDK clásica (sustituida por race anterior). Bloque desactivado.
-    return fbDB.ref(FB_PATH).set(saveData).then(function(){
-      // ... código antiguo desactivado
-    });
-    */
+    return _syncCommit();
   }catch(e){
     fbSyncing=false;
     _lastSaveError=(e&&e.message)||'Error desconocido';
     updateSyncIndicator();
-    return Promise.resolve();
+    return Promise.resolve({ok:false,motivo:_lastSaveError});
   }
 }
 
@@ -4840,7 +5335,8 @@ function forceFbReload(){
     showToast('No hay sesión activa');
     return Promise.resolve();
   }
-  if(!confirm('Esto reemplazará los datos locales por los de la nube. ¿Continuar?'))return Promise.resolve();
+  var _pend=_syncOutbox.length;
+  if(!confirm('Esto reemplazará los datos locales por los de la nube.'+(_pend?'\n\n⚠️ Hay '+_pend+' cambios de este dispositivo que aún no se han subido y SE PERDERÁN.':'')+'\n\n¿Continuar?'))return Promise.resolve();
   showToast('⏳ Descargando datos de la nube…');
   return fbDB.ref(FB_PATH).once('value').then(function(snap){
     var d=snap.val();
@@ -4848,8 +5344,10 @@ function forceFbReload(){
     d=normalizeFBData(d);
     if(!d.sedes)d.sedes={cc:makeSedeData('')};
     if(!d.sedes.cc)d.sedes.cc=makeSedeData('');
+    _syncOutbox=[];_syncPersist();
     data=d;
-    save();
+    _syncResetSnap();
+    _saveLocalRaw(JSON.stringify(data));
     _lastSyncAt=Date.now();
     _pendingFbSave=false;
     _lastSaveError=null;
@@ -5374,7 +5872,7 @@ var data={
   }catch(e){}
   // Ensure services
   var svcNames={};for(var i=0;i<data.products.length;i++)if(data.products[i].cat==='servicios')svcNames[data.products[i].name]=true;
-  for(var k=0;k<SERVICIOS_DEFAULT.length;k++){if(!svcNames[SERVICIOS_DEFAULT[k].name])data.products.push({id:uid(),name:SERVICIOS_DEFAULT[k].name,cat:'servicios',stock:-1,minStock:0,costPrice:0,sellPrice:SERVICIOS_DEFAULT[k].sellPrice,isService:true,sales:[]});}
+  for(var k=0;k<SERVICIOS_DEFAULT.length;k++){if(!svcNames[SERVICIOS_DEFAULT[k].name])data.products.push({id:_svcDefaultId(SERVICIOS_DEFAULT[k].name),name:SERVICIOS_DEFAULT[k].name,cat:'servicios',stock:-1,minStock:0,costPrice:0,sellPrice:SERVICIOS_DEFAULT[k].sellPrice,isService:true,sales:[]});}
   if(!data.transfers)data.transfers=[];
   if(!data.stockMovements)data.stockMovements=[];
   if(!data.sedes)data.sedes={cc:makeSedeData('')};
@@ -5393,12 +5891,10 @@ var data={
 
 function save(){
   var j;try{j=JSON.stringify(data);}catch(e){return;}
-  // Use user-specific localStorage key if logged in
-  var user=fbAuth&&fbAuth.currentUser;
-  var storageKey=user?(KEY+'_'+user.uid.slice(0,8)):KEY;
-  // safeLsSet hace try y, si la cuota está llena, limpia auto-backups antiguos
-  if(safeLsSet(storageKey,j))return;
-  try{sessionStorage.setItem(storageKey,j);}catch(e){}
+  // Primero se apuntan los cambios en la bandeja de salida (se guarda en el
+  // dispositivo y sobrevive a cerrar la app); después, la copia local.
+  try{_syncRecord(j);}catch(e){console.warn('[save] registro de cambios:',e);}
+  _saveLocalRaw(j);
 }
 
 /* [SEC-08] ═══ CLOCK & DATE ═══ */
@@ -5506,7 +6002,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.11.16-2149';
+var APP_BUILD='2026.12.19-1359';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -9003,7 +9499,7 @@ function renderSettings(){
     bh+='<div style="font-size:11px;color:var(--text2);margin-bottom:8px">Si ves datos vacíos o han desaparecido, usa este diagnóstico para localizar los datos en Firebase.</div>';
     bh+='<button id="recoveryLaunchBtn" type="button" style="padding:10px 16px;border-radius:var(--r-sm);border:none;background:var(--red);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent">&#128680; Recuperar datos perdidos</button>';
     bh+='</div>';
-    bh+='<div class="set-row"><div><div class="set-lbl">Backup est\u00e1ndar</div><div class="set-desc">JSON sin fotos \u00b7 '+((sd().clients||[]).length)+' clientes, '+((sd().ventas||[]).length)+' ventas</div></div><button onclick="downloadBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--green);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Backup</button></div>';
+    bh+='<div class="set-row"><div><div class="set-lbl">Descargar copia</div><div class="set-desc">Todo menos las fotos (también fichaje y reservas) \u00b7 '+((sd().clients||[]).length)+' clientes, '+((sd().ventas||[]).length)+' ventas</div></div><button onclick="downloadBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--green);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Backup</button></div>';
     bh+='<div class="set-row"><div><div class="set-lbl">\uD83D\uDD10 Backup cifrado</div><div class="set-desc">Protegido con contrase\u00f1a \u2014 nadie puede leerlo sin ella</div></div><button onclick="downloadEncryptedBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Cifrado</button></div>';
     bh+='<div class="set-row"><div><div class="set-lbl">Restaurar backup</div><div class="set-desc">Carga un fichero .json o .enc.json</div></div><label style="padding:8px 14px;border-radius:var(--r-sm);border:1.5px solid var(--amber);color:var(--amber);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0">&#11014; Restaurar<input type="file" accept=".json" style="display:none" onchange="restoreBackup(event)"></label></div>';
     // MEJORA J: Botón restaurar backup automático de Firebase
@@ -9693,11 +10189,16 @@ function showToast(msg,duration,actionCb,actionLabel){
   var t=document.createElement('div');
   // Calcular posición vertical en función de toasts ya visibles
   var existingToasts=document.querySelectorAll('.mdc-toast');
-  var offsetY=existingToasts.length*54; // cada toast ocupa ~46px + 8 separación
+  // Altura real de los avisos visibles (los largos ocupan varias líneas)
+  function _toastStackY(list,upto){var y=0;for(var k=0;k<upto;k++)y+=((list[k].offsetHeight||46)+8);return y;}
+  var offsetY=_toastStackY(existingToasts,existingToasts.length);
+  var _long=String(msg).length>48;
   t.style.cssText='position:fixed;bottom:calc(90px + var(--safe-b,20px) + '+offsetY+'px);left:50%;transform:translateX(-50%);background:#162616;color:#fff;padding:12px 20px;border-radius:30px;font-size:13px;font-weight:700;font-family:Nunito,sans-serif;z-index:500;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:fadeIn .2s ease;max-width:92vw;overflow:hidden;display:flex;align-items:center;gap:10px;transition:bottom .25s ease,opacity .3s ease';
   var txt=document.createElement('span');
   txt.textContent=msg;
   txt.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1';
+  // Los avisos largos se leen enteros (en varias líneas) en vez de cortarse con "…"
+  if(_long){txt.style.whiteSpace='normal';txt.style.lineHeight='1.35';t.style.whiteSpace='normal';t.style.borderRadius='18px';t.style.width='max-content';}
   t.appendChild(txt);
   // A6 ACCESIBILIDAD: anunciar a screen readers
   var srAnn=document.getElementById('sr-announce');
@@ -9717,7 +10218,7 @@ function showToast(msg,duration,actionCb,actionLabel){
       // Recolocar el resto al cerrar uno
       var remain=document.querySelectorAll('.mdc-toast');
       remain.forEach(function(r,idx){
-        r.style.bottom='calc(90px + var(--safe-b,20px) + '+(idx*54)+'px)';
+        r.style.bottom='calc(90px + var(--safe-b,20px) + '+_toastStackY(remain,idx)+'px)';
       });
     },300);
   }
@@ -9729,6 +10230,8 @@ function showToast(msg,duration,actionCb,actionLabel){
   t.className='mdc-toast';
   document.body.appendChild(t);
   if(duration>0)setTimeout(function(){removeToast(t);},duration);
+  t._cerrar=function(){removeToast(t);};
+  return t;
 }
 
 /* ══════════════════════════════════════════
@@ -15449,6 +15952,7 @@ function _runWeeklyAutoBackup(){
   var sizeKB = Math.round(serialized.length/1024);
   if(sizeKB > 4000){
     console.warn('[AutoBackup] payload demasiado grande:', sizeKB, 'KB. Omitiendo.');
+    showSyncBar('⚠️ La copia automática semanal no se ha podido hacer: tus datos pesan '+sizeKB+' KB. Descarga una copia desde Ajustes.','warn');
     return;
   }
   dlog('[AutoBackup] payload size:', sizeKB, 'KB');
@@ -15567,12 +16071,7 @@ function openRestoreAutoBackupModal(){
       _backupBeforeRestore(function(){
         // Aplicar el backup restaurado
         try{
-          Object.keys(data).forEach(function(k){delete data[k];});
-          Object.keys(backup.data).forEach(function(k){data[k] = backup.data[k];});
-          save();
-          fbSave();
-          showToast('✓ Backup restaurado. Recargando…', 3500);
-          setTimeout(function(){location.reload();}, 1500);
+          _restoreWithFeedback(backup.data);
         }catch(e){
           console.error('Restore failed:', e);
           showToast('❌ Error al restaurar: '+e.message, 8000);
@@ -15721,66 +16220,135 @@ try{window.bindClientPicker = bindClientPicker;}catch(e){}
 try{window.getClientPickerValue = getClientPickerValue;}catch(e){}
 try{window.setClientPickerValue = setClientPickerValue;}catch(e){}
 
-function downloadBackup(){
-  // Deep copy and strip photos/voice notes to keep backup manageable
+/* Lee una ruta de la nube con tiempo límite (SDK o REST). Nunca falla:
+   devuelve {ok,val} o {ok:false,error}. */
+function _readPathSafe(path,ms){
+  return new Promise(function(resolve){
+    var done=false,fails=0;
+    function ok(v){if(done)return;done=true;resolve({ok:true,val:v});}
+    function ko(e){fails++;if(fails>=2&&!done){done=true;resolve({ok:false,error:(e&&e.message)||String(e)});}}
+    try{fbDB.ref(path).once('value').then(function(s){ok(s.val());}).catch(ko);}catch(e){ko(e);}
+    try{fbRestGet(path).then(ok).catch(ko);}catch(e){ko(e);}
+    setTimeout(function(){if(!done){done=true;resolve({ok:false,error:'sin respuesta'});}},ms||8000);
+  });
+}
+/* Prepara la copia COMPLETA: datos de la app (sin fotos), dietas, fichaje,
+   stock, configuración sin claves y reservas (incluidas las inscritas). */
+function _buildFullBackup(){
   var dataClean=safeJsonClone(data);
-  if(!dataClean){showToast('❌ Error preparando backup');return;}
+  if(!dataClean)return Promise.reject(new Error('Error preparando la copia'));
   delete dataClean.customImgs;
+  delete dataClean._syncInc;
   if(dataClean.sedes){
     Object.keys(dataClean.sedes).forEach(function(sid){
-      (dataClean.sedes[sid].clients||[]).forEach(function(c){delete c.photos;delete c.voiceNotes;delete c.diets;});
+      (dataClean.sedes[sid].clients||[]).forEach(function(c){delete c.photos;delete c.voiceNotes;});
     });
   }
-  var backup={exportDate:new Date().toISOString(),version:'ccuida_v6',activeSede:activeSede,note:'Fotos y dietas excluidas. Exporta el JSON completo manualmente si las necesitas.',data:dataClean};
-  var json=JSON.stringify(backup,null,2);
-  var a=document.createElement('a');
-  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(json);
-  a.setAttribute('download','mdcleiva_backup_'+new Date().toISOString().slice(0,10)+'.json');
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){document.body.removeChild(a);},300);
-  var sizeKB=Math.round(json.length/1024);
-  showToast('\u2713 Backup descargado \u00b7 '+sizeKB+'KB');
+  var backup={exportDate:new Date().toISOString(),version:'ccuida_v6',activeSede:activeSede,
+    note:'Copia completa de Centro Cuídate. Las fotos de las clientas no se incluyen por tamaño. "extra" guarda fichaje, stock, configuración (sin claves) y reservas; al restaurar solo se recuperan los datos de la app ("data").',
+    data:dataClean,extra:{}};
+  var user=fbAuth&&fbAuth.currentUser;
+  if(!user||!fbDB)return Promise.resolve(backup);
+  var base='centrocuidate/users/'+user.uid+'/';
+  var bk='centrocuidate/booking/'+(activeSede||'cc')+'/';
+  var parts=[['jornada',base+'jornada'],['stock',base+'stock'],['config',base+'config'],
+    ['bookingConfig',bk+'config'],['workshops',bk+'workshops'],['attendeesPrivate',bk+'attendeesPrivate'],['requests',bk+'requests']];
+  return Promise.all(parts.map(function(p){return _readPathSafe(p[1],8000);})).then(function(res){
+    var faltan=[];
+    res.forEach(function(r,i){
+      var k=parts[i][0];
+      if(!r.ok){faltan.push(k);return;}
+      var v=r.val;
+      if(k==='config'&&v&&typeof v==='object'){
+        v=safeJsonClone(v)||{};
+        Object.keys(v).forEach(function(x){if(/key|secret|token|pass/i.test(x))delete v[x];});
+      }
+      backup.extra[k]=v;
+    });
+    if(faltan.length)backup.extraMissing=faltan;
+    return backup;
+  });
+}
+function _markBackupDone(){
+  try{localStorage.setItem('ccuida_last_backup',new Date().toISOString().slice(0,10));}catch(e){}
+}
+function downloadBackup(){
+  showToast('\u23f3 Preparando la copia completa\u2026',4000);
+  return _buildFullBackup().then(function(backup){
+    var json=JSON.stringify(backup,null,2);
+    var blob=new Blob([json],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;
+    a.setAttribute('download','centrocuidate_copia_'+new Date().toISOString().slice(0,10)+'.json');
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
+    _markBackupDone();
+    var sizeKB=Math.round(json.length/1024);
+    var aviso=backup.extraMissing?(' · sin conexión no se incluyó: '+backup.extraMissing.join(', ')):'';
+    showToast('\u2713 Copia descargada \u00b7 '+sizeKB+' KB'+aviso,aviso?8000:4000);
+  }).catch(function(e){showToast('\u274c No se pudo preparar la copia: '+((e&&e.message)||e),6000);});
+}
+/* Restaura una copia, la sube y comprueba en la nube que ha quedado.
+   Solo dice "restaurada" si la nube lo confirma. */
+function _restoreWithFeedback(d){
+  var _espera=showToast('\u23f3 Restaurando la copia y subiéndola a la nube\u2026 (no cierres la app)',0);
+  return _syncRestoreAndVerify(d).then(function(r){
+    try{if(_espera&&_espera._cerrar)_espera._cerrar();}catch(e){}
+    try{invalidateCliCache();}catch(e){}
+    try{updateSedeUI();showPages();goPage('inicio');}catch(e){}
+    if(r.ok){
+      showToast('\u2713 Copia restaurada y comprobada en la nube · '+r.counts.clients+' clientes, '+r.counts.ventas+' ventas',7000);
+    }else{
+      showToast('\u26a0\ufe0f La copia está restaurada en este dispositivo, pero aún NO en la nube ('+r.motivo+'). Se subirá sola cuando haya conexión. No cierres sesión.',12000);
+    }
+    return r;
+  },function(e){
+    try{if(_espera&&_espera._cerrar)_espera._cerrar();}catch(x){}
+    showToast('\u26a0\ufe0f No se pudo restaurar la copia: '+((e&&e.message)||e),10000);
+    return {ok:false,motivo:String((e&&e.message)||e)};
+  });
+}
+/* Comprueba que un objeto parece una copia de Centro Cuídate y devuelve sus datos. */
+function _backupDataFrom(b){
+  var d=(b&&b.data)||b;
+  if(typeof d!=='object'||d===null)throw new Error('Formato JSON inválido');
+  if(!d.sedes&&!d.products&&!d.clients&&!d.ventas)throw new Error('No parece una copia de Centro Cuídate');
+  if(b.version&&!String(b.version).startsWith('ccuida'))throw new Error('Versión no reconocida: '+b.version);
+  return d;
+}
+function _isEncryptedBackup(o){
+  return !!(o&&typeof o==='object'&&o.v===1&&Array.isArray(o.salt)&&Array.isArray(o.iv)&&Array.isArray(o.data));
 }
 function restoreBackup(e){
-  var file=e.target.files[0];if(!file)return;
-  if(!confirm('\u00bfRestaurar backup? Esto sobreescribirá todos los datos actuales.'))return;
+  var input=e.target;
+  var file=input.files[0];if(!file)return;
   var r=new FileReader();
   r.onload=function(ev){
-    try{
-      var b=JSON.parse(ev.target.result);
-      var d=b.data||b;
-      // M2: validar estructura mínima antes de restaurar
-      if(typeof d!=='object'||d===null)throw new Error('Formato JSON inválido');
-      if(!d.sedes&&!d.products&&!d.clients&&!d.ventas)throw new Error('No parece un backup válido de MDC Leiva');
-      if(b.version&&!String(b.version).startsWith('ccuida'))throw new Error('Versión no reconocida: '+b.version);
-      d=normalizeFBData(d);
-      data=d;save();
-      var nCli=((d.sedes&&d.sedes.cc&&d.sedes.cc.clients)||[]).length;
-      var nV=((d.sedes&&d.sedes.cc&&d.sedes.cc.ventas)||[]).length;
-      // FIX: esperar a que Firebase confirme la escritura ANTES de recargar.
-      // Antes se hacía fbSave() + setTimeout(reload, 1500), pero fbSave() es
-      // asíncrona y con muchos datos puede tardar más de 1.5s. Si el reload
-      // ocurría antes, Firebase quedaba con los datos viejos y al recargar
-      // loadUserData los cargaba y machacaba el backup en localStorage.
-      showToast('\u23f3 Subiendo backup a la nube\u2026 (no cierres la app)');
-      var _saveP=fbSave();
-      // fbSave puede devolver undefined si no hay conexión Firebase
-      if(_saveP&&typeof _saveP.then==='function'){
-        _saveP.then(function(){
-          showToast('\u2713 Backup restaurado · '+nCli+' clientes, '+nV+' ventas');
-          setTimeout(function(){window.location.reload();},1200);
-        }).catch(function(err){
-          // No recargamos: localStorage tiene los datos buenos. Avisamos al usuario.
-          showToast('\u26a0\ufe0f Error subiendo a Firebase: '+(err&&err.message||err)+'. Datos guardados en local. Reintenta más tarde.',8000);
-        });
-      } else {
-        // Sin Firebase: confiar en localStorage y recargar
-        showToast('\u2713 Backup restaurado en local · '+nCli+' clientes, '+nV+' ventas');
-        setTimeout(function(){window.location.reload();},1500);
-      }
-    }catch(err){showToast('\u26a0\ufe0f Error al restaurar: '+err.message);}
+    try{input.value='';}catch(x){}
+    var b;
+    try{b=JSON.parse(ev.target.result);}catch(err){showToast('\u26a0\ufe0f El archivo no es una copia válida (no es JSON).',6000);return;}
+    // Copia cifrada: pedir la contraseña y descifrar
+    if(_isEncryptedBackup(b)){
+      var pass=prompt('Esta copia está cifrada. Escribe su contraseña:');
+      if(!pass)return;
+      decryptBackup(b,pass).then(function(json){
+        var d=_backupDataFrom(JSON.parse(json));
+        _confirmAndRestore(d);
+      }).catch(function(){showToast('\u26a0\ufe0f Contraseña incorrecta o archivo dañado',6000);});
+      return;
+    }
+    try{_confirmAndRestore(_backupDataFrom(b));}
+    catch(err){showToast('\u26a0\ufe0f Error al restaurar: '+err.message,6000);}
   };
   r.readAsText(file);
+}
+function _confirmAndRestore(d){
+  var cc=(d.sedes&&d.sedes.cc)||d;
+  var nCli=(Array.isArray(cc.clients)?cc.clients:Object.keys(cc.clients||{})).length;
+  var nV=(Array.isArray(cc.ventas)?cc.ventas:Object.keys(cc.ventas||{})).length;
+  if(!confirm('¿Restaurar esta copia?\n\nContiene '+nCli+' clientes y '+nV+' ventas.\n\nSustituirá TODOS los datos actuales, en este dispositivo y en la nube.'))return;
+  _restoreWithFeedback(d);
 }
 
 /* ── F18: Exportar TODAS las citas a .ics (Google Calendar) ── */
@@ -18633,8 +19201,7 @@ function initPullToRefresh(){
         fbDB.ref(FB_PATH).once('value').then(function(snap){
           var d=snap.val();
           if(d&&typeof d==='object'){
-            d=normalizeFBData(d);
-            data=d;save();
+            _syncAdopt(d);
             invalidateCliCache();
             goPage(currentPage);
             if(isGcalConnected()){
@@ -19331,24 +19898,20 @@ function initSessionTimeout(){
    [SEC-92] ENCRYPTED BACKUP (#23)
    ══════════════════════════════════════════ */
 async function downloadEncryptedBackup(){
-  var pass=prompt('Contraseña para cifrar el backup (guárdala bien):');
-  if(!pass||pass.length<4){showToast('\u26a0\uFE0F Contraseña demasiado corta');return;}
-  var dataClean=safeJsonClone(data);
-  if(!dataClean){showToast('❌ Error preparando backup');return;}
-  delete dataClean.customImgs;
-  if(dataClean.sedes)Object.keys(dataClean.sedes).forEach(function(sid){
-    (dataClean.sedes[sid].clients||[]).forEach(function(c){delete c.photos;delete c.diets;});
-  });
-  var json=JSON.stringify(dataClean);
+  var pass=prompt('Contraseña para cifrar la copia (guárdala bien: sin ella no se puede abrir):');
+  if(!pass)return;
+  if(pass.length<8){showToast('\u26a0\uFE0F La contraseña debe tener al menos 8 caracteres',5000);return;}
   try{
-    var enc=await encryptBackup(json,pass);
+    var backup=await _buildFullBackup();
+    var enc=await encryptBackup(JSON.stringify(backup),pass);
     var blob=new Blob([JSON.stringify(enc)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    a.href=url;a.download='mdcleiva_secure_'+new Date().toISOString().slice(0,10)+'.enc.json';
+    a.href=url;a.download='centrocuidate_copia_cifrada_'+new Date().toISOString().slice(0,10)+'.enc.json';
     document.body.appendChild(a);a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
-    showToast('\uD83D\uDD10 Backup cifrado descargado');
+    _markBackupDone();
+    showToast('\uD83D\uDD10 Copia cifrada descargada');
   }catch(e){showToast('Error al cifrar: '+e.message,5000);}
 }
 
@@ -19382,15 +19945,12 @@ async function importEncryptedBackup(file){
   reader.onload=async function(ev){
     var pass=prompt('Contraseña del backup cifrado:');
     if(!pass)return;
+    var d;
     try{
       var json=await decryptBackup(ev.target.result,pass);
-      var bk=JSON.parse(json);
-      var d=bk.data||bk;
-      d=normalizeFBData(d);
-      data=d;save();fbSave();
-      goPage('inicio');
-      showToast('\u2713 Backup restaurado correctamente');
-    }catch(e){showToast('\u26a0\uFE0F Contrase\u00f1a incorrecta o archivo corrupto',5000);}
+      d=_backupDataFrom(JSON.parse(json));
+    }catch(e){showToast('\u26a0\uFE0F Contrase\u00f1a incorrecta o archivo corrupto',5000);return;}
+    _confirmAndRestore(d);
   };
   reader.readAsText(file);
 }
@@ -21729,55 +22289,26 @@ function refreshFromFirebase(reason){
     if(!d||typeof d!=='object')return;
     var hasAny=d.products||d.sedes||d._ts;
     if(!hasAny)return;
-    var localTs=data._ts||0;
-    var remoteTs=d._ts||0;
-    // Aplicar si el remoto es más nuevo, o si hay divergencia clara
-    var lProds=(data.products||[]).length;
-    var rProds=(Array.isArray(d.products)?d.products.length:Object.keys(d.products||{}).length);
-    var lVentas=((data.sedes&&data.sedes.cc&&data.sedes.cc.ventas)||[]).length;
-    var rVentas=((d.sedes&&d.sedes.cc&&d.sedes.cc.ventas)||[]).length;
-    var lClients=((data.sedes&&data.sedes.cc&&data.sedes.cc.clients)||[]).length;
-    var rClients=((d.sedes&&d.sedes.cc&&d.sedes.cc.clients)||[]).length;
-    var divergence=Math.abs(lProds-rProds)+Math.abs(lVentas-rVentas)+Math.abs(lClients-rClients);
-    var shouldApply=(remoteTs>localTs+500)||(divergence>0&&!_pendingFbSave);
-    if(!shouldApply){
+    // Misma guardia que la escucha: no aceptar una nube con muchos menos datos
+    if(_remoteDataFingerprint){
+      var rc=_syncCounts(d),fp=_remoteDataFingerprint;
+      if((fp.ventas>5&&rc.ventas<fp.ventas*0.5)||(fp.clients>5&&rc.clients<fp.clients*0.5)){
+        console.error('[refreshFromFirebase] BLOQUEADO — la nube trae muchos menos datos. Ignorando.');
+        return;
+      }
+    }
+    var prevSede=activeSede;
+    var changed=_syncAdopt(d);
+    activeSede=prevSede;
+    _lastSyncAt=Date.now();
+    updateSyncIndicator();
+    if(!changed){
       dlog('[refreshFromFirebase] sin cambios — local y nube coinciden');
       return;
     }
-    dlog('[refreshFromFirebase] aplicando snap remoto (divergencia:'+divergence+', remoteTs>localTs:'+(remoteTs>localTs)+')');
-    var prevSede=activeSede;
-    d=normalizeFBData(d);
-    if(!d.sedes)d.sedes={cc:makeSedeData('')};
-    if(!d.sedes.cc)d.sedes.cc=makeSedeData('');
-    data=d;
-    activeSede=prevSede;
-    if(d.customImgs&&typeof d.customImgs==='object'){
-      CUSTOM_IMGS=d.customImgs;
-      try{localStorage.setItem('ccuida_imgs',JSON.stringify(CUSTOM_IMGS));}catch(e){}
-    }
-    save();
-    _lastSyncAt=Date.now();
-    updateSyncIndicator();
     updateSedeUI();
     showPages();
-    // Re-renderizar la vista actual
-    if(currentPage==='inicio'){
-      if(_dashView==='comparativo')renderDashboardComparativo();
-      else renderDashboard();
-    }
-    else if(currentPage==='ventas')renderVentasList();
-    else if(currentPage==='stock')renderStock();
-    else if(currentPage==='contabilidad'){
-      if(contabSubTab==='gastos')renderGastos();
-      else setContabSubTab(contabSubTab||'ventas');
-    }
-    else if(currentPage==='reminders')renderReminders();
-    else if(currentPage==='settings')renderSettings();
-    else if(currentPage==='citas'){
-      if(citasActiveTab==='agenda')renderAgenda();
-      else if(citasActiveTab==='clientes')renderClientes();
-    }
-    else if(currentPage==='mas')renderMas();
+    _rerenderCurrentPage();
     if(reason==='visibility')showToast('🔄 Datos actualizados',1800);
   }).catch(function(e){
     console.warn('[refreshFromFirebase] error:',e);

@@ -465,7 +465,7 @@ body{
 .cs-num{flex:1;text-align:center;font-size:18px;font-weight:700;letter-spacing:-.5px}
 .cs-num.z{color:var(--red)}.cs-num.l{color:var(--amber)}.cs-num.k{color:var(--green-dark)}.cs-num.svc{color:var(--teal)}
 .cs-edit{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cs-cart{width:32px;height:32px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--btn-g1),var(--btn-g2));color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-green);transition:transform var(--dur-fast) var(--ease-spring);-webkit-user-select:none;user-select:none}
+.cs-cart{width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--btn-g1),var(--btn-g2));color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-green);transition:transform var(--dur-fast) var(--ease-spring);-webkit-user-select:none;user-select:none}
 .cs-cart:active{transform:scale(.88)}
 .cs-cart.in-cart{background:linear-gradient(135deg,var(--coral),var(--coral-dark));box-shadow:var(--shadow-coral)}
 
@@ -1251,6 +1251,27 @@ a.wa-direct{-webkit-touch-callout:none}
 .appt-confirm-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--r-pill);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
 .appt-confirm-badge.confirmed{background:rgba(37,211,102,.18);color:#0d6e4b}
 .appt-confirm-badge.cancelled{background:rgba(232,64,42,.15);color:var(--red)}
+.guia-primer-uso{background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-lg,16px);padding:14px 16px;margin:12px 18px 0;box-shadow:var(--shadow-sm,none)}
+.guia-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.guia-tit{font-size:15px;font-weight:800;color:var(--text);margin:0}
+.guia-cerrar{width:44px;height:44px;border:none;background:transparent;color:var(--text3);font-size:22px;cursor:pointer;border-radius:50%}
+.guia-pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.guia-paso{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.guia-num{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text);font-size:12px;font-weight:800;flex-shrink:0}
+.guia-paso.hecho .guia-num{background:var(--btn-g1);color:#fff}
+.guia-paso.hecho .guia-txt{color:var(--text3);text-decoration:line-through}
+.guia-txt{flex:1;min-width:150px;font-size:13px;font-weight:600;color:var(--text)}
+.guia-btn{min-height:44px;padding:8px 14px;border-radius:var(--r-pill);border:1.5px solid var(--btn-g1);background:transparent;color:var(--green-text);font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
+.set-grupo-tit{margin:4px 4px 10px}
+.set-avanzado{margin-top:8px}
+.set-avanzado-sum{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:12px 16px;margin-bottom:10px;border-radius:var(--r-md);background:var(--surface2);border:1.5px solid var(--border2);color:var(--text);font-size:14px;font-weight:800}
+.set-avanzado-sum::-webkit-details-marker{display:none}
+.set-avanzado-desc{flex:1;min-width:0;font-weight:500}
+.set-avanzado-sum::after{content:'\203A';margin-left:auto;font-size:20px;color:var(--text3);transition:transform .2s}
+.set-avanzado[open] .set-avanzado-sum::after{transform:rotate(90deg)}
+.tkt-row[hidden]{display:none!important}
+.tkt-profit-toggle{display:block;margin:6px auto 0;min-height:44px;padding:8px 14px;border:none;background:transparent;color:var(--text3);font-size:12px;font-weight:700;font-family:inherit;text-decoration:underline;cursor:pointer}
+.appt-confirm-badge.cobro{background:rgba(31,170,118,.12);color:var(--green-text)}
 .appt-confirm-badge.pending{background:rgba(245,165,36,.18);color:#A66800}
 .appt-item{border-left:3px solid transparent;transition:background .2s}
 /* ── SWIPE ── */
@@ -2037,6 +2058,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 <!-- SETTINGS PAGE -->
 <div class="page" id="page-settings" role="main" aria-label="Ajustes">
   <div class="settings-page">
+    <div class="set-grupo-tit sec-lbl">Mi centro</div>
     <div class="set-card">
       <div class="set-card-title">&#9881; Stock de seguridad</div>
       <div class="set-row">
@@ -2081,14 +2103,17 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
         </button>
       </div>
     </div>
-    <div class="set-card" id="firebaseRulesSection"></div>
     <div class="set-card" id="sedeSection"></div>
     <div class="set-card" id="darkModeSection"></div>
     <div class="set-card" id="pinSection"></div>
-    <div class="set-card" id="restockSection"></div>
     <div class="set-card" id="backupSection"></div>
-    <div class="set-card" id="apiKeySection"></div>
-    <div class="set-card" id="syncDiagnosticSection"></div>
+    <details class="set-avanzado" id="setAvanzado">
+      <summary class="set-avanzado-sum"><span>&#128295; Avanzado</span><span class="set-desc set-avanzado-desc">Reposici&#243;n, clave IA, reglas y diagn&#243;stico</span></summary>
+      <div class="set-card" id="restockSection"></div>
+      <div class="set-card" id="apiKeySection"></div>
+      <div class="set-card" id="firebaseRulesSection"></div>
+      <div class="set-card" id="syncDiagnosticSection"></div>
+    </details>
   </div>
 </div>
 
@@ -2335,6 +2360,10 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
   <button class="nav-item" id="nav-citas" type="button" aria-label="Citas" aria-current="false" onclick="goPage('citas')">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
     <span>Citas</span>
+  </button>
+  <button class="nav-item" id="nav-stock" type="button" aria-label="Stock" aria-current="false" onclick="goPage('stock')">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    <span>Stock</span>
   </button>
   <button class="nav-item" id="nav-mas" type="button" aria-label="Más opciones" aria-current="false" onclick="goPage('mas')">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
@@ -5380,13 +5409,16 @@ function diagnoseFirebase(){
 }
 
 /* Forzar bajar de la nube — usado por botón de ajustes */
-function forceFbReload(){
+function forceFbReload(_ok){
   if(!fbDB||!fbAuth||!fbAuth.currentUser){
     showToast('No hay sesión activa');
     return Promise.resolve();
   }
   var _pend=_syncOutbox.length;
-  if(!confirm('Esto reemplazará los datos locales por los de la nube.'+(_pend?'\n\n⚠️ Hay '+_pend+' cambios de este dispositivo que aún no se han subido y SE PERDERÁN.':'')+'\n\n¿Continuar?'))return Promise.resolve();
+  if(_ok!==true){
+    mdcConfirm('Se reemplazar\u00e1n los datos de este dispositivo por los de la nube.'+(_pend?'<br><br><strong>\u26a0\uFE0F Hay '+_pend+' cambios de este dispositivo que a\u00fan no se han subido y se perder\u00e1n.</strong>':''),'Bajar datos de la nube','S\u00ed, reemplazar',function(){closeMod();forceFbReload(true);});
+    return Promise.resolve();
+  }
   showToast('⏳ Descargando datos de la nube…');
   return fbDB.ref(FB_PATH).once('value').then(function(snap){
     var d=snap.val();
@@ -5717,13 +5749,13 @@ function softDelete(opts){
   // M11: háptica al eliminar
   try{if(typeof haptic==='function')haptic('add');}catch(e){}
   var restored=false;
-  showToast('🗑 '+label+' eliminado', 6000, function(){
+  showToast('🗑 Eliminado: '+label, 10000, function(){
     if(restored)return;
     restored=true;
     try{opts.restore();}catch(e){console.warn('softDelete restore failed:',e);}
     try{if(typeof haptic==='function')haptic('confirm');}catch(e){}
     showToast('↩ Restaurado',1500);
-  }, 'DESHACER');
+  }, 'Deshacer');
 }
 /* ─── Utilidades JSON resilientes ───
    safeJsonParse: parse con fallback (devuelve fallback si falla)
@@ -5968,7 +6000,8 @@ function spainTime(){var n=new Date();return new Date(n.toLocaleString('en-US',{
 function updateClock(){
   var s=spainTime();var h=s.getHours(),m=s.getMinutes(),sc=s.getSeconds();
   var e=document.getElementById('clockEl');
-  if(e)e.textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(sc<10?'0':'')+sc;
+  var _t=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  if(e&&e.textContent!==_t)e.textContent=_t;
   // refrescar también el indicador de sync (tooltip "hace Xs") cada segundo
   if(typeof updateSyncIndicator==='function')updateSyncIndicator();
 }
@@ -5977,7 +6010,7 @@ updateClock();_clockInterval=setInterval(updateClock,1000);
 function updateHdrUser(){
   var el=document.getElementById('hdrUserEl');if(!el)return;
   var name=(data&&sd().userName&&sd().userName.trim())?sd().userName.trim():'';
-  el.textContent=name?'Hola! '+name:'';
+  el.textContent=name?'\u00a1Hola, '+name+'!':'';
   updateSedeUI();
 }
 
@@ -5995,7 +6028,7 @@ function closeSplash(){var el=document.getElementById('splash');if(el){el.style.
 
 /* [SEC-08c] ═══ NAVIGATION ═══ */
 var currentPage='stock';
-var activeTab='all', ventasActiveTab='all', contabFilter='all', contabSubTab='ventas';
+var activeTab='all', ventasActiveTab='all', contabFilter='mes', contabSubTab='ventas';
 var agendaView='hoy', agendaCurrentMonth=null, agendaSelectedDate=null;
 var stockSubTab='catalogo';
 
@@ -6063,7 +6096,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-2033';
+var APP_BUILD='2026.12.19-2256';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6631,12 +6664,14 @@ function showFarewellScreen(){
 
 function editUserName(){
   var current=sd().userName||'';
-  var name=prompt('¿Cómo quieres que te llame la app?',current);
-  if(name===null)return;
-  name=(name||'').trim();
-  sd().userName=name;
-  save();fbSave();
-  renderSettings();
+  mdcPrompt('¿Cómo quieres que te llame la app?',current,function(name){
+    if(name===null)return;
+    name=(name||'').trim();
+    sd().userName=name;
+    save();fbSave();
+    renderSettings();
+    if(typeof updateHdrUser==='function')updateHdrUser();
+  },'Tu nombre','Tu nombre');
 }
 /* ═══════════════════════════════
    [SEC-11] STOCK PAGE
@@ -7190,12 +7225,13 @@ function renderTraspasos(){
       var tid=btn.getAttribute('data-trid');
       var tr=null;for(var k=0;k<(data.transfers||[]).length;k++)if(data.transfers[k].id===tid){tr=data.transfers[k];break;}
       if(!tr)return;
-      if(!confirm('¿Devolver '+tr.qty+' ud de "'+tr.productName+'" al stock? El traspaso se eliminará.'))return;
-      var prod=null;for(var j=0;j<data.products.length;j++)if(data.products[j].id===tr.productId){prod=data.products[j];break;}
-      if(prod){prod.stock=(prod.stock||0)+tr.qty;}
-      data.transfers=data.transfers.filter(function(x){return x.id!==tid;});
-      save();fbSave();renderStock();
-      showToast('↩ '+tr.qty+' ud de "'+tr.productName+'" devueltas al stock');
+      mdcConfirm('Se devolver\u00e1n <strong>'+tr.qty+' ud</strong> de <strong>'+esc(tr.productName||'')+'</strong> al stock y el traspaso se eliminar\u00e1.','Devolver al stock','S\u00ed, devolver',function(){
+        var prod=null;for(var j=0;j<data.products.length;j++)if(data.products[j].id===tr.productId){prod=data.products[j];break;}
+        if(prod){prod.stock=(prod.stock||0)+tr.qty;}
+        data.transfers=data.transfers.filter(function(x){return x.id!==tid;});
+        save();fbSave();closeMod();renderStock();
+        showToast('↩ '+tr.qty+' ud de "'+tr.productName+'" devueltas al stock');
+      });
     });
   });
 }
@@ -7602,7 +7638,7 @@ function openPriceModal(pid){
   if(imgSrc)h+='<img loading="lazy" decoding="async" class="price-modal-img" src="'+imgSrc+'" alt="">';
   else h+='<div class="price-modal-imgph">'+(p.isService?'&#10024;':'&#128722;')+'</div>';
   h+='<div class="price-modal-name">'+esc(p.name)+'</div>';
-  h+='<div class="price-modal-stock">'+(p.isService?'Servicio · Sin stock f\u00edsico':(p.stock+' unidades disponibles'))+'</div>';
+  h+='<div class="price-modal-stock">'+(p.isService?'Servicio · Sin stock f\u00edsico':(p.stock+(p.stock===1?' unidad disponible':' unidades disponibles')))+'</div>';
   h+='</div>';
   h+='<div class="sh-body">';
   // Qty
@@ -8204,13 +8240,15 @@ function openFinalizeModal(){
   // Método de pago
   h+='<span class="sh-lbl">&#128179; Método de pago</span>';
   h+='<div style="display:flex;gap:8px;margin-bottom:12px">';
+  var _pm0='Efectivo';try{var _ul=localStorage.getItem('cc_ultimo_pago');if(_ul==='Tarjeta'||_ul==='Bizum'||_ul==='Efectivo')_pm0=_ul;}catch(e){}
   ['Efectivo','Tarjeta','Bizum'].forEach(function(m,i){
-    h+='<button id="pm_'+m+'" onclick="selectPayMethod(\''+m+'\')" style="flex:1;padding:11px 4px;border-radius:var(--r-sm);border:2px solid '+(i===0?'var(--green)':'var(--border2)')+';background:'+(i===0?'var(--green-light)':'var(--surface)')+';color:'+(i===0?'var(--green-dark)':'var(--text2)')+';font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s">';
+    var _on=m===_pm0;
+    h+='<button id="pm_'+m+'" type="button" aria-pressed="'+_on+'" onclick="selectPayMethod(\''+m+'\')" style="flex:1;padding:11px 4px;border-radius:var(--r-sm);border:2px solid '+(_on?'var(--green)':'var(--border2)')+';background:'+(_on?'var(--green-light)':'var(--surface)')+';color:'+(_on?'var(--green-dark)':'var(--text2)')+';font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s">';
     h+=['💵','💳','📲'][i]+' '+m;
     h+='</button>';
   });
   h+='</div>';
-  h+='<input type="hidden" id="checkoutPayMethod" value="Efectivo">';
+  h+='<input type="hidden" id="checkoutPayMethod" value="'+_pm0+'">';
   h+='</div>'; // #coMoney
 
   // Fecha de venta — permite registrar ventas pasadas
@@ -8280,6 +8318,7 @@ function selectPayMethod(m){
     btn.style.borderColor=sel?'var(--green)':'var(--border2)';
     btn.style.background=sel?'var(--green-light)':'var(--surface)';
     btn.style.color=sel?'var(--green-dark)':'var(--text2)';
+    btn.setAttribute('aria-pressed',sel?'true':'false');
   });
   var f=document.getElementById('checkoutPayMethod');
   if(f)f.value=m;
@@ -8430,6 +8469,13 @@ function confirmVenta(){
     sd().ventas.push(venta);
     sd().ventaCounter++;
   }
+  // Bloque 9: si se está cobrando una cita hecha, dejarla enlazada a la venta
+  if(window._cobroCitaId&&!_keepNum){
+    var _cc=(sd().appointments||[]).find(function(a){return a.id===window._cobroCitaId;});
+    if(_cc&&!_cc.cobro&&(!_cc.clientId||!venta.clientId||_cc.clientId===venta.clientId)){_cc.cobro='venta';_cc.ventaId=venta.id;}
+    window._cobroCitaId=null;
+  }
+  try{localStorage.setItem('cc_ultimo_pago',payMethod);}catch(e){}
   // Track promo usage
   if(_promoName){
     (sd().promociones||[]).forEach(function(p){
@@ -8561,7 +8607,11 @@ function showVentaTicket(venta){
     h+='<div class="tkt-row"><span class="tkt-row-lbl">Subtotal</span><span class="tkt-row-val">'+fmt(_tdesc.bruto)+'</span></div>';
     h+='<div class="tkt-row" style="color:var(--red)"><span class="tkt-row-lbl">Descuento '+_tdesc.pct+'%</span><span class="tkt-row-val">−'+fmt(_tdesc.importe)+'</span></div>';
   }
-  if(venta.totalProfit>0)h+='<div class="tkt-row profit"><span class="tkt-row-lbl">Beneficio</span><span class="tkt-row-val">+'+fmt(venta.totalProfit)+'</span></div>';
+  // Bloque 9: el ticket se enseña a la clienta; el beneficio queda oculto hasta pulsar
+  if(venta.totalProfit>0){
+    h+='<div class="tkt-row profit" id="tktProfit" hidden><span class="tkt-row-lbl">Beneficio</span><span class="tkt-row-val">+'+fmt(venta.totalProfit)+'</span></div>';
+    h+='<button type="button" class="tkt-profit-toggle" aria-controls="tktProfit" aria-expanded="false" onclick="var r=document.getElementById(\'tktProfit\');r.hidden=!r.hidden;this.setAttribute(\'aria-expanded\',String(!r.hidden));this.textContent=r.hidden?\'Ver beneficio\':\'Ocultar beneficio\'">Ver beneficio</button>';
+  }
   h+='<div class="tkt-row total"><span>TOTAL</span><span>'+fmt(venta.totalRevenue)+'</span></div>';
   h+='</div>';
   // Client info
@@ -8705,7 +8755,7 @@ function renderContabilidad(){
     {id:'all',l:'Todas'},
     {id:'hoy',l:'Hoy'},
     {id:'semana',l:'Semana'},
-    {id:'mes',l:'Mes'},
+    {id:'mes',l:'Este mes'},
     {id:'anual',l:'📆 Anual'}
   ];
   // Quick period presets
@@ -9809,8 +9859,8 @@ function saveAnthropicKey(){
   renderSettings();
 }
 
-function clearAnthropicKey(){
-  if(!confirm('\u00bfBorrar la clave API de todos tus dispositivos?'))return;
+function clearAnthropicKey(_ok){
+  if(_ok!==true){mdcConfirm('Se borrar\u00e1 la clave de la IA en <strong>todos tus dispositivos</strong>.','Borrar clave','S\u00ed, borrar',function(){closeMod();clearAnthropicKey(true);});return;}
   try{localStorage.removeItem('ccuida_anthropic_key');}catch(e){}
   _aiKeyCache='';
   // Remove from Firebase too
@@ -10286,7 +10336,21 @@ function saveProd(){
   }
 }
 function delProd(id){
-  if(!confirm('\u00bfEliminar este producto? Los movimientos de stock quedar\u00e1n en el historial.'))return;
+  var _p=null,_pi=-1;for(var _i=0;_i<data.products.length;_i++)if(data.products[_i].id===id){_p=data.products[_i];_pi=_i;break;}
+  if(!_p)return;
+  var _movs=safeJsonClone(data.stockMovements||[],[]);
+  closeMod();
+  softDelete({
+    label:'Producto «'+(_p.name||'')+'»',
+    remove:function(){_delProdAhora(id);},
+    restore:function(){
+      if(!data.products.some(function(p){return p.id===id;}))data.products.splice(Math.max(0,Math.min(_pi,data.products.length)),0,_p);
+      data.stockMovements=_movs;
+      save();fbSave();renderStock();
+    }
+  });
+}
+function _delProdAhora(id){
   data.products=data.products.filter(function(p){return p.id!==id;});
   // F4: archive stockMovements (mark as deleted product, don't purge history)
   if(data.stockMovements){
@@ -11529,6 +11593,8 @@ function renderApptList(el,appts,dateStr){
     } else if(a.confirmSentAt && a.confirmStatus !== 'noresp'){
       h+='<span class="appt-confirm-badge pending">⏳ Esperando</span>';
     }
+    if(a.cobro==='bono')h+='<span class="appt-confirm-badge cobro">&#127903;&#65039; Bono</span>';
+    else if(a.cobro==='venta')h+='<span class="appt-confirm-badge cobro">&#128182; Cobrada</span>';
     if(a.gcalId)h+='<span class="ag-tl-gcal">\uD83D\uDCC5 GCal</span>';
     h+='</div></div>';
 
@@ -11536,12 +11602,13 @@ function renderApptList(el,appts,dateStr){
     if(expanded){
       h+='<div class="ag-tl-actions">';
       if(phone)h+='<button class="ag-tl-act-btn ag-tl-act-wa" onclick="event.stopPropagation();openWaApptModal(\''+a.id+'\')">&#128172; WA</button>';
-      if(!isDone&&!isCancelled)h+='<button class="ag-tl-act-btn ag-tl-act-done" onclick="event.stopPropagation();dashMarkDone(\''+a.id+'\')">&#10003; Marcar</button>';
+      if(!isDone&&!isCancelled)h+='<button class="ag-tl-act-btn ag-tl-act-done" onclick="event.stopPropagation();dashMarkDone(\''+a.id+'\')" aria-label="Marcar la cita como hecha">&#10003; Hecha</button>';
+      if(isDone&&!a.cobro)h+='<button class="ag-tl-act-btn" onclick="event.stopPropagation();ofrecerCobroCita(\''+a.id+'\')" style="border-color:rgba(31,170,118,.32);background:rgba(31,170,118,.08);color:var(--green-dark)">&#128182; Cobrar</button>';
       // Botones de confirmación (solo citas futuras no realizadas)
       if(!isDone && !isCancelled && dateStr>=todayStr){
         if(a.confirmed!==true){
           if(phone)h+='<button class="ag-tl-act-btn" onclick="event.stopPropagation();sendConfirmRequest(\''+a.id+'\')" style="border-color:rgba(31,170,118,.32);background:rgba(31,170,118,.08);color:var(--green-dark)">&#9989; Pedir SI/NO</button>';
-          h+='<button class="ag-tl-act-btn" onclick="event.stopPropagation();markApptConfirmed(\''+a.id+'\')" style="border-color:rgba(31,170,118,.32);background:rgba(31,170,118,.08);color:var(--green-dark)" title="Marcar como confirmada">&#10003;\u00a0Conf.</button>';
+          h+='<button class="ag-tl-act-btn" onclick="event.stopPropagation();markApptConfirmed(\''+a.id+'\')" style="border-color:rgba(31,170,118,.32);background:rgba(31,170,118,.08);color:var(--green-dark)" title="La clienta ha confirmado que viene" aria-label="Marcar la cita como confirmada">&#128077;\u00a0Confirmada</button>';
         } else {
           h+='<button class="ag-tl-act-btn" onclick="event.stopPropagation();(function(){var ap=null,apts=sd().appointments||[];for(var i=0;i<apts.length;i++)if(apts[i].id===\''+a.id+'\'){ap=apts[i];break;}if(ap){ap.confirmed=false;delete ap._confirmedAt;save();fbSave();renderAgenda();}})()" style="border-color:var(--border2);background:var(--surface2);color:var(--text3)" title="Quitar confirmaci\u00f3n">&#8634; No conf.</button>';
         }
@@ -11653,19 +11720,15 @@ function saveAppointment(id){
   var clientName='';
   if(clientId){for(var i=0;i<(sd().clients||[]).length;i++)if(sd().clients[i].id===clientId){clientName=sd().clients[i].name;break;}}
   if(!sd().appointments)sd().appointments=[];
-  // F04 FIX: check time conflict (skip cancelled/done and self)
+  // Bloque 9: aviso de solape según lo que dura cada cita (no solo misma hora)
   if(time&&date){
-    var conflict=(sd().appointments||[]).find(function(a){
-      if(a.status==='cancelled'||a.status==='done')return false;
-      if(id&&a.id===id)return false; // editing same appt
-      if(a.date!==date||a.time!==time)return false;
-      return true;
-    });
-    if(conflict){
-      showToast('\u26a0\uFE0F Ya hay una cita a las '+time+' — elige otra hora',4000);
+    var _sol=_buscarSolape(date,time,duration,id);
+    if(_sol&&window._apptSolapeOk!==(date+'|'+time+'|'+duration)){
+      _mostrarAvisoSolape(_sol,id,date,duration);
       return;
     }
   }
+  window._apptSolapeOk=null;
   // A18: citas que hay que (re)enviar a Google Calendar tras guardar
   var _gcalIds=[],_gcalBorrar=[];
   if(id){
@@ -11698,7 +11761,7 @@ function saveAppointment(id){
         var _inst={id:uid(),date:nd,time:time,clientId:clientId,clientName:clientName,service:service,duration:duration,note:note,recur:'instance',recurParent:newAppt.id};
         sd().appointments.push(_inst);_gcalIds.push(_inst.id);
       }
-      showToast('\u2713 '+times+' citas creadas ('+recur+')');
+      showToast('\u2713 '+times+' citas creadas ('+({weekly:'cada semana',biweekly:'cada 2 semanas',monthly:'cada mes'}[recur]||recur)+')');
     }else{
       if('Notification' in window&&Notification.permission==='granted'&&date&&time){
         var remId=uid();scheduleNotification(remId,date,time,(clientName?clientName+' \u00b7 ':'')+service);
@@ -11735,6 +11798,73 @@ function saveAppointment(id){
   }
 }
 
+/* Bloque 9 · Solapes: dos citas se pisan si sus intervalos [inicio, inicio+duración) se cruzan */
+function _minDeHora(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null;}
+function _horaDeMin(n){var h=Math.floor(n/60),m=n%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+function _buscarSolape(date,time,dur,selfId){
+  var ini=_minDeHora(time);if(ini===null)return null;
+  var fin=ini+(dur||60);
+  var lista=(sd().appointments||[]).filter(function(a){
+    if(!a||a.date!==date||a.status==='cancelled'||a.status==='done')return false;
+    if(selfId&&a.id===selfId)return false;
+    var i2=_minDeHora(a.time);if(i2===null)return false;
+    var f2=i2+(parseInt(a.duration,10)||60);
+    return ini<f2&&i2<fin;
+  });
+  if(!lista.length)return null;
+  var a=lista[0],i2=_minDeHora(a.time),f2=i2+(parseInt(a.duration,10)||60);
+  // Primer hueco libre después, sin pasar de las 22:00
+  var cand=f2,libre=null;
+  for(var k=0;k<30;k++){
+    var choca=_buscarSolapeSimple(date,cand,dur||60,selfId);
+    if(!choca){libre=cand;break;}
+    cand=choca;
+  }
+  if(libre!==null&&libre+(dur||60)>22*60)libre=null;
+  return {appt:a,ini:i2,fin:f2,libre:libre};
+}
+function _buscarSolapeSimple(date,ini,dur,selfId){
+  var fin=ini+dur,maxFin=null;
+  (sd().appointments||[]).forEach(function(a){
+    if(!a||a.date!==date||a.status==='cancelled'||a.status==='done')return;
+    if(selfId&&a.id===selfId)return;
+    var i2=_minDeHora(a.time);if(i2===null)return;
+    var f2=i2+(parseInt(a.duration,10)||60);
+    if(ini<f2&&i2<fin)maxFin=Math.max(maxFin||0,f2);
+  });
+  return maxFin;
+}
+function _mostrarAvisoSolape(sol,id,date,dur){
+  var prev=document.getElementById('apptSolape');if(prev)prev.remove();
+  var acts=document.querySelector('#modRoot .sh-actions');
+  if(!acts){showToast('\u26a0\uFE0F Se solapa con otra cita',4000);return;}
+  var idArg=(id&&_safeKey(id))?id:'';
+  var a=sol.appt;
+  var h='<div id="apptSolape" role="alert" style="background:rgba(217,119,6,.10);border:1.5px solid rgba(217,119,6,.35);border-radius:var(--r-md);padding:12px 14px;margin:4px 0 12px">';
+  h+='<div style="font-size:13px;font-weight:800;color:var(--text)">\u26a0\uFE0F Se solapa con '+esc(a.clientName||'otra cita')+' ('+_horaDeMin(sol.ini)+'\u2013'+_horaDeMin(sol.fin)+')</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">';
+  if(sol.libre!==null)h+='<button type="button" class="sbtn pri" style="flex:1;min-width:130px" onclick="_moverCitaA(\''+_horaDeMin(sol.libre)+'\')">Mover a las '+_horaDeMin(sol.libre)+'</button>';
+  h+='<button type="button" class="sbtn gho" style="flex:1;min-width:130px" onclick="_guardarCitaIgualmente(\''+idArg+'\')">Guardar igualmente</button>';
+  h+='</div></div>';
+  acts.insertAdjacentHTML('beforebegin',h);
+  var box=document.getElementById('apptSolape');
+  if(box){try{box.scrollIntoView({block:'nearest'});}catch(e){}var b=box.querySelector('button');if(b)b.focus();}
+}
+function _moverCitaA(hhmm){
+  if(!/^\d{2}:\d{2}$/.test(hhmm))return;
+  var t=document.getElementById('apptTime');if(t){t.value=hhmm;try{t.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+  var box=document.getElementById('apptSolape');if(box)box.remove();
+  showToast('Hora cambiada a las '+hhmm+' · pulsa Guardar',3000);
+  if(t)t.focus();
+}
+function _guardarCitaIgualmente(id){
+  var date=((document.getElementById('apptDate')||{}).value||'').trim();
+  var time=((document.getElementById('apptTime')||{}).value||'');
+  var duration=parseInt(((document.getElementById('apptDuration')||{}).value||'60'),10)||60;
+  window._apptSolapeOk=date+'|'+time+'|'+duration;
+  saveAppointment(id||undefined);
+}
+
 function delAppointment(id,deleteSeries){
   var appt=null;for(var i=0;i<(sd().appointments||[]).length;i++)if(sd().appointments[i].id===id){appt=sd().appointments[i];break;}
   if(!appt)return;
@@ -11749,11 +11879,26 @@ function delAppointment(id,deleteSeries){
       setTimeout(function(){syncBookingSlots(activeSede);},500);
     });
   }else{
-    mdcConfirm('Se eliminar\u00e1 la cita de <strong>'+esc(label)+'</strong>.','Eliminar cita','S\u00ed, eliminar',function(){
-      if(appt.gcalId)gcalDeleteEvent(appt.gcalId,null);
-      sd().appointments=(sd().appointments||[]).filter(function(a){return a.id!==id;});
-      save();fbSave();closeMod();renderAgenda();showToast('Cita eliminada');haptic('confirm');
-      setTimeout(function(){syncBookingSlots(activeSede);},500);
+    // Bloque 9: se borra al momento y se puede deshacer durante 10 s
+    var _idx=(sd().appointments||[]).indexOf(appt);
+    var _gcalTimer=null;
+    closeMod();
+    softDelete({
+      label:'Cita de '+label,
+      remove:function(){
+        sd().appointments=(sd().appointments||[]).filter(function(a){return a.id!==id;});
+        save();fbSave();renderAgenda();haptic('confirm');
+        setTimeout(function(){syncBookingSlots(activeSede);},500);
+        // Google Calendar: solo cuando ya no se puede deshacer
+        if(appt.gcalId)_gcalTimer=setTimeout(function(){gcalDeleteEvent(appt.gcalId,null);},10500);
+      },
+      restore:function(){
+        if(_gcalTimer)clearTimeout(_gcalTimer);
+        var arr=sd().appointments||(sd().appointments=[]);
+        if(!arr.some(function(a){return a.id===id;}))arr.splice(Math.max(0,Math.min(_idx,arr.length)),0,appt);
+        save();fbSave();renderAgenda();
+        setTimeout(function(){syncBookingSlots(activeSede);},500);
+      }
     });
   }
 }
@@ -13060,6 +13205,29 @@ function buildWorkshopsDashSection(){
   return out;
 }
 
+/* Bloque 9 · Primer uso: 3 pasos mientras la cuenta está vacía (se puede ocultar) */
+function _guiaPrimerUso(){
+  try{if(localStorage.getItem('cc_guia_oculta')==='1')return '';}catch(e){}
+  var tieneServ=(data.products||[]).some(function(p){return p&&p.isService;});
+  var tieneProd=(data.products||[]).some(function(p){return p&&!p.isService;});
+  var tieneCli=(sd().clients||[]).length>0;
+  var tieneMov=(sd().appointments||[]).length>0||(sd().ventas||[]).length>0;
+  if((tieneServ||tieneProd)&&tieneCli&&tieneMov)return '';
+  var pasos=[
+    {ok:tieneServ||tieneProd,t:'A\u00f1ade tus servicios y productos',b:'Ir a Stock',fn:"goPage('stock')"},
+    {ok:tieneCli,t:'A\u00f1ade tu primera clienta',b:'Ir a Citas',fn:"goPage('citas')"},
+    {ok:tieneMov,t:'Crea una cita o registra una venta',b:'Nueva cita',fn:"goPage('citas');setTimeout(function(){openAppointmentModal&&openAppointmentModal();},300)"}
+  ];
+  var h='<section class="guia-primer-uso" aria-labelledby="guiaTit"><div class="guia-cab"><h2 id="guiaTit" class="guia-tit">Empieza en 3 pasos</h2>';
+  h+='<button type="button" class="guia-cerrar" aria-label="Ocultar la gu\u00eda" onclick="try{localStorage.setItem(\'cc_guia_oculta\',\'1\')}catch(e){};renderDashboard()">&#215;</button></div><ol class="guia-pasos">';
+  pasos.forEach(function(p,i){
+    h+='<li class="guia-paso'+(p.ok?' hecho':'')+'"><span class="guia-num" aria-hidden="true">'+(p.ok?'&#10003;':(i+1))+'</span><span class="guia-txt">'+p.t+(p.ok?'<span class="sr-only"> (hecho)</span>':'')+'</span>';
+    if(!p.ok)h+='<button type="button" class="guia-btn" onclick="'+p.fn+'">'+p.b+'</button>';
+    h+='</li>';
+  });
+  h+='</ol></section>';
+  return h;
+}
 function renderDashboard(){
   var el=document.getElementById('dashboardContent');if(!el)return;
   var now=new Date();
@@ -13086,6 +13254,7 @@ function renderDashboard(){
 
   // Hero section
   var out=renderDashboardHero();
+  out+=_guiaPrimerUso();
   out+=buildJornadaCard();
 
   // Cumpleaños próximos 7 días
@@ -13284,7 +13453,7 @@ function renderDashboard(){
       if(!isGcalOnly){
         out+='<div style="display:flex;gap:5px;flex-shrink:0">';
         if(!isDone&&!isCancelled){
-          out+='<button title="Marcar realizada" onclick="dashMarkDone(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green-text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">✓</button>';
+          out+='<button title="Marcar como hecha" aria-label="Marcar como hecha" onclick="dashMarkDone(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green-text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">✓</button>';
         }
         if(cliPhone){
           out+='<button title="WhatsApp" onclick="openWaApptModal(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">💬</button>';
@@ -14889,19 +15058,7 @@ function sendConfirmRequest(apptId){
   showToast('✅ Petición enviada. Marca como confirmada cuando responda.',4000);
 }
 
-/* Marcar una cita como confirmada (la clienta dijo SÍ) */
-function markApptConfirmed(apptId){
-  var a=null;
-  var appts=sd().appointments||[];
-  for(var i=0;i<appts.length;i++)if(appts[i].id===apptId){a=appts[i];break;}
-  if(!a)return;
-  a.confirmed=true;
-  a._confirmedAt=Date.now();
-  save();fbSave();haptic('confirm');
-  showToast('✅ Cita confirmada',1800);
-  if(typeof renderAgenda==='function')renderAgenda();
-  if(typeof renderDashboard==='function'&&document.getElementById('dashboardContent'))renderDashboard();
-}
+/* (Bloque 9) markApptConfirmed tenía dos definiciones; queda solo la completa, más abajo. */
 
 /* Marcar una cita como no confirmada / cancelada por la clienta */
 function markApptUnconfirmed(apptId){
@@ -16687,29 +16844,37 @@ function openClientCleanupModal(){
 function cleanClients(type){
   var clients=sd().clients||[];
   var before=clients.length;
+  var nuevos=clients;
   if(type==='nophone'){
-    if(!confirm('¿Eliminar todos los clientes sin teléfono?'))return;
-    sd().clients=clients.filter(function(c){return c.phone&&c.phone.trim()!=='';});
+    nuevos=clients.filter(function(c){return c.phone&&c.phone.trim()!=='';});
   }else if(type==='nonmobile'){
-    if(!confirm('¿Eliminar clientes con número fijo o no móvil?'))return;
-    sd().clients=clients.filter(function(c){
+    nuevos=clients.filter(function(c){
       if(!c.phone)return true; // keep (handled by nophone)
       var p=c.phone.replace(/[\s\-\+]/g,'');
       return p.match(/^[67]\d{8}$/)||p.match(/^34[67]\d{8}$/)||p.match(/^\+34[67]\d{8}$/);
     });
   }else if(type==='dupes'){
-    if(!confirm('¿Eliminar clientes duplicados? Se mantiene el primero de cada grupo.'))return;
     var seen={},keep=[];
     clients.forEach(function(c){
       var phone=(c.phone||'').replace(/[\s\-\+]/g,'');
-      var key=phone||c.name.toLowerCase().trim();
+      var key=phone||String(c.name||'').toLowerCase().trim();
       if(!seen[key]){seen[key]=true;keep.push(c);}
     });
-    sd().clients=keep;
+    nuevos=keep;
   }
-  var removed=before-sd().clients.length;
+  var removed=before-nuevos.length;
+  if(!removed){showToast('No hay clientes que eliminar');return;}
+  // Bloque 9: se aplica al momento y se puede deshacer durante 10 s
+  var copia=clients.slice();
+  sd().clients=nuevos;
   save();fbSave();closeMod();renderClientes();
-  showToast('\u2713 '+removed+' cliente'+(removed!==1?'s':'')+' eliminado'+(removed!==1?'s':''));
+  var deshecho=false;
+  showToast('\u2713 '+removed+' cliente'+(removed!==1?'s':'')+' eliminado'+(removed!==1?'s':''),10000,function(){
+    if(deshecho)return;deshecho=true;
+    sd().clients=copia;
+    save();fbSave();renderClientes();
+    showToast('\u21a9 Clientes recuperados',2000);
+  },'Deshacer');
 }
 
 /* ══════════════════════════════════════════
@@ -17761,8 +17926,12 @@ function printSavedDiet(clientId,revIdx){
   printDietPlan(d.plan,{client:c.name||'',date:d.date});
 }
 
-function delSavedDiet(clientId,dietId){
-  if(!confirm('\u00bfEliminar esta dieta guardada?'))return;
+function delSavedDiet(clientId,dietId,_ok){
+  if(_ok!==true){
+    if(!_safeKey(clientId)||!_safeKey(dietId))return;
+    mdcConfirm('Se eliminar\u00e1 esta dieta guardada.','Eliminar dieta','S\u00ed, eliminar',function(){delSavedDiet(clientId,dietId,true);});
+    return;
+  }
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
       sd().clients[i].diets=(sd().clients[i].diets||[]).filter(function(d){return d.id!==dietId;});
@@ -17908,8 +18077,9 @@ function markApptConfirmed(apptId,status){
       break;
     }
   }
-  save();fbSave();renderAgenda();
+  save();fbSave();haptic('confirm');renderAgenda();
   try{updateConfirmBadge();}catch(e){}
+  try{if(document.getElementById('dashboardContent'))renderDashboard();}catch(e){}
   var isConfirmed = status==='confirmed' || status===undefined;
   showToast(isConfirmed?'\u2705 Cita confirmada':'\u274C Cita cancelada');
 
@@ -18071,8 +18241,12 @@ function delAttendance(clientId,attId){
   save();fbSave();openAttendanceModal(clientId);showToast('Sesi\u00f3n eliminada');
 }
 
-function startNewCycle(clientId){
-  if(!confirm('\u00bfIniciar nuevo ciclo? Se mantiene el historial completo.'))return;
+function startNewCycle(clientId,_ok){
+  if(_ok!==true){
+    if(!_safeKey(clientId))return;
+    mdcConfirm('Empezar\u00e1 un ciclo nuevo. Se mantiene todo el historial.','Nuevo ciclo','S\u00ed, empezar',function(){startNewCycle(clientId,true);});
+    return;
+  }
   var today=_isoLocal(new Date());
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
@@ -18217,8 +18391,8 @@ function savePin(){
   });
 }
 
-function clearPin(){
-  if(!confirm('\u00bfDesactivar el PIN?'))return;
+function clearPin(_ok){
+  if(_ok!==true){mdcConfirm('La app dejar\u00e1 de pedir el PIN al abrirla.','Desactivar PIN','S\u00ed, desactivar',function(){clearPin(true);});return;}
   try{localStorage.removeItem('ccuida_pin');}catch(e){}
   closeMod();showToast('PIN desactivado');renderSettings();
 }
@@ -19354,20 +19528,22 @@ function mdcPrompt(msg, defaultValue, onSubmit, title, placeholder){
   h+='</div></div></div>';
   document.getElementById('modRoot').innerHTML=h;
   trapFocusInModal(document.getElementById('modRoot'));
-  // Enviar con Enter en el input
+  // Enviar con Enter en el input (el aviso se engancha ya, no tras un retardo,
+  // para no perder un Enter pulsado nada más abrir)
+  var _inp=document.getElementById('mdcPromptInput');
+  if(_inp){
+    _inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        var val=_inp.value;
+        if(window._mdcPromptCb){window._mdcPromptCb(val);window._mdcPromptCb=null;}
+        closeMod();
+      }
+    });
+  }
   setTimeout(function(){
     var inp=document.getElementById('mdcPromptInput');
-    if(inp){
-      inp.focus();inp.select&&inp.select();
-      inp.addEventListener('keydown',function(e){
-        if(e.key==='Enter'){
-          e.preventDefault();
-          var val=inp.value;
-          if(window._mdcPromptCb){window._mdcPromptCb(val);window._mdcPromptCb=null;}
-          closeMod();
-        }
-      });
-    }
+    if(inp&&document.activeElement!==inp){inp.focus();inp.select&&inp.select();}
   },50);
 }
 
@@ -19542,7 +19718,7 @@ function dashMarkDone(apptId){
   h+='</div>';
   h+='<div class="sh-actions">';
   h+='<button class="sbtn gho" type="button" onclick="closeMod()">Cancelar</button>';
-  h+='<button class="sbtn pri" type="button" onclick="confirmMarkDone(\''+apptId+'\')">✅ Marcar realizada</button>';
+  h+='<button class="sbtn pri" type="button" onclick="confirmMarkDone(\''+apptId+'\')">✅ Marcar como hecha</button>';
   h+='</div></div></div></div>';
   document.getElementById('modRoot').innerHTML=h;
   trapFocusInModal(document.getElementById('modRoot'));
@@ -19591,9 +19767,111 @@ function confirmMarkDone(apptId){
 
   save();fbSave();
   haptic('confirm');
-  showToast('✅ Sesión cerrada'+(fullNote?' · Nota guardada':''),3000);
-  closeMod();
+  showToast('✅ Sesión hecha'+(fullNote?' · Nota guardada':''),3000);
+  closeModInstant();
   renderDashboard&&renderDashboard();
+  if(currentPage==='citas'&&typeof renderAgenda==='function')renderAgenda();
+  // Bloque 9: en el mismo paso, cobrar la sesión o descontarla del bono
+  ofrecerCobroCita(apptId);
+}
+
+/* Bloque 9 · Cobro de una cita hecha: bono activo de la clienta o venta del servicio */
+function _bonosActivosCita(appt){
+  if(!appt||!appt.clientId)return [];
+  var hoy=_isoLocal(new Date());
+  var lista=(sd().bonos||[]).filter(function(b){
+    return b&&b.clientId===appt.clientId&&(b.remaining||0)>0&&(!b.expiresAt||b.expiresAt>=hoy);
+  });
+  var srv=String(appt.service||'').trim().toLowerCase();
+  // Primero el bono del mismo servicio
+  lista.sort(function(a,b){
+    var ma=String(a.service||'').trim().toLowerCase()===srv?0:1;
+    var mb=String(b.service||'').trim().toLowerCase()===srv?0:1;
+    return ma-mb;
+  });
+  return lista;
+}
+function _servicioDeCita(appt){
+  var srv=String((appt&&appt.service)||'').trim().toLowerCase();
+  if(!srv)return null;
+  var ps=data.products||[];
+  for(var i=0;i<ps.length;i++){if(ps[i].isService&&String(ps[i].name||'').trim().toLowerCase()===srv)return ps[i];}
+  return null;
+}
+function ofrecerCobroCita(apptId){
+  if(!_safeKey(apptId))return;
+  var appt=(sd().appointments||[]).find(function(a){return a.id===apptId;});
+  if(!appt||appt.cobro)return;
+  var bonos=_bonosActivosCita(appt);
+  var prod=_servicioDeCita(appt);
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()">';
+  h+='<div class="sh-handle"></div>';
+  h+='<div class="sh-title">💶 ¿Cobrar la sesión?</div>';
+  h+='<div class="sh-body">';
+  h+='<div style="background:var(--green-light);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px">';
+  h+='<div style="font-size:14px;font-weight:800;color:var(--text)">'+esc(appt.clientName||'Clienta')+'</div>';
+  h+='<div style="font-size:12px;color:var(--text2);font-weight:500;margin-top:2px">'+(appt.service?esc(appt.service):'Sesión')+(appt.time?' · '+esc(appt.time):'')+'</div>';
+  h+='</div>';
+  h+='<div class="cobro-cita-opts" style="display:flex;flex-direction:column;gap:10px">';
+  bonos.slice(0,3).forEach(function(b,i){
+    if(!_safeKey(b.id))return;
+    h+='<button class="sbtn '+(i===0?'pri':'gho')+'" type="button" style="width:100%" onclick="citaDescontarBono(\''+apptId+'\',\''+b.id+'\')">🎟️ Descontar del bono'+(b.service?' «'+esc(b.service)+'»':'')+' · quedan '+(b.remaining||0)+'</button>';
+  });
+  h+='<button class="sbtn '+(bonos.length?'gho':'pri')+'" type="button" style="width:100%" onclick="citaCobrar(\''+apptId+'\')">💳 Cobrar'+(prod?' '+esc(prod.name):' la sesión')+'</button>';
+  h+='<button class="sbtn gho" type="button" style="width:100%" onclick="closeMod()">Ahora no</button>';
+  h+='</div>';
+  if(!bonos.length&&appt.clientId)h+='<div class="set-desc" style="margin-top:10px;text-align:center">Esta clienta no tiene ningún bono con sesiones.</div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+}
+function citaDescontarBono(apptId,bonoId){
+  if(!_safeKey(apptId)||!_safeKey(bonoId))return;
+  var appt=(sd().appointments||[]).find(function(a){return a.id===apptId;});
+  var bono=(sd().bonos||[]).find(function(b){return b.id===bonoId;});
+  if(!appt||!bono)return;
+  if(appt.cobro){showToast('Esta cita ya estaba cobrada');closeMod();return;}
+  if((bono.remaining||0)<=0){showToast('Bono agotado');return;}
+  bono.remaining--;
+  if(!bono.history)bono.history=[];
+  var hoy=_isoLocal(new Date());
+  bono.history.push({date:hoy,action:'sesion',apptId:apptId});
+  appt.cobro='bono';appt.bonoId=bonoId;
+  save();fbSave();haptic('confirm');closeMod();
+  _refrescarTrasCobroCita();
+  var deshecho=false;
+  showToast('🎟️ Sesión descontada · quedan '+bono.remaining,10000,function(){
+    if(deshecho)return;deshecho=true;
+    var b2=(sd().bonos||[]).find(function(b){return b.id===bonoId;});
+    var a2=(sd().appointments||[]).find(function(a){return a.id===apptId;});
+    if(b2){
+      b2.remaining=(b2.remaining||0)+1;
+      for(var k=(b2.history||[]).length-1;k>=0;k--){if(b2.history[k].apptId===apptId&&b2.history[k].action==='sesion'){b2.history.splice(k,1);break;}}
+    }
+    if(a2){delete a2.cobro;delete a2.bonoId;}
+    save();fbSave();_refrescarTrasCobroCita();
+    showToast('↩ Sesión devuelta al bono',2000);
+  },'Deshacer');
+}
+function citaCobrar(apptId){
+  if(!_safeKey(apptId))return;
+  var appt=(sd().appointments||[]).find(function(a){return a.id===apptId;});
+  if(!appt)return;
+  var cli=appt.clientId?(sd().clients||[]).find(function(c){return c.id===appt.clientId;}):null;
+  if(_editingVenta){showToast('Termina antes la venta que estás editando');return;}
+  activeClient={id:(cli&&cli.id)||appt.clientId||'',name:(cli&&cli.name)||appt.clientName||'Clienta',phone:(cli&&cli.phone)||''};
+  window._cobroCitaId=apptId;
+  closeModInstant();
+  goPage('ventas');
+  try{renderVentasList();renderOrderPanel();}catch(e){}
+  var prod=_servicioDeCita(appt);
+  if(prod)openPriceModal(prod.id);
+  else showToast('Elige el servicio en el catálogo para cobrarlo',4000);
+}
+function _refrescarTrasCobroCita(){
+  try{if(currentPage==='citas'&&typeof renderAgenda==='function')renderAgenda();}catch(e){}
+  try{if(document.getElementById('dashboardContent')&&typeof renderDashboard==='function')renderDashboard();}catch(e){}
+  try{if(currentPage==='bonos'&&typeof renderBonos==='function')renderBonos();}catch(e){}
 }
 
 /* Check next appointment tomorrow reminders */

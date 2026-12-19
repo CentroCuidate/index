@@ -3386,6 +3386,7 @@ function loadUserDataFromFirebase(user, isBackgroundRefresh){
     updateSedeUI();
     // Si quedaron cambios sin subir (p. ej. ventas hechas sin conexión), subirlos ya
     if(_syncOutbox.length)setTimeout(function(){fbSave();},300);
+    setTimeout(function(){try{_limpiarProgresosPublicos();}catch(e){}},4000); // C3
     // Marcar éxito: la nube respondió, actualizamos indicador
     _lastSyncAt=Date.now();
     _lastSaveError=null;
@@ -5791,7 +5792,7 @@ function importSingleVCard(e, nameId, phoneId){
           if(sd().clients[i].name.toLowerCase()===c.name.toLowerCase()){found=true;break;}
         }
         if(!found){
-          sd().clients.push({id:uid(),name:c.name,phone:c.phone||'',birthday:c.birthday||'',nextAppt:'',notes:'',sesiones:0,createdAt:new Date().toISOString().slice(0,10)});
+          sd().clients.push({id:uid(),name:c.name,phone:c.phone||'',birthday:c.birthday||'',nextAppt:'',notes:'',sesiones:0,createdAt:_isoLocal(new Date())});
           save();fbSave();
         }
       }
@@ -5813,6 +5814,17 @@ var KEY='ccuida_v6';
 
 // ── SEDE DATA HELPERS ────────────────────────────────────────────────────
 // sd() returns the active sede's data slice
+/* Fecha AAAA-MM-DD en hora LOCAL (España). Antes se usaba toISOString(),
+   que va en UTC: una venta del 1/1 a las 0:30 quedaba guardada como 31/12. */
+function _isoLocal(d){
+  d=(d instanceof Date)?d:new Date(d==null?Date.now():d);
+  if(isNaN(d.getTime()))throw new RangeError('Invalid time value'); // igual que toISOString()
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayISO(){return _isoLocal(new Date());}
+/* A4: las ventas anuladas no cuentan en totales, informes ni estadísticas. */
+function _noAnulada(v){return !!v&&!v.anulada;}
+function ventasActivas(){return (sd().ventas||[]).filter(_noAnulada);}
 function sd(){
   // BUG-D FIX: never fall back to raw data root — always return a valid sede object
   if(data.sedes&&data.sedes[activeSede])return data.sedes[activeSede];
@@ -6002,7 +6014,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-1359';
+var APP_BUILD='2026.12.19-1425';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6189,7 +6201,7 @@ function bindClientPicker(id){
           id: uid(),
           name: newName,
           phone: '',
-          createdAt: new Date().toISOString().slice(0,10),
+          createdAt: _isoLocal(new Date()),
           notes: 'Creada desde selector'
         };
         if(!sd().clients) sd().clients=[];
@@ -6641,7 +6653,7 @@ function confirmAdjustStock(productId){
     productId:productId,
     productName:p.name,
     qty:diff,
-    date:new Date().toISOString().slice(0,10),
+    date:_isoLocal(new Date()),
     motivo:motivo,
     note:nota||motivo,
     costPriceUnit:costUnit>0?costUnit:undefined,
@@ -6700,7 +6712,7 @@ function renderStock(){
   // Banner
   var bh='';
   if(NOW.getDay()===5)bh+='<div class="bnr fri"><div class="bnr-dot"></div>&#128197; Viernes: revisa el stock y prepara tu pedido</div>';
-  var rems=data.reminders||[],td=NOW.toISOString().slice(0,10);
+  var rems=data.reminders||[],td=_isoLocal(NOW);
   for(var i=0;i<rems.length;i++)if(rems[i].date===td)bh+='<div class="bnr reminder"><div class="bnr-dot"></div>&#128276; '+esc(rems[i].note||'Revisa el stock')+'</div>';
   if(out>0)bh+='<div class="bnr reminder"><div class="bnr-dot"></div>&#128230; '+out+' producto'+(out>1?'s':'')+(out>1?' agotados':' agotado')+' · toca "📦 Reponer" para ver la lista</div>';
   document.getElementById('bnrEl').innerHTML=bh;
@@ -6779,17 +6791,17 @@ function setStockTab(id){activeTab=id;renderStock();}
 /* helpers */
 function fmtShort(n){n=+(n||0);if(n>=1000)return(n/1000).toFixed(1).replace('.',',')+' k€';return fmt(n);}
 function getMonthSales(productId){
-  var mStr=new Date().toISOString().slice(0,7);
+  var mStr=_isoLocal(new Date()).slice(0,7);
   var qty=0;
-  (sd().ventas||[]).forEach(function(v){if(v.date&&v.date.slice(0,7)===mStr)(v.items||[]).forEach(function(it){if(it.productId===productId)qty+=it.qty||0;});});
+  ventasActivas().forEach(function(v){if(v.date&&v.date.slice(0,7)===mStr)(v.items||[]).forEach(function(it){if(it.productId===productId)qty+=it.qty||0;});});
   return qty;
 }
 function getSales15(productId){
   // Returns units sold in last 15 days
   var cutoff=new Date();cutoff.setDate(cutoff.getDate()-15);
-  var cutStr=cutoff.toISOString().slice(0,10);
+  var cutStr=_isoLocal(cutoff);
   var qty=0;
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     if(v.date&&v.date>=cutStr)(v.items||[]).forEach(function(it){if(it.productId===productId)qty+=it.qty||0;});
   });
   return qty;
@@ -6805,7 +6817,7 @@ function getRepoSuggestion(p){
   return{sold15:sold15,dailyAvg:dailyAvg,needed:needed,targetStock:targetStock};
 }
 function getLastSaleDate(productId){
-  var ventas=(sd().ventas||[]).slice().reverse();
+  var ventas=ventasActivas().slice().reverse();
   for(var i=0;i<ventas.length;i++){var v=ventas[i];var items=v.items||[];for(var j=0;j<items.length;j++)if(items[j].productId===productId)return v.date;}
   return null;
 }
@@ -7035,7 +7047,7 @@ function confirmTransfer(){
   var now=new Date();
   data.transfers.push({
     id:uid(),
-    date:now.toISOString().slice(0,10),
+    date:_isoLocal(now),
     time:(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes(),
     productId:p.id,
     productName:p.name,
@@ -7307,7 +7319,7 @@ function saveNewClient(){
     // Auto-create in client list with referidoPor
     var newCli={
       id:uid(),name:name,phone:phone,
-      createdAt:new Date().toISOString().slice(0,10),
+      createdAt:_isoLocal(new Date()),
       objetivo:'',sesiones:0,notes:''
     };
     if(referidoPorId)newCli.referidoPor=referidoPorId;
@@ -7383,8 +7395,8 @@ function renderVentasList(){
   var cartProfit=cart.reduce(function(a,b){return a+(b.sellPrice-b.costPrice)*b.qty;},0);
   var cartQty=cart.reduce(function(a,b){return a+b.qty;},0);
   // Today stats
-  var todayStr=new Date().toISOString().slice(0,10);
-  var todaySales=(sd().ventas||[]).filter(function(v){return v.date===todayStr;});
+  var todayStr=_isoLocal(new Date());
+  var todaySales=ventasActivas().filter(function(v){return v.date===todayStr;});
   var todayRev=todaySales.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
   var todayCount=todaySales.length;
   var kh='<div class="kpi"><div class="kpi-icon">&#128722;</div><div class="kpi-lbl">En carrito</div><div class="kpi-val">'+cartQty+'</div><div class="kpi-sub">productos</div></div>';
@@ -7845,7 +7857,7 @@ function _applyCheckoutPrefill(){
   if(!_editingVenta&&(Date.now()-(p.ts||0))>10*60*1000){_checkoutPrefill=null;return;}
   var s=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')e.value=v;};
   s('checkoutNote',p.note);s('checkoutDate',p.date);
-  if(p.disc&&p.disc!=='0')s('checkoutDiscount',p.disc);
+  if(p.disc&&p.disc!=='0'){s('checkoutDiscount',p.disc);try{_coDiscUpdate();}catch(e){}}
   if(p.pay){
     if(document.getElementById('pm_'+p.pay)){try{selectPayMethod(p.pay);}catch(e){}}
     s('checkoutPayMethod',p.pay);
@@ -7862,11 +7874,24 @@ function _addStock(productId,qty){
 }
 /* Devuelve al stock lo que descontó una venta. Usa los movimientos de stock
    de esa venta (cubren kits y servicios); si es antigua y no tiene, usa las líneas. */
+/* Resta stock sin bajar de 0 y devuelve lo que se ha restado de verdad
+   (A6: al anular se devuelve exactamente eso, no la cantidad vendida). */
+function _descontarStock(p,q){
+  var antes=Number(p.stock)||0;
+  p.stock=Math.max(0,antes-(Number(q)||0));
+  return antes-p.stock;
+}
+/* Unidades a devolver por un movimiento de venta. */
+function _udsADevolver(m){return m.stockReal!=null?Math.max(0,Number(m.stockReal)||0):Math.abs(Number(m.qty)||0);}
+/* Movimientos de stock que generó una venta. */
+function _movsDeVenta(v){
+  return (data.stockMovements||[]).filter(function(m){return m&&m.type==='venta'&&m.ventaNum&&m.ventaNum===v.ventaNum&&m.date===v.date;});
+}
 function _revertVentaStock(v){
   var isMov=function(m){return m&&m.type==='venta'&&m.ventaNum&&m.ventaNum===v.ventaNum&&m.date===v.date;};
   var movs=(data.stockMovements||[]).filter(isMov);
   if(movs.length){
-    movs.forEach(function(m){_addStock(m.productId,Math.abs(m.qty||0));});
+    movs.forEach(function(m){_addStock(m.productId,_udsADevolver(m));});
     data.stockMovements=data.stockMovements.filter(function(m){return !isMov(m);});
     return;
   }
@@ -7939,7 +7964,7 @@ function delApunte(apId){
 /* Guarda el pedido actual como apunte por cheque. */
 function _confirmApunte(){
   var pf=_checkoutPrefill||{};
-  var now=new Date(),todayStr=now.toISOString().slice(0,10);
+  var now=new Date(),todayStr=_isoLocal(now);
   var date=String(pf.date||'').trim()||todayStr;
   if(date>todayStr)date=todayStr;
   var ed=_editingVenta,orig=null;
@@ -7970,6 +7995,21 @@ function _confirmApunte(){
   showToast('🧾 Apunte '+num+' guardado · no suma en facturación ni descuenta stock',5000);
 }
 
+/* Importe con un descuento en % aplicado, redondeado a céntimos. */
+function _conDescuento(importe,pct){
+  pct=Number(pct)||0;if(pct<0)pct=0;if(pct>100)pct=100;
+  return Math.round((Number(importe)||0)*(100-pct))/100;
+}
+/* Actualiza el total y el beneficio del pedido al escribir el descuento. */
+function _coDiscUpdate(){
+  var el=document.getElementById('checkoutDiscount');
+  var pct=parseFloat(String((el&&el.value)||'0').replace(',','.'))||0;
+  var rev=0,cost=0;
+  cart.forEach(function(b){rev+=_conDescuento(b.sellPrice*b.qty,pct);cost+=b.costPrice*b.qty;});
+  var t=document.getElementById('coTotalRev'),p=document.getElementById('coTotalProfit');
+  if(t)t.textContent=fmt(rev);
+  if(p)p.textContent='+'+fmt(Math.round((rev-cost)*100)/100);
+}
 function openFinalizeModal(){
   if(!cart.length){showToast('&#128722; A\u00f1ade productos al pedido primero');return;}
   if(!activeClient){showToast('&#128100; Introduce un cliente primero');return;}
@@ -8050,9 +8090,9 @@ function openFinalizeModal(){
   // Totales, descuento y forma de pago (ocultos en un apunte por cheque)
   h+='<div id="coMoney"'+(_chequeMode?' style="display:none"':'')+'>';
   h+='<div style="margin-top:12px;padding:14px;background:var(--surface2);border-radius:14px;display:flex;justify-content:space-around;text-align:center">';
-  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--gold)">'+fmt(totalRev)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Total venta</div></div>';
+  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--gold)" id="coTotalRev">'+fmt(totalRev)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Total venta</div></div>';
   h+='<div style="width:1.5px;background:var(--border)"></div>';
-  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--green)">+'+fmt(totalProfit)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Beneficio</div></div>';
+  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--green)" id="coTotalProfit">+'+fmt(totalProfit)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Beneficio</div></div>';
   if(totalCost>0){
     h+='<div style="width:1.5px;background:var(--border)"></div>';
     h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--text2)">'+fmt(totalCost)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Coste</div></div>';
@@ -8061,15 +8101,15 @@ function openFinalizeModal(){
 
   // F19 FIX: campo de descuento con promos activas
   var _activePromos=(sd().promociones||[]).filter(function(p){
-    var n=new Date().toISOString().slice(0,10);
+    var n=_isoLocal(new Date());
     return(!p.startDate||p.startDate<=n)&&(!p.endDate||p.endDate>=n)&&p.discount>0;
   });
   h+='<span class="sh-lbl" style="margin-top:4px">&#127881; Descuento</span>';
   h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">';
-  h+='<input id="checkoutDiscount" class="fld" type="number" min="0" max="100" step="1" value="0" style="flex:1;padding:10px 12px" placeholder="0">';
+  h+='<input id="checkoutDiscount" class="fld" type="number" min="0" max="100" step="1" value="0" style="flex:1;padding:10px 12px" placeholder="0" oninput="_coDiscUpdate()" aria-label="Descuento en porcentaje">';
   h+='<span style="font-size:13px;color:var(--text3);font-weight:700">%</span>';
   if(_activePromos.length){
-    h+='<select id="checkoutPromoSel" onchange="(function(sel){var d=document.getElementById(\'checkoutDiscount\');if(d)d.value=sel.value;})(this)" style="flex:2;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--r-sm);background:var(--surface2);color:var(--text);font-family:inherit;font-size:13px">';
+    h+='<select id="checkoutPromoSel" onchange="(function(sel){var d=document.getElementById(\'checkoutDiscount\');if(d)d.value=sel.value;_coDiscUpdate();})(this)" style="flex:2;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--r-sm);background:var(--surface2);color:var(--text);font-family:inherit;font-size:13px">';
     h+='<option value="0">Sin promo</option>';
     _activePromos.forEach(function(p){h+='<option value="'+p.discount+'">'+esc(p.name)+' (−'+p.discount+'%)</option>';});
     h+='</select>';
@@ -8089,7 +8129,7 @@ function openFinalizeModal(){
   h+='</div>'; // #coMoney
 
   // Fecha de venta — permite registrar ventas pasadas
-  var todayVal=new Date().toISOString().slice(0,10);
+  var todayVal=_isoLocal(new Date());
   h+='<span class="sh-lbl" style="margin-top:4px">&#128197; Fecha '+(_chequeMode?'del apunte':'de la venta')+'</span>';
   h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">';
   h+='<input id="checkoutDate" class="fld" type="date" value="'+todayVal+'" max="'+todayVal+'" style="flex:1;padding:10px 12px">';
@@ -8189,9 +8229,9 @@ function confirmVenta(){
   var now=new Date();
   // Feature 2: use the date from the checkout input if set (allows backdating sales)
   var checkoutDateVal=String(_pf.date||'').trim();
-  var ventaDate=checkoutDateVal||(now.toISOString().slice(0,10));
+  var ventaDate=checkoutDateVal||(_isoLocal(now));
   // Validate: not future date
-  if(ventaDate>now.toISOString().slice(0,10))ventaDate=now.toISOString().slice(0,10);
+  if(ventaDate>_isoLocal(now))ventaDate=_isoLocal(now);
   // Edición: retirar la versión anterior (devuelve su stock) y conservar su número
   var _ed=_editingVenta,_orig=null;
   if(_ed)_orig=_removeOriginalForEdit(_ed);
@@ -8199,16 +8239,20 @@ function confirmVenta(){
   var ventaNum=_keepNum?_orig.rec.ventaNum:'VTA-'+String(sd().ventaCounter).padStart(3,'0');
 
   var items=cart.map(function(ci){
-    return{
+    // C4: el descuento se resta de verdad (antes solo se apuntaba)
+    var _bruto=ci.sellPrice*ci.qty,_neto=_conDescuento(_bruto,_discPct);
+    var _it={
       productId:ci.productId,productName:ci.productName,cat:ci.cat,
       qty:ci.qty,sellPrice:ci.sellPrice,costPrice:ci.costPrice,
-      revenue:ci.sellPrice*ci.qty,cost:ci.costPrice*ci.qty,
-      profit:(ci.sellPrice-ci.costPrice)*ci.qty,
+      revenue:_neto,cost:ci.costPrice*ci.qty,
+      profit:_neto-ci.costPrice*ci.qty,
       isService:ci.isService||false,
       linkedProducts:ci.linkedProducts||[]
     };
+    if(_discPct>0)_it.gross=_bruto; // importe antes del descuento (para el ticket)
+    return _it;
   });
-  var totalRevenue=items.reduce(function(a,b){return a+b.revenue;},0);
+  var totalRevenue=Math.round(items.reduce(function(a,b){return a+b.revenue;},0)*100)/100;
   var totalProfit=items.reduce(function(a,b){return a+b.profit;},0);
 
   for(var i=0;i<items.length;i++){
@@ -8221,9 +8265,9 @@ function confirmVenta(){
         it.linkedProducts.forEach(function(lp){
           for(var j=0;j<data.products.length;j++){
             if(data.products[j].id===lp.productId){
-              data.products[j].stock=Math.max(0,data.products[j].stock-lp.qty);
+              var _real=_descontarStock(data.products[j],lp.qty);
               if(!data.stockMovements)data.stockMovements=[];
-              data.stockMovements.push({
+              data.stockMovements.push({stockReal:_real,
                 id:uid(),type:'venta',
                 productId:lp.productId,productName:lp.productName,
                 qty:-lp.qty,
@@ -8249,10 +8293,10 @@ function confirmVenta(){
         var compName=fixedComps[ci2];
         for(var j=0;j<data.products.length;j++){
           if(data.products[j].name.toLowerCase()===compName.toLowerCase()&&!data.products[j].isService){
-            data.products[j].stock=Math.max(0,data.products[j].stock-kitQty);
+            var _real=_descontarStock(data.products[j],kitQty);
             componentCostTotal+=data.products[j].costPrice*kitQty;
             if(!data.stockMovements)data.stockMovements=[];
-            data.stockMovements.push({id:uid(),type:'venta',productId:data.products[j].id,productName:data.products[j].name,qty:-kitQty,date:ventaDate,ventaNum:ventaNum,costPrice:data.products[j].costPrice,note:'Kit: '+it.productName});
+            data.stockMovements.push({stockReal:_real,id:uid(),type:'venta',productId:data.products[j].id,productName:data.products[j].name,qty:-kitQty,date:ventaDate,ventaNum:ventaNum,costPrice:data.products[j].costPrice,note:'Kit: '+it.productName});
             break;
           }
         }
@@ -8267,10 +8311,10 @@ function confirmVenta(){
         var vcQty=vc.qty*kitQty;
         for(var j=0;j<data.products.length;j++){
           if(data.products[j].name===selName&&!data.products[j].isService){
-            data.products[j].stock=Math.max(0,data.products[j].stock-vcQty);
+            var _real=_descontarStock(data.products[j],vcQty);
             componentCostTotal+=data.products[j].costPrice*vcQty;
             if(!data.stockMovements)data.stockMovements=[];
-            data.stockMovements.push({id:uid(),type:'venta',productId:data.products[j].id,productName:data.products[j].name,qty:-vcQty,date:ventaDate,ventaNum:ventaNum,costPrice:data.products[j].costPrice,note:'Kit: '+it.productName+' ('+vc.type+')'});
+            data.stockMovements.push({stockReal:_real,id:uid(),type:'venta',productId:data.products[j].id,productName:data.products[j].name,qty:-vcQty,date:ventaDate,ventaNum:ventaNum,costPrice:data.products[j].costPrice,note:'Kit: '+it.productName+' ('+vc.type+')'});
             break;
           }
         }
@@ -8281,9 +8325,9 @@ function confirmVenta(){
       // Regular product
       for(var j=0;j<data.products.length;j++){
         if(data.products[j].id===it.productId){
-          data.products[j].stock=Math.max(0,data.products[j].stock-it.qty);
+          var _real=_descontarStock(data.products[j],it.qty);
           if(!data.stockMovements)data.stockMovements=[];
-          data.stockMovements.push({id:uid(),type:'venta',productId:it.productId,productName:it.productName,qty:-it.qty,date:ventaDate,ventaNum:ventaNum,costPrice:it.costPrice,note:'Venta '+ventaNum+(activeClient?' \u2013 '+activeClient.name:'')});
+          data.stockMovements.push({stockReal:_real,id:uid(),type:'venta',productId:it.productId,productName:it.productName,qty:-it.qty,date:ventaDate,ventaNum:ventaNum,costPrice:it.costPrice,note:'Venta '+ventaNum+(activeClient?' \u2013 '+activeClient.name:'')});
           break;
         }
       }
@@ -8339,42 +8383,28 @@ function anularVenta(ventaId){
           break;
         }
       }
-      // 2. Revert stock for physical products
-      if(v.items){
-        v.items.forEach(function(it){
-          if(it.isService)return;
-          if(it.linkedProducts&&it.linkedProducts.length){
-            it.linkedProducts.forEach(function(lp){
-              for(var j=0;j<data.products.length;j++){
-                if(data.products[j].id===lp.productId){
-                  data.products[j].stock=(data.products[j].stock||0)+lp.qty;
-                  break;
-                }
-              }
-            });
-          } else {
-            for(var j=0;j<data.products.length;j++){
-              if(data.products[j].id===it.productId){
-                data.products[j].stock=(data.products[j].stock||0)+it.qty;
-                break;
-              }
-            }
-          }
+      // 2-3. Devolver al stock exactamente lo que se descontó (A6): según los
+      // movimientos de la venta (componentes de kits y productos de servicios
+      // incluidos). Ventas antiguas sin movimientos: por sus artículos.
+      if(!data.stockMovements)data.stockMovements=[];
+      var _devol=[];
+      var _movs=_movsDeVenta(v);
+      if(_movs.length){
+        _movs.forEach(function(m){var q=_udsADevolver(m);if(q>0)_devol.push({productId:m.productId,productName:m.productName,qty:q});});
+      }else{
+        (v.items||[]).forEach(function(it){
+          if(it.isService){(it.linkedProducts||[]).forEach(function(lp){if(lp.qty>0)_devol.push({productId:lp.productId,productName:lp.productName,qty:lp.qty});});return;}
+          if(it.productId&&it.qty>0)_devol.push({productId:it.productId,productName:it.productName,qty:it.qty});
         });
       }
-      // 3. F4: registrar movimiento de stock por anulación
-      if(!data.stockMovements)data.stockMovements=[];
-      (v.items||[]).forEach(function(it){
-        if(it.isService)return;
-        var affected=it.linkedProducts&&it.linkedProducts.length?it.linkedProducts:[{productId:it.productId,productName:it.productName,qty:it.qty}];
-        affected.forEach(function(lp){
-          data.stockMovements.push({
-            id:uid(),type:'devolucion',
-            productId:lp.productId,productName:lp.productName,
-            qty:lp.qty,date:new Date().toISOString().slice(0,10),
-            note:'Anulación '+esc(v.ventaNum||ventaId),
-            ventaId:ventaId
-          });
+      _devol.forEach(function(d){
+        _addStock(d.productId,d.qty);
+        data.stockMovements.push({
+          id:uid(),type:'devolucion',
+          productId:d.productId,productName:d.productName,
+          qty:d.qty,date:todayISO(),
+          note:'Anulación '+esc(v.ventaNum||ventaId),
+          ventaId:ventaId
         });
       });
       // 4. Save
@@ -8384,6 +8414,17 @@ function anularVenta(ventaId){
       showToast('\u274C Venta '+esc(v.ventaNum||'')+'  anulada · Stock revertido');
     }
   );
+}
+/* Subtotal e importe del descuento de una venta (null si no tiene).
+   Las ventas antiguas guardaban el % pero no lo restaban: en ellas no hay
+   "gross" y su total es el bruto, así que no se muestra un descuento falso. */
+function _ticketDescuento(venta){
+  if(!venta||!venta.discount)return null;
+  var its=venta.items||[];
+  if(!its.some(function(it){return it&&it.gross!=null;}))return null;
+  var bruto=its.reduce(function(a,it){return a+(it.gross!=null?it.gross:(it.revenue||0));},0);
+  bruto=Math.round(bruto*100)/100;
+  return {pct:venta.discount,bruto:bruto,importe:Math.round((bruto-(venta.totalRevenue||0))*100)/100};
 }
 function showVentaTicket(venta){
   var logoSrc=document.getElementById('headerLogoImg')?document.getElementById('headerLogoImg').src:'';
@@ -8423,13 +8464,18 @@ function showVentaTicket(venta){
       });
     }
     h+='</div>';
-    h+='<div class="tkt-item-price">'+fmt(it.revenue)+'</div>';
+    h+='<div class="tkt-item-price">'+fmt(it.gross!=null?it.gross:it.revenue)+'</div>';
     h+='</div>';
   }
   h+='</div>';
   h+='<div class="ticket-divider2"></div>';
   // Totals
   h+='<div class="ticket-totals">';
+  var _tdesc=_ticketDescuento(venta);
+  if(_tdesc){
+    h+='<div class="tkt-row"><span class="tkt-row-lbl">Subtotal</span><span class="tkt-row-val">'+fmt(_tdesc.bruto)+'</span></div>';
+    h+='<div class="tkt-row" style="color:var(--red)"><span class="tkt-row-lbl">Descuento '+_tdesc.pct+'%</span><span class="tkt-row-val">−'+fmt(_tdesc.importe)+'</span></div>';
+  }
   if(venta.totalProfit>0)h+='<div class="tkt-row profit"><span class="tkt-row-lbl">Beneficio</span><span class="tkt-row-val">+'+fmt(venta.totalProfit)+'</span></div>';
   h+='<div class="tkt-row total"><span>TOTAL</span><span>'+fmt(venta.totalRevenue)+'</span></div>';
   h+='</div>';
@@ -8500,12 +8546,14 @@ function printTicket(ventaId){
   }
   html+='<div class="items">';
   (venta.items||[]).forEach(function(it){
-    html+='<div class="item"><div class="item-name">'+esc(it.name||'')+'</div><div class="item-qty">×'+(it.qty||1)+'</div><div class="item-price">'+fmt(it.revenue||0)+'</div></div>';
+    html+='<div class="item"><div class="item-name">'+esc(it.productName||it.name||'')+'</div><div class="item-qty">×'+(it.qty||1)+'</div><div class="item-price">'+fmt(it.gross!=null?it.gross:(it.revenue||0))+'</div></div>';
   });
   html+='</div>';
   html+='<div class="totals">';
-  if(venta.discount){
-    html+='<div class="totals-row" style="color:#e84a2a"><span>Descuento</span><span>-'+venta.discount+'%</span></div>';
+  var _pdesc=_ticketDescuento(venta);
+  if(_pdesc){
+    html+='<div class="totals-row"><span>Subtotal</span><span>'+fmt(_pdesc.bruto)+'</span></div>';
+    html+='<div class="totals-row" style="color:#e84a2a"><span>Descuento '+_pdesc.pct+'%</span><span>−'+fmt(_pdesc.importe)+'</span></div>';
   }
   if(venta.payMethod){
     html+='<div class="totals-row" style="color:#666;font-size:11px"><span>Pago</span><span>'+esc(venta.payMethod)+'</span></div>';
@@ -8564,9 +8612,9 @@ function renderContabilidad(){
   (sd().apuntes||[]).forEach(function(a){if(a&&a.id)_validIds['ap_'+a.id]=1;});
   if(_openVentas){Object.keys(_openVentas).forEach(function(k){if(!_validIds[k])delete _openVentas[k];});}
   var allVentas=(sd().ventas||[]).slice().reverse();
-  var today=new Date().toISOString().slice(0,10);
-  var wStart=new Date();wStart.setDate(wStart.getDate()-wStart.getDay());var wStr=wStart.toISOString().slice(0,10);
-  var mStr=new Date().toISOString().slice(0,7);
+  var today=_isoLocal(new Date());
+  var wStart=new Date();wStart.setDate(wStart.getDate()-wStart.getDay());var wStr=_isoLocal(wStart);
+  var mStr=_isoLocal(new Date()).slice(0,7);
   var yearStr=new Date().getFullYear()+'';
   var filters=[
     {id:'all',l:'Todas'},
@@ -8865,23 +8913,23 @@ function setContabFilter(f){contabFilter=f;renderContabilidad();}
 function applyQuickPeriod(id){
   contabFilter=id;
   var now=new Date();
-  var today=now.toISOString().slice(0,10);
+  var today=_isoLocal(now);
   var from='',to=today;
   if(id==='q_last7'){
-    var d=new Date(now);d.setDate(d.getDate()-7);from=d.toISOString().slice(0,10);
+    var d=new Date(now);d.setDate(d.getDate()-7);from=_isoLocal(d);
   }else if(id==='q_last30'){
-    var d=new Date(now);d.setDate(d.getDate()-30);from=d.toISOString().slice(0,10);
+    var d=new Date(now);d.setDate(d.getDate()-30);from=_isoLocal(d);
   }else if(id==='q_last3m'){
-    var d=new Date(now);d.setMonth(d.getMonth()-3);from=d.toISOString().slice(0,10);
+    var d=new Date(now);d.setMonth(d.getMonth()-3);from=_isoLocal(d);
   }else if(id==='q_lastmonth'){
     var d=new Date(now.getFullYear(),now.getMonth()-1,1);
     var d2=new Date(now.getFullYear(),now.getMonth(),0);
-    from=d.toISOString().slice(0,10);to=d2.toISOString().slice(0,10);
+    from=_isoLocal(d);to=_isoLocal(d2);
   }else if(id==='q_lastweek'){
     var dow=now.getDay()||7;
     var mon=new Date(now);mon.setDate(now.getDate()-dow-6);
     var sun=new Date(now);sun.setDate(now.getDate()-dow);
-    from=mon.toISOString().slice(0,10);to=sun.toISOString().slice(0,10);
+    from=_isoLocal(mon);to=_isoLocal(sun);
   }
   // BUG-H FIX: only update date range — preserve existing text search and payment method filter
   _ventaFilters=Object.assign({},_ventaFilters,{dateFrom:from,dateTo:to});
@@ -9148,15 +9196,17 @@ function renderBalance(){
   // Totales de ventas (excluye filas tipo 'bono' para no contar doble si ya están en ventas)
   var totRev=0,totProfit=0;
   months.forEach(function(m){totRev+=m.revenue;totProfit+=m.profit;});
-  var totCheques=(sd().cheques||[]).reduce(function(a,b){return a+(b.amount||0);},0);
+  // A5: solo los cheques del año que se está viendo (antes sumaban todos los años)
+  var totCheques=0;months.forEach(function(m){totCheques+=m.cheques||0;});
   // Bonos vendidos en el año (los que tienen precio y fueron creados este año)
   var bonosRev=(sd().bonos||[]).filter(function(b){return(b.createdAt||'').startsWith(yearStr)&&b.price>0;}).reduce(function(a,b){return a+(b.price||0);},0);
   // Si los bonos ya están contabilizados en ventas (flag payMethod==='bono') no sumar doble
-  var bonosEnVentas=(sd().ventas||[]).filter(function(v){return v.payMethod==='bono'&&(v.date||'').startsWith(yearStr);}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
+  var bonosEnVentas=ventasActivas().filter(function(v){return v.payMethod==='bono'&&(v.date||'').startsWith(yearStr);}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var bonosExtra=Math.max(0,bonosRev-bonosEnVentas);
   // Gastos del año
   var totGastosAnio=(sd().gastos||[]).filter(function(g){return(g.fecha||'').startsWith(yearStr);}).reduce(function(a,g){return a+(g.importe||0);},0);
-  var resultadoReal=totProfit-totGastosAnio+bonosExtra;
+  // A5: el cheque HBL es ingreso sin coste: también cuenta en el resultado
+  var resultadoReal=totProfit+totCheques-totGastosAnio+bonosExtra;
 
   // Crecimiento vs año anterior
   var prevMonths=getMonthlyData(year-1);
@@ -9197,13 +9247,16 @@ function renderBalance(){
   var allTimeGastos=(sd().gastos||[]).reduce(function(a,g){return a+(g.importe||0);},0);
   var allTimeVentas=(sd().ventas||[]).filter(function(v){return !v.anulada;}).length;
   var firstVentaDate=(sd().ventas||[]).filter(function(v){return v.date;}).reduce(function(a,v){return !a||v.date<a?v.date:a;},'');
-  var allTimeResultado=allTimeProfit-allTimeGastos;
+  // A5: los cheques HBL también cuentan en los totales históricos (igual que en el año)
+  var allTimeCheques=(sd().cheques||[]).reduce(function(a,c){return a+(c.amount||0);},0);
+  allTimeRev+=allTimeCheques;
+  var allTimeResultado=allTimeProfit+allTimeCheques-allTimeGastos;
   if(allTimeRev>0){
     h+='<div style="margin:4px 18px 10px;background:linear-gradient(135deg,rgba(46,158,245,.10),rgba(46,204,142,.06));border:1.5px solid rgba(46,158,245,.20);border-radius:var(--r-lg);padding:14px;position:relative;overflow:hidden">';
     h+='<div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(46,158,245,.12);filter:blur(20px)"></div>';
     h+='<div style="font-size:9px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px">&#8734; Totales históricos desde el inicio'+(firstVentaDate?' · desde '+fdate(firstVentaDate):'')+'</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">';
-    h+='<div><div style="font-size:clamp(14px,4vw,18px);font-weight:900;color:var(--gold)">'+fmtShort(allTimeRev)+'</div><div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">Facturado</div></div>';
+    h+='<div><div style="font-size:clamp(14px,4vw,18px);font-weight:900;color:var(--gold)">'+fmtShort(allTimeRev)+'</div><div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">Facturado'+(allTimeCheques?' (con cheques)':'')+'</div></div>';
     h+='<div><div style="font-size:clamp(14px,4vw,18px);font-weight:900;color:var(--green-dark)">'+fmtShort(allTimeProfit)+'</div><div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">Margen bruto</div></div>';
     h+='<div><div style="font-size:clamp(14px,4vw,18px);font-weight:900;color:var(--red)">'+fmtShort(allTimeGastos)+'</div><div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">Gastos fijos</div></div>';
     h+='<div><div style="font-size:clamp(14px,4vw,18px);font-weight:900;color:'+(allTimeResultado>=0?'var(--green-dark)':'var(--red)')+'">'+fmtShort(allTimeResultado)+'</div><div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">Resultado</div></div>';
@@ -9212,8 +9265,8 @@ function renderBalance(){
   h+='<div class="balance-grid">';
   h+='<div class="balance-kpi bk-gold"><div class="bk-val">'+fmt(totRev+totCheques)+'</div><div class="bk-lbl">Facturación total</div><div class="bk-sub">Ventas + Cheques</div></div>';
   h+='<div class="balance-kpi bk-green"><div class="bk-val">'+fmt(totProfit)+'</div><div class="bk-lbl">Beneficio bruto</div><div class="bk-sub">Antes de gastos</div></div>';
-  h+='<div class="balance-kpi bk-teal"><div class="bk-val" style="color:var(--red)">-'+fmt(totGastosAnio)+'</div><div class="bk-lbl">Gastos internos</div><div class="bk-sub">Alquiler + otros</div></div>';
-  h+='<div class="balance-kpi bk-blue" style="'+(resultadoReal<0?'background:var(--red-light)':'')+'"><div class="bk-val" style="color:'+(resultadoReal>=0?'var(--green)':'var(--red)')+'">'+fmt(resultadoReal)+'</div><div class="bk-lbl">Resultado real</div><div class="bk-sub">Tras gastos</div></div>';
+  h+='<div class="balance-kpi bk-teal"><div class="bk-val" style="color:var(--red)">'+(totGastosAnio?'-':'')+fmt(totGastosAnio)+'</div><div class="bk-lbl">Gastos internos</div><div class="bk-sub">Alquiler + otros</div></div>';
+  h+='<div class="balance-kpi bk-blue" style="'+(resultadoReal<0?'background:var(--red-light)':'')+'"><div class="bk-val" style="color:'+(resultadoReal>=0?'var(--green)':'var(--red)')+'">'+fmt(resultadoReal)+'</div><div class="bk-lbl">Resultado real</div><div class="bk-sub">Beneficio + cheques − gastos</div></div>';
   h+='</div>';
 
   // ── Resumen P&L visual ──
@@ -9285,7 +9338,7 @@ function renderBalance(){
 
   // ── Top productos ──
   var prodSales={};
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     var d=new Date(v.date+'T00:00:00');
     if(d.getFullYear()===year)(v.items||[]).forEach(function(it){
       if(!prodSales[it.productName])prodSales[it.productName]={name:it.productName,qty:0,revenue:0,profit:0};
@@ -9364,7 +9417,7 @@ function openChequeModal(){
   h+='<span class="sh-lbl">Importe (&#8364;)</span>';
   h+='<input id="chqAmount" class="fld" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">';
   h+='<span class="sh-lbl">Fecha de ingreso</span>';
-  h+='<input id="chqDate" class="fld" type="date" value="'+new Date().toISOString().slice(0,10)+'">';
+  h+='<input id="chqDate" class="fld" type="date" value="'+_isoLocal(new Date())+'">';
   h+='<span class="sh-lbl">Concepto (opcional)</span>';
   h+='<input id="chqNote" class="fld" placeholder="Ej: Cobro cliente…" autocomplete="off">';
   h+='<div class="sh-actions">';
@@ -9375,7 +9428,7 @@ function openChequeModal(){
   trapFocusInModal(document.getElementById('modRoot'));
   document.getElementById('chqSaveBtn').addEventListener('click',function(){
     var amount=parseFloat(((document.getElementById('chqAmount')||{}).value||'').replace(',','.'))||0;
-    var date=(document.getElementById('chqDate')||{}).value||new Date().toISOString().slice(0,10);
+    var date=(document.getElementById('chqDate')||{}).value||_isoLocal(new Date());
     var note=((document.getElementById('chqNote')||{}).value||'').trim();
     if(!amount){document.getElementById('chqAmount').focus();return;}
     if(!sd().cheques)sd().cheques=[];
@@ -9407,7 +9460,7 @@ function exportExcel(){
   xls+='</tbody></table></body></html>';
   var a=document.createElement('a');a.style.display='none';
   a.href='data:application/vnd.ms-excel;charset=utf-8,'+encodeURIComponent(xls);
-  a.setAttribute('download','contabilidad_centrocuidate_'+new Date().toISOString().slice(0,10)+'.xls');
+  a.setAttribute('download','contabilidad_centrocuidate_'+_isoLocal(new Date())+'.xls');
   a.setAttribute('target','_blank');document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);},300);
 }
@@ -9439,7 +9492,7 @@ function exportPDF(){
     +'.foot{margin-top:20px;font-size:10px;color:#bbb;text-align:center;border-top:1px solid #eee;padding-top:12px}'
     +'</style></head><body>'
     +'<h1>&#128203; Contabilidad \u2014 '+(SEDES[activeSede]||SEDES.cc).name+'</h1>'
-    +'<div class="sub">Generado el '+fdate(new Date().toISOString().slice(0,10))+' · '+totVentas+' venta'+(totVentas!==1?'s':'')+'</div>'
+    +'<div class="sub">Generado el '+fdate(_isoLocal(new Date()))+' · '+totVentas+' venta'+(totVentas!==1?'s':'')+'</div>'
     +'<div class="krow"><div class="kk gold"><div class="kv">'+totRev.toFixed(2)+'\u20ac</div><div class="kl">Facturaci\u00f3n</div></div>'
     +'<div class="kk g"><div class="kv">+'+totProfit.toFixed(2)+'\u20ac</div><div class="kl">Beneficio</div></div>'
     +'<div class="kk b"><div class="kv">'+totVentas+'</div><div class="kl">Ventas</div></div></div>'
@@ -9453,7 +9506,7 @@ function exportPDF(){
   document.body.appendChild(iframe);
   var doc=iframe.contentDocument||iframe.contentWindow.document;
   doc.open();doc.write(html);doc.close();
-  setTimeout(function(){try{iframe.contentWindow.focus();iframe.contentWindow.print();}catch(e){var a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.setAttribute('target','_blank');a.setAttribute('download','contabilidad_'+new Date().toISOString().slice(0,10)+'.html');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},300);}},500);
+  setTimeout(function(){try{iframe.contentWindow.focus();iframe.contentWindow.print();}catch(e){var a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.setAttribute('target','_blank');a.setAttribute('download','contabilidad_'+_isoLocal(new Date())+'.html');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},300);}},500);
 }
 
 /* [SEC-18] ═══ SETTINGS ═══ */
@@ -9702,7 +9755,7 @@ function renderReminders(){
   if(rems.length){badge.className='rem-badge active';badge.textContent=rems.length+' activo'+(rems.length>1?'s':'');}else{badge.className='rem-badge inactive';badge.textContent='Inactivo';}
   var lEl=document.getElementById('reminderListEl');if(!rems.length){lEl.innerHTML='';return;}
   var h2='<div class="saved-rem"><div class="saved-rem-title">&#128197; Avisos guardados</div>';
-  var td=NOW.toISOString().slice(0,10);
+  var td=_isoLocal(NOW);
   for(var k=0;k<rems.length;k++){var r=rems[k];h2+='<div class="saved-item"><div class="si-dot '+(r.date<td?'past':'fut')+'"></div><div class="si-info"><div class="si-date">'+fdate(r.date)+(r.time?' a las '+r.time:'')+'</div><div class="si-note">'+(r.note?esc(r.note):'Sin nota')+'</div></div><button class="si-del" data-remid="'+r.id+'" aria-label="Cerrar">&#10005;</button></div>';}
   lEl.innerHTML=h2+'</div>';
   lEl.querySelectorAll('.si-del[data-remid]').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-remid');data.reminders=data.reminders.filter(function(r){return r.id!==id;});save();fbSave();renderReminders();});});
@@ -10426,7 +10479,7 @@ function _processImportedContacts(contacts){
         id:uid(),name:name,phone:phone,birthday:birthday,
         nextAppt:'',notes:referidoNote?'Referido por: '+referidoNote:'',
         objetivo:'',sesiones:0,
-        createdAt:new Date().toISOString().slice(0,10)
+        createdAt:_isoLocal(new Date())
       };
       if(referidoNote)newClient.referido=referidoNote;
       sd().clients.push(newClient);
@@ -10472,7 +10525,7 @@ function importContactsFromDevice(){
       if(!contacts||!contacts.length){showToast('No se seleccionaron contactos');return;}
       _processImportedContacts(contacts.map(function(c){
         var bday='';
-        if(c.birthday){try{var d=new Date(c.birthday);if(!isNaN(d))bday=d.toISOString().slice(0,10);}catch(e){}}
+        if(c.birthday){try{var d=new Date(c.birthday);if(!isNaN(d))bday=_isoLocal(d);}catch(e){}}
         return{name:(c.name&&c.name[0])||'',phone:(c.tel&&c.tel[0])||'',birthday:bday};
       }));
     }).catch(function(e){
@@ -10567,9 +10620,9 @@ function _showImportModal(isIOS){
    ══════════════════════════════════════════ */
 /* Open retention filter modal */
 function openRetentionFilter(type){
-  var now2=new Date(),today2=now2.toISOString().slice(0,10);
-  var ago30=new Date(now2);ago30.setDate(ago30.getDate()-30);var ago30str=ago30.toISOString().slice(0,10);
-  var ago90=new Date(now2);ago90.setDate(ago90.getDate()-90);var ago90str=ago90.toISOString().slice(0,10);
+  var now2=new Date(),today2=_isoLocal(now2);
+  var ago30=new Date(now2);ago30.setDate(ago30.getDate()-30);var ago30str=_isoLocal(ago30);
+  var ago90=new Date(now2);ago90.setDate(ago90.getDate()-90);var ago90str=_isoLocal(ago90);
   var mStr2=today2.slice(0,7);
   // F02 FIX: lastVisit indexed by clientId (not name) for accuracy
   var _phoneToId={};var _nameToId={};
@@ -10579,7 +10632,7 @@ function openRetentionFilter(type){
     if(cl.name)_nameToId[cl.name.toLowerCase()]=cl.id;
   });
   var lastVisit={};
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     var vp=(v.clientPhone||'').replace(/[\s\-\+\(\)]/g,'');
     var cid=v.clientId||(vp&&_phoneToId[vp])||((v.clientName||'')&&_nameToId[(v.clientName||'').toLowerCase()]);
     if(!cid)return;
@@ -10659,7 +10712,7 @@ function buildCliCache(){
   });
   // Match ventas by phone first, then name
   var byName={};
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     if(!v.clientName)return;
     var vPhone=(v.clientPhone||'').replace(/[\s\-\+\(\)]/g,'');
     var k=vPhone&&phoneToCliName[vPhone]?phoneToCliName[vPhone]:v.clientName.toLowerCase();
@@ -10669,7 +10722,7 @@ function buildCliCache(){
   });
 
   // Single pass over appointments → next appt per clientId
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   var apptMap={};
   (sd().appointments||[])
     .filter(function(a){return a.date>=today&&a.status!=='cancelled'&&a.status!=='done';})
@@ -10727,14 +10780,14 @@ function renderClientes(){
   var retEl=document.getElementById('cliRetentionEl');
   if(retEl&&!q){
     var now2=new Date();
-    var today2=now2.toISOString().slice(0,10);
-    var ago30=new Date(now2);ago30.setDate(ago30.getDate()-30);var ago30str=ago30.toISOString().slice(0,10);
-    var ago90=new Date(now2);ago90.setDate(ago90.getDate()-90);var ago90str=ago90.toISOString().slice(0,10);
+    var today2=_isoLocal(now2);
+    var ago30=new Date(now2);ago30.setDate(ago30.getDate()-30);var ago30str=_isoLocal(ago30);
+    var ago90=new Date(now2);ago90.setDate(ago90.getDate()-90);var ago90str=_isoLocal(ago90);
     var mStr2=today2.slice(0,7);
 
     // Build last-visit map per client
     var lastVisit={};
-    (sd().ventas||[]).forEach(function(v){
+    ventasActivas().forEach(function(v){
       if(!v.clientName)return;
       var k=v.clientName.toLowerCase();
       if(!lastVisit[k]||v.date>lastVisit[k])lastVisit[k]=v.date;
@@ -10862,9 +10915,10 @@ function delClient(id){
     '\u00bfEliminar clienta?',
     'S\u00ed, eliminar',
     function(){
+      if(c&&c.progressToken)_retirarProgresoPublico(c);
       sd().clients=(sd().clients||[]).filter(function(c){return c.id!==id;});
       // Cascade: cancel future appointments
-      var _today=new Date().toISOString().slice(0,10);
+      var _today=_isoLocal(new Date());
       var _futureCount=0;
       if(sd().appointments){
         var _before=sd().appointments.length;
@@ -10883,7 +10937,7 @@ function openClientDetail(id){
   if(!c)return;
   // Match ventas by phone (primary — reliable across name variations) or name (fallback)
   var cPhone=(c.phone||'').replace(/[\s\-\+\(\)]/g,'');
-  var purchases=(sd().ventas||[]).filter(function(v){
+  var purchases=ventasActivas().filter(function(v){
     var vPhone=(v.clientPhone||'').replace(/[\s\-\+\(\)]/g,'');
     var matchPhone=cPhone&&vPhone&&cPhone===vPhone;
     var matchName=v.clientName&&c.name&&v.clientName.toLowerCase()===c.name.toLowerCase();
@@ -10891,7 +10945,7 @@ function openClientDetail(id){
   }).slice().reverse();
   var totalSpent=purchases.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
   var appts=(sd().appointments||[]).filter(function(a){return a.clientId===id;}).sort(function(a,b){return b.date.localeCompare(a.date);});
-  var nextAppt=appts.filter(function(a){return a.date>=new Date().toISOString().slice(0,10);})[0];
+  var nextAppt=appts.filter(function(a){return a.date>=_isoLocal(new Date());})[0];
   var perdidaPeso=(HEALTH_FIELDS_ENABLED&&c.pesoInicial&&c.pesoActual)?(c.pesoActual-c.pesoInicial):null;
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
   h+='<div class="sh-handle"></div>';
@@ -11057,7 +11111,7 @@ function saveMedidas(clientId){
   if(!c)return;
   if(!c.medidas)c.medidas=[];
   var fields=['cintura','cadera','abdomen','brazo','muslo','pecho'];
-  var entry={date:new Date().toISOString().slice(0,10)};
+  var entry={date:_isoLocal(new Date())};
   var hasAny=false;
   fields.forEach(function(f){
     var v=parseFloat(((document.getElementById('med_'+f)||{}).value||'').replace(',','.'))||0;
@@ -11147,7 +11201,7 @@ function renderAgenda(){
     var firstDay=new Date(year,month,1);
     var startDow=firstDay.getDay();startDow=(startDow===0)?6:startDow-1; // Mon=0
     var daysInMonth=new Date(year,month+1,0).getDate();
-    var today=new Date().toISOString().slice(0,10);
+    var today=_isoLocal(new Date());
     var selDate=agendaSelectedDate||(agendaView==='hoy'?today:today);
 
     // For semana view restrict to current week
@@ -11166,7 +11220,7 @@ function renderAgenda(){
       var iso=year+'-'+(month+1<10?'0':'')+(month+1)+'-'+(d<10?'0':'')+d;
       var dayAppts=allAppts.filter(function(a){return a.date===iso;});
       var isToday=iso===today;var isSel=iso===selDate;
-      var inWeek=!weekStart||(iso>=weekStart.toISOString().slice(0,10)&&iso<=weekEnd.toISOString().slice(0,10));
+      var inWeek=!weekStart||(iso>=_isoLocal(weekStart)&&iso<=_isoLocal(weekEnd));
       var cls='cal-day'+(isToday?' today':'')+(isSel?' selected':'')+(dayAppts.length?' has-appts':'');
       if(weekStart&&!inWeek)cls+=' other-month';
       // Color-coded dots: green=local, pink=Laura(compañera), blue=Mari GCal, purple=Reuniones
@@ -11204,7 +11258,7 @@ function renderAgenda(){
   } else {
     // Hoy
     calWrap.innerHTML='';calWrap.style.display='none';
-    var todayStr=new Date().toISOString().slice(0,10);
+    var todayStr=_isoLocal(new Date());
     var todayLocal=sd().appointments.filter(function(a){return a.date===todayStr;});
     var todayMerged=mergeGcalIntoAgenda(todayLocal,_gcalEvents.filter(function(e){return e.date===todayStr;}));
     todayMerged.sort(function(a,b){return(a.time||'').localeCompare(b.time||'');});
@@ -11213,7 +11267,7 @@ function renderAgenda(){
 }
 
 function renderApptList(el,appts,dateStr){
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   var nowMins=new Date().getHours()*60+new Date().getMinutes();
   function toMins(t){if(!t)return 0;var p=t.split(':');return +p[0]*60+(+p[1]||0);}
   var isPastDay=dateStr<todayStr;
@@ -11306,7 +11360,7 @@ function renderApptList(el,appts,dateStr){
     // Dot
     h+='<div class="ag-tl-dot"><div class="ag-tl-dot-inner '+dotCls+'"></div></div>';
     // Card con indicador visual lateral según confirmación (citas futuras no done/cancel)
-    var tomStr=new Date(new Date().setDate(new Date().getDate()+1)).toISOString().slice(0,10);
+    var tomStr=_isoLocal(new Date(new Date().setDate(new Date().getDate()+1)));
     var isTomorrow=(dateStr===tomStr);
     var confirmStyle='';
     if(!isDone && !isCancelled && (isTomorrow || dateStr>todayStr)){
@@ -11379,7 +11433,7 @@ function selectAgendaDay(iso){
 function openAppointmentModal(dateStr,id){
   if(!sd().clients)sd().clients=[];
   var a=null;if(id)for(var i=0;i<(sd().appointments||[]).length;i++)if(sd().appointments[i].id===id){a=sd().appointments[i];break;}
-  var defaultDate=dateStr||agendaSelectedDate||new Date().toISOString().slice(0,10);
+  var defaultDate=dateStr||agendaSelectedDate||_isoLocal(new Date());
   var clientsSorted=sd().clients.slice().sort(function(x,y){return(x.name||'').localeCompare(y.name||'');});
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
   h+='<div class="sh-handle"></div>';
@@ -11504,7 +11558,7 @@ function saveAppointment(id){
         var d2=new Date(date+'T12:00:00');
         if(recur==='monthly'){d2.setMonth(d2.getMonth()+ri);}
         else{d2.setDate(d2.getDate()+days*ri);}
-        var nd=d2.toISOString().slice(0,10);
+        var nd=_isoLocal(d2);
         sd().appointments.push({id:uid(),date:nd,time:time,clientId:clientId,clientName:clientName,service:service,duration:duration,note:note,recur:'instance',recurParent:newAppt.id});
       }
       showToast('\u2713 '+times+' citas creadas ('+recur+')');
@@ -11517,7 +11571,7 @@ function saveAppointment(id){
   }
   // Update nextAppt field on client record
   if(clientId){
-    var futureAppts=(sd().appointments||[]).filter(function(a){return a.clientId===clientId&&a.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);});
+    var futureAppts=(sd().appointments||[]).filter(function(a){return a.clientId===clientId&&a.date>=_isoLocal(new Date());}).sort(function(a,b){return a.date.localeCompare(b.date);});
     for(var i=0;i<(sd().clients||[]).length;i++){
       if(sd().clients[i].id===clientId){sd().clients[i].nextAppt=futureAppts.length?futureAppts[0].date:'';break;}
     }
@@ -11797,7 +11851,7 @@ function _processImportedICS(events){
   if(!sd().appointments)sd().appointments=[];
   var now=new Date();
   var cutoff=new Date(now);cutoff.setMonth(cutoff.getMonth()-6);
-  var cutoffStr=cutoff.toISOString().slice(0,10);
+  var cutoffStr=_isoLocal(cutoff);
   var added=0,skipped=0;
   events.forEach(function(ev){
     if(!ev.date||ev.date<cutoffStr){skipped++;return;}
@@ -11845,7 +11899,7 @@ function setStockSubTab(tab){
 function renderStockHistorial(){
   var el=document.getElementById('stockHistorialContent');if(!el)return;
   var now=new Date();var yearStr=now.getFullYear()+'';
-  var mStr=now.toISOString().slice(0,7);
+  var mStr=_isoLocal(now).slice(0,7);
   var MLBLS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
   // ── Inversión actual en almacén (stock físico × precio coste) ──
@@ -11859,7 +11913,7 @@ function renderStockHistorial(){
   var monthlyCost={};   // coste de lo vendido
   var monthlyBen={};    // beneficio neto de ventas
   var monthlyRev={};    // facturación de ventas
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     var mk=v.date?v.date.slice(0,7):'';if(!mk)return;
     if(!monthlyCost[mk])monthlyCost[mk]=0;
     if(!monthlyBen[mk])monthlyBen[mk]=0;
@@ -11881,7 +11935,7 @@ function renderStockHistorial(){
 
   // ── Valor stock vendido este mes (unidades × coste) ──
   var soldThisMonthUnits=0,soldThisMonthCost=0;
-  (sd().ventas||[]).filter(function(v){return v.date&&v.date.slice(0,7)===mStr;}).forEach(function(v){
+  ventasActivas().filter(function(v){return v.date&&v.date.slice(0,7)===mStr;}).forEach(function(v){
     (v.items||[]).forEach(function(it){
       if(!it.isService){soldThisMonthUnits+=it.qty||0;soldThisMonthCost+=(it.cost||0);}
     });
@@ -12001,9 +12055,9 @@ function renderGastos(){
   // ── Init data ──
   if(!sd().gastos||!Array.isArray(sd().gastos))sd().gastos=[];
   var now=new Date();
-  var mStr=now.toISOString().slice(0,7);          // "2025-04"
+  var mStr=_isoLocal(now).slice(0,7);          // "2025-04"
   var yearStr=String(now.getFullYear());            // "2025"
-  var todayStr=now.toISOString().slice(0,10);
+  var todayStr=_isoLocal(now);
 
   // ── Calcular KPIs ──
   var totalMes=0, totalAnio=0;
@@ -12129,7 +12183,7 @@ function addGastoInline(){
     showToast('\u26a0\ufe0f Introduce un importe v\u00e1lido');
     return;
   }
-  var fecha=((document.getElementById('gasto_fecha')||{}).value||new Date().toISOString().slice(0,10));
+  var fecha=((document.getElementById('gasto_fecha')||{}).value||_isoLocal(new Date()));
   var nota=((document.getElementById('gasto_nota')||{}).value||'').trim();
   if(!sd().gastos)sd().gastos=[];
   sd().gastos.push({id:uid(),tipo:tipo,importe:importe,fecha:fecha,nota:nota});
@@ -12177,7 +12231,7 @@ function saveGasto(editId){
   var tipo=((document.getElementById('gastoTipo')||{}).value||'otro');
   var importe=parseFloat(((document.getElementById('gastoImporte')||{}).value||'0').replace(',','.'))||0;
   if(!importe||importe<=0){showToast('\u26a0\ufe0f Introduce un importe v\u00e1lido');return;}
-  var fecha=((document.getElementById('gastoFecha')||{}).value||new Date().toISOString().slice(0,10));
+  var fecha=((document.getElementById('gastoFecha')||{}).value||_isoLocal(new Date()));
   var nota=((document.getElementById('gastoNota')||{}).value||'').trim();
   if(!sd().gastos)sd().gastos=[];
   for(var i=0;i<sd().gastos.length;i++){
@@ -12223,7 +12277,7 @@ function renderTrendChart(){
     });
   }
 
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     var mk=(v.date||'').slice(0,7);
     var m=months.find(function(x){return x.key===mk;});
     if(m){m.rev+=(v.totalRevenue||0);m.profit+=(v.totalProfit||0);}
@@ -12360,7 +12414,7 @@ function renderWsMiniCal(){
   var meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var daysIn=new Date(y,m+1,0).getDate();
   var firstDow=(new Date(y,m,1).getDay()+6)%7; // lunes=0
-  var todayIso=new Date().toISOString().slice(0,10);
+  var todayIso=_isoLocal(new Date());
   // días con taller de este mes
   var byDay={};
   Object.keys(_workshopsCache||{}).forEach(function(id){
@@ -12748,7 +12802,7 @@ function jorAddManual(){
 function buildWorkshopsDashSection(){
   // Talleres futuros (desde _workshopsCache que ya escucha Firebase)
   var cache=(typeof _workshopsCache!=='undefined'&&_workshopsCache)?_workshopsCache:{};
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   var nowMins=new Date().getHours()*60+new Date().getMinutes();
   var list=[];
   Object.keys(cache).forEach(function(id){
@@ -12767,7 +12821,7 @@ function buildWorkshopsDashSection(){
   var meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
   // Estadística del mes: € cobrados por talleres + plazas vendidas/libres
-  var mNow=new Date().toISOString().slice(0,7);
+  var mNow=_isoLocal(new Date()).slice(0,7);
   var mSold=0,mFree=0,mEur=0;
   Object.keys(cache).forEach(function(id){
     var w=cache[id]; if(!w||!w.date||w.cancelled)return;
@@ -12846,8 +12900,8 @@ function buildWorkshopsDashSection(){
 function renderDashboard(){
   var el=document.getElementById('dashboardContent');if(!el)return;
   var now=new Date();
-  var todayStr=now.toISOString().slice(0,10);
-  var mStr=now.toISOString().slice(0,7);
+  var todayStr=_isoLocal(now);
+  var mStr=_isoLocal(now).slice(0,7);
   var h=now.getHours();
   var greeting=h>=6&&h<14?'Buenos d\u00edas \u2600\ufe0f':h>=14&&h<21?'Buenas tardes \ud83c\udf1e':'Buenas noches \ud83c\udf19';
   var userName=(data&&sd().userName&&sd().userName.trim())?sd().userName.trim():'';
@@ -12944,12 +12998,12 @@ function renderDashboard(){
   out+='</div>';
 
   // KPIs — with month comparison
-  var prevMStr=new Date(now.getFullYear(),now.getMonth()-1,1).toISOString().slice(0,7);
-  var prevMesVentas=(sd().ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===prevMStr;});
+  var prevMStr=_isoLocal(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(0,7);
+  var prevMesVentas=ventasActivas().filter(function(v){return(v.date||'').slice(0,7)===prevMStr;});
   var prevMesRev=prevMesVentas.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
   // Compare same day-of-month last month
   var dayOfMonth=now.getDate();
-  var prevMesRevSameDay=(sd().ventas||[]).filter(function(v){
+  var prevMesRevSameDay=ventasActivas().filter(function(v){
     if((v.date||'').slice(0,7)!==prevMStr)return false;
     return parseInt((v.date||'').slice(8,10),10)<=dayOfMonth;
   }).reduce(function(a,b){return a+(b.totalRevenue||0);},0);
@@ -12973,7 +13027,7 @@ function renderDashboard(){
   }catch(e){}
   var wsActive=0;
   try{
-    var todayStrW=new Date().toISOString().slice(0,10);
+    var todayStrW=_isoLocal(new Date());
     Object.keys(_workshopsCache||{}).forEach(function(k){
       var w=_workshopsCache[k];if(!w||w.date<todayStrW||w.cancelled)return;
       wsActive++;
@@ -13091,7 +13145,7 @@ function renderDashboard(){
 
   // Mejora F9: CITAS DE MAÑANA con botón rápido de WhatsApp recordatorio
   var tomorrow=new Date(now);tomorrow.setDate(tomorrow.getDate()+1);
-  var tomorrowStr=tomorrow.toISOString().slice(0,10);
+  var tomorrowStr=_isoLocal(tomorrow);
   var tomorrowCitas=(sd().appointments||[]).filter(function(a){
     return a.date===tomorrowStr&&a.status!=='cancelled'&&a.status!=='gcal'&&!a._fromGcal;
   }).sort(function(a,b){return(a.time||'').localeCompare(b.time||'');});
@@ -13125,7 +13179,7 @@ function renderDashboard(){
       out+='</div>';
     });
     if(tomorrowCitas.length>maxShow){
-      out+='<div style="margin-top:10px;text-align:center"><button onclick="goPage(\'citas\');setTimeout(function(){var d=new Date();d.setDate(d.getDate()+1);if(typeof setCalDate===\'function\')setCalDate(d.toISOString().slice(0,10))},200)" style="font-size:11px;font-weight:700;color:var(--green-dark);background:none;border:none;cursor:pointer;font-family:inherit;text-decoration:underline">Ver las '+tomorrowCitas.length+' citas de mañana →</button></div>';
+      out+='<div style="margin-top:10px;text-align:center"><button onclick="goPage(\'citas\');setTimeout(function(){var d=new Date();d.setDate(d.getDate()+1);if(typeof setCalDate===\'function\')setCalDate(_isoLocal(d))},200)" style="font-size:11px;font-weight:700;color:var(--green-dark);background:none;border:none;cursor:pointer;font-family:inherit;text-decoration:underline">Ver las '+tomorrowCitas.length+' citas de mañana →</button></div>';
     }
     out+='</div>';
   }
@@ -13153,7 +13207,7 @@ function renderDashboard(){
 
   // Recordatorios mañana
   var tom=new Date(now);tom.setDate(tom.getDate()+1);
-  var tomStr=tom.toISOString().slice(0,10);
+  var tomStr=_isoLocal(tom);
   var tomCitas=(sd().appointments||[]).filter(function(a){return a.date===tomStr;}).sort(function(a,b){return(a.time||'').localeCompare(b.time||'');});
   if(tomCitas.length){
     out+='<div class="sec-lbl" style="margin-top:14px">&#128172; Recordatorios mañana ('+tomCitas.length+' cita'+(tomCitas.length!==1?'s':'')+')</div>';
@@ -13227,7 +13281,7 @@ function buildIntelligencePanel(){
   var ventas=(sd().ventas||[]).filter(function(v){return !v.anulada;});
   var clients=sd().clients||[];
   var appts=sd().appointments||[];
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   var now=new Date();
 
   // ═══ 0. CITAS DE MAÑANA — confirmaciones ═══
@@ -13306,7 +13360,7 @@ function buildIntelligencePanel(){
   }).filter(function(c){return c.total>0;}).sort(function(a,b){return b.total-a.total;}).slice(0,5);
 
   // ═══ 4. TASA DE NO-SHOW (último mes) ═══
-  var monthAgo=new Date(now-30*86400000).toISOString().slice(0,10);
+  var monthAgo=_isoLocal(new Date(now-30*86400000));
   var lastMonthAppts=appts.filter(function(a){return a.date>=monthAgo && a.date<todayStr;});
   var noShowCount=lastMonthAppts.filter(function(a){return a.status==='no_show'||a.status==='noshow';}).length;
   var doneCount=lastMonthAppts.filter(function(a){return a.status==='done'||!a.status;}).length;
@@ -13458,18 +13512,18 @@ function buildIntelligencePanel(){
 function renderMas(){
   var el=document.getElementById('masResumenEl');if(!el)return;
   var now=new Date();
-  var mStr=now.toISOString().slice(0,7);
+  var mStr=_isoLocal(now).slice(0,7);
   var yearStr=now.getFullYear()+'';
   var mesVentas=(sd().ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===mStr&&!v.anulada;});
   var mesRev=mesVentas.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
   var mesProfit=mesVentas.reduce(function(a,b){return a+(b.totalProfit||0);},0);
   var totGastosAnio=(sd().gastos||[]).filter(function(g){return(g.fecha||'').startsWith(yearStr);}).reduce(function(a,g){return a+(g.importe||0);},0);
-  var totProfit=(sd().ventas||[]).filter(function(v){return(v.date||'').startsWith(yearStr);}).reduce(function(a,b){return a+(b.totalProfit||0);},0);
+  var totProfit=ventasActivas().filter(function(v){return(v.date||'').startsWith(yearStr);}).reduce(function(a,b){return a+(b.totalProfit||0);},0);
   var resultadoReal=totProfit-totGastosAnio;
   var rems=(data.reminders||[]).length;
   var alerts=(data.products||[]).filter(function(p){return!p.isService&&(stOf(p)==='out'||stOf(p)==='low');}).length;
   var bonosActivos=(sd().bonos||[]).filter(function(b){return b.remaining>0;}).length;
-  var promosActivas=(sd().promociones||[]).filter(function(p){var n=now.toISOString().slice(0,10);return(!p.startDate||p.startDate<=n)&&(!p.endDate||p.endDate>=n);}).length;
+  var promosActivas=(sd().promociones||[]).filter(function(p){var n=_isoLocal(now);return(!p.startDate||p.startDate<=n)&&(!p.endDate||p.endDate>=n);}).length;
   var inactivas=getClientesInactivas(30).length;
   // Update sub texts
   var avisosSub=document.getElementById('masAvisosSub');
@@ -13633,7 +13687,7 @@ function renderReferralNode(node,depth){
   var c=node.client;
   var cPhone=(c.phone||'').replace(/[\s\-\+\(\)]/g,'');
   // Match ventas by phone (primary) or name (fallback) for accurate revenue
-  var ventas=(sd().ventas||[]).filter(function(v){
+  var ventas=ventasActivas().filter(function(v){
     var vPhone=(v.clientPhone||'').replace(/[\s\-\+\(\)]/g,'');
     return (cPhone&&vPhone&&cPhone===vPhone)||(v.clientName&&c.name&&v.clientName.toLowerCase()===c.name.toLowerCase());
   }).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
@@ -13717,7 +13771,7 @@ function openReferralTreeModal(){
     h+='<div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">&#11088; Ranking embajadoras</div>';
     ambassadors.forEach(function(amb,idx){
       var medal=idx===0?'&#129351;':idx===1?'&#129352;':idx===2?'&#129353;':('&#128100;');
-      var ventas=(sd().ventas||[]).filter(function(v){return v.clientName&&v.clientName.toLowerCase()===amb.client.name.toLowerCase();}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
+      var ventas=ventasActivas().filter(function(v){return v.clientName&&v.clientName.toLowerCase()===amb.client.name.toLowerCase();}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
       h+='<div style="margin-bottom:14px">';
       h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:10px 12px;background:rgba(201,149,42,.06);border-radius:var(--r-md);border:1.5px solid rgba(201,149,42,.15)">';
       h+='<span style="font-size:20px">'+medal+'</span>';
@@ -13835,7 +13889,7 @@ function generarPresupuesto(){
   // Save presupuesto to history
   if(!sd().presupuestos)sd().presupuestos=[];
   sd().presupuestos.unshift({
-    id:uid(),date:new Date().toISOString().slice(0,10),
+    id:uid(),date:_isoLocal(new Date()),
     clientName:clientName,clientPhone:clientPhone,
     services:selectedSvcs.map(function(s){return{name:s.name,price:s.sellPrice||0};}),
     total:totalPrice,nota:nota,duration:duration
@@ -13995,7 +14049,7 @@ function _showReferrerPickerModal(newClient, referrerName, candidates, onDone){
   h+='<p style="margin:0 0 18px;font-size:13px;color:var(--text2);text-align:center;line-height:1.55">Detecté que <strong>'+esc(_extractRealName(newClient.name))+'</strong> viene referida. Encontré <strong>'+candidates.length+' clientas</strong> que coinciden con "'+esc(referrerName)+'". Selecciona la correcta:</p>';
   h+='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">';
   candidates.forEach(function(c){
-    var ventasN = (sd().ventas||[]).filter(function(v){return v.clientId===c.id;}).length;
+    var ventasN = ventasActivas().filter(function(v){return v.clientId===c.id;}).length;
     var phoneTxt = c.phone ? '📱 '+esc(c.phone) : '(sin teléfono)';
     h+='<button data-pick="'+c.id+'" style="text-align:left;padding:12px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r-md);cursor:pointer;font-family:inherit">'
       +'<div style="font-size:14px;font-weight:800;color:var(--text)">'+esc(c.name||'')+'</div>'
@@ -14068,7 +14122,7 @@ function _showReferrerNotFoundModal(newClient, referrerName, onDone){
       id: uid(),
       name: referrerName,
       phone: '',
-      createdAt: new Date().toISOString().slice(0,10),
+      createdAt: _isoLocal(new Date()),
       notes: 'Creada automáticamente al detectar referido de '+(newClient.name||'')
     };
     if(!sd().clients)sd().clients=[];
@@ -14346,7 +14400,7 @@ function saveClientFull(id){
     }
     showToast('\u2713 Cliente actualizado');
   }else{
-    obj.id=uid();obj.createdAt=new Date().toISOString().slice(0,10);
+    obj.id=uid();obj.createdAt=_isoLocal(new Date());
     sd().clients.push(obj);
     showToast('\u2713 Cliente a\u00f1adido');
   }
@@ -14382,7 +14436,7 @@ function renderBonos(){
   }
   function bonoCard(b){
     var pct=b.total>0?Math.round((b.total-b.remaining)/b.total*100):100;
-    var expired=b.expiresAt&&b.expiresAt<new Date().toISOString().slice(0,10);
+    var expired=b.expiresAt&&b.expiresAt<_isoLocal(new Date());
     var s='<div style="background:var(--surface);border-radius:var(--r-lg);border:1px solid '+(b.remaining<=0?'var(--border)':'var(--purple-light)');
     s+=';padding:14px;margin-bottom:8px;box-shadow:var(--shadow-xs)">';
     s+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
@@ -14461,7 +14515,7 @@ function saveBono(editId){
   }else{
     var price=parseFloat(((document.getElementById('bn_price')||{}).value||'0').replace(',','.'))||0;
     var bonoId=uid();
-    sd().bonos.push({id:bonoId,clientId:clientId,clientName:clientName,service:service,total:total,remaining:total,price:price,expiresAt:expiresAt,createdAt:new Date().toISOString().slice(0,10),history:[]});
+    sd().bonos.push({id:bonoId,clientId:clientId,clientName:clientName,service:service,total:total,remaining:total,price:price,expiresAt:expiresAt,createdAt:_isoLocal(new Date()),history:[]});
     // Contabilizar la venta del bono en contabilidad
     if(price>0){
       if(!sd().ventas)sd().ventas=[];
@@ -14471,7 +14525,7 @@ function saveBono(editId){
       var now2=new Date();
       sd().ventas.push({
         id:uid(),ventaNum:ventaNum,
-        date:now2.toISOString().slice(0,10),
+        date:_isoLocal(now2),
         time:now2.toTimeString().slice(0,5),
         clientName:clientName,clientPhone:clientPhone,
         items:[{productName:'Bono '+total+' sesiones'+(service?' ('+service+')':''),qty:1,sellPrice:price,revenue:price,cost:0,profit:price,cat:'servicios'}],
@@ -14495,7 +14549,7 @@ function usarBono(id){
       bonoClientId=sd().bonos[i].clientId||'';
       if(!sd().bonos[i].history)sd().bonos[i].history=[];
       // F12 FIX: link session to current appointment if one is active
-      var todayStr=new Date().toISOString().slice(0,10);
+      var todayStr=_isoLocal(new Date());
       var activeApptId='';
       if(currentPage==='citas'&&agendaSelectedDate){
         var matchAppt=(sd().appointments||[]).find(function(a){
@@ -14527,10 +14581,10 @@ function delBono(id){
    [SEC-31] INFORME MENSUAL AUTO
    ══════════════════════════════════════════ */
 function generarInformeMensual(mStr){
-  mStr=mStr||new Date().toISOString().slice(0,7);
+  mStr=mStr||_isoLocal(new Date()).slice(0,7);
   var [y,m]=mStr.split('-').map(Number);
   var monthName=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][m-1];
-  var ventas=(sd().ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===mStr;});
+  var ventas=ventasActivas().filter(function(v){return(v.date||'').slice(0,7)===mStr;});
   var totRev=ventas.reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var totProfit=ventas.reduce(function(a,v){return a+(v.totalProfit||0);},0);
   var gastosM=(sd().gastos||[]).filter(function(g){return(g.fecha||'').slice(0,7)===mStr;}).reduce(function(a,g){return a+(g.importe||0);},0);
@@ -14710,7 +14764,7 @@ function markApptUnconfirmed(apptId){
 
 /* Devuelve estadísticas de citas para mañana */
 function getTomorrowApptStats(){
-  var tomStr=new Date(new Date().setDate(new Date().getDate()+1)).toISOString().slice(0,10);
+  var tomStr=_isoLocal(new Date(new Date().setDate(new Date().getDate()+1)));
   var tomAppts=(sd().appointments||[]).filter(function(a){
     return a.date===tomStr && a.status!=='cancelled' && a.status!=='done';
   });
@@ -14892,7 +14946,7 @@ function openWaTemplatesModal(clientId){
     msg=msg.replace(/\{sede\}/g,sedeWAT.name).replace(/\{sedesub\}/g,sedeWAT.sub);
     if(c){
       msg=msg.replace(/\{nombre\}/g,c.name||'').replace(/\{telefono\}/g,c.phone||'');
-      var nextAppt=(sd().appointments||[]).filter(function(a){return a.clientId===c.id&&a.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
+      var nextAppt=(sd().appointments||[]).filter(function(a){return a.clientId===c.id&&a.date>=_isoLocal(new Date());}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
       if(nextAppt){msg=msg.replace(/\{fecha\}/g,fdate(nextAppt.date)).replace(/\{hora\}/g,nextAppt.time||'').replace(/\{servicio\}/g,nextAppt.service||'sesi\u00f3n');}
     }
     h+='<div style="background:var(--surface2);border-radius:var(--r-md);padding:12px;margin-bottom:10px">';
@@ -14952,7 +15006,7 @@ function renderWeekOccupancy(){
   var dow=now.getDay();var diff=dow===0?-6:1-dow;
   var mon=new Date(now);mon.setDate(now.getDate()+diff);
   var days=[];
-  for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);days.push(d.toISOString().slice(0,10));}
+  for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);days.push(_isoLocal(d));}
   var DNAMES=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
   var hours=[];for(var h2=9;h2<=19;h2++)hours.push(h2);
   // Build map of appointments this week (local + GCal merged)
@@ -14982,7 +15036,7 @@ function renderWeekOccupancy(){
   // Header row
   h+='<div></div>';
   days.forEach(function(d,i){
-    var isToday=d===now.toISOString().slice(0,10);
+    var isToday=d===_isoLocal(now);
     var dayNum=parseInt(d.split('-')[2],10);
     h+='<div style="text-align:center;padding:5px 2px;border-radius:var(--r-xs);background:'+(isToday?'var(--green-light)':'transparent')+'">';
     h+='<div style="font-size:9px;font-weight:700;color:'+(isToday?'var(--green-dark)':'var(--text3)')+';text-transform:uppercase">'+DNAMES[i]+'</div>';
@@ -14996,7 +15050,7 @@ function renderWeekOccupancy(){
       var key=d+'_'+hh;
       var appts=weekAppts[key]||[];
       var isOccupied=appts.length>0;
-      var isPast=d<now.toISOString().slice(0,10)||(d===now.toISOString().slice(0,10)&&hh<now.getHours());
+      var isPast=d<_isoLocal(now)||(d===_isoLocal(now)&&hh<now.getHours());
       // Color based on who owns the appointment
       var cellBg='var(--surface2)';
       var cellColor='#fff';
@@ -15034,7 +15088,7 @@ function renderWeekOccupancy(){
    ══════════════════════════════════════════ */
 function getClientesInactivas(days){
   days=days||30;
-  var cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);var cutoffStr=cutoff.toISOString().slice(0,10);
+  var cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);var cutoffStr=_isoLocal(cutoff);
   var lastVisit={};
   (sd().appointments||[]).forEach(function(a){
     if(a.clientId){
@@ -15053,7 +15107,7 @@ function getClientesInactivas(days){
 function renderPromociones(){
   var el=document.getElementById('promocionesContent');if(!el)return;
   if(!sd().promociones)sd().promociones=[];
-  var now=new Date().toISOString().slice(0,10);
+  var now=_isoLocal(new Date());
   var h='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 18px 4px">';
   h+='<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">&#127881; Promociones activas</div>';
   h+='<button onclick="openPromoModal()" style="padding:7px 13px;border-radius:var(--r-pill);border:none;background:linear-gradient(135deg,var(--coral),var(--coral-dark));color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">+ Nueva</button>';
@@ -15120,7 +15174,7 @@ function savePromo(editId){
     for(var i=0;i<sd().promociones.length;i++){if(sd().promociones[i].id===editId){Object.assign(sd().promociones[i],obj);break;}}
     showToast('\u2713 Promoci\u00f3n actualizada');
   }else{
-    obj.id=uid();obj.createdAt=new Date().toISOString().slice(0,10);
+    obj.id=uid();obj.createdAt=_isoLocal(new Date());
     sd().promociones.push(obj);
     showToast('\u2713 Promoci\u00f3n creada');
   }
@@ -15177,7 +15231,7 @@ function addPesaje(clientId){
   h+='<div style="text-align:center;font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px">'+esc(c.name)+'</div>';
   h+='<div class="row2">';
   h+='<div><span class="sh-lbl">Peso (kg)</span><input id="pj_peso" class="fld" type="number" min="0" step="0.1" inputmode="decimal" placeholder="65.0" autofocus></div>';
-  h+='<div><span class="sh-lbl">Fecha</span><input id="pj_fecha" class="fld" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div>';
+  h+='<div><span class="sh-lbl">Fecha</span><input id="pj_fecha" class="fld" type="date" value="'+_isoLocal(new Date())+'"></div>';
   h+='</div>';
   if(c.pesajes.length){
     var last=c.pesajes[c.pesajes.length-1];
@@ -15193,7 +15247,7 @@ function addPesaje(clientId){
 function savePesaje(clientId){
   var peso=parseFloat(((document.getElementById('pj_peso')||{}).value||'').replace(',','.'))||0;
   if(!peso){showToast('Introduce un peso válido');return;}
-  var fecha=((document.getElementById('pj_fecha')||{}).value||new Date().toISOString().slice(0,10));
+  var fecha=((document.getElementById('pj_fecha')||{}).value||_isoLocal(new Date()));
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
       if(!sd().clients[i].pesajes)sd().clients[i].pesajes=[];
@@ -15317,7 +15371,7 @@ function generateProgressToken(){
 
 /* Calcula el siguiente apptmnt programado del cliente */
 function getNextApptForClient(clientId){
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   var appts=(sd().appointments||[])
     .filter(function(a){return a.clientId===clientId && a.date>=todayStr && (!a.status||a.status==='programada'||a.status==='confirmada');})
     .sort(function(a,b){
@@ -15337,7 +15391,7 @@ function buildClientProgressPayload(c){
   if(sortedAppts.length){firstVisit=sortedAppts[0].date;}
   else if(c.createdAt){
     // si no hay citas, usar fecha de alta del cliente
-    try{firstVisit=new Date(c.createdAt).toISOString().slice(0,10);}catch(e){}
+    try{firstVisit=_isoLocal(new Date(c.createdAt));}catch(e){}
   }
   // Próxima cita
   var nextAppt=getNextApptForClient(c.id);
@@ -15372,7 +15426,7 @@ function buildClientProgressPayload(c){
       weightHistory.push({date:firstVisit, weight:parseFloat(c.pesoInicial)});
     }
     if(c.pesoActual && c.pesoActual!==c.pesoInicial){
-      weightHistory.push({date:new Date().toISOString().slice(0,10), weight:parseFloat(c.pesoActual)});
+      weightHistory.push({date:_isoLocal(new Date()), weight:parseFloat(c.pesoActual)});
     }
   }
   // Fotos antes/después (la última de cada categoría)
@@ -15384,17 +15438,13 @@ function buildClientProgressPayload(c){
     if(despues.length) photos.despues=despues[despues.length-1].url||despues[despues.length-1].data;
   }
   // Construir payload mínimo (NO incluir teléfono, email, etc — privacidad)
+  // C3: el peso, la altura y las fotos son datos de salud y NO se publican
+  // nunca en una ruta pública, aunque se reactiven las fichas de salud.
   var payload={
     name:c.name||'',
     firstVisit:firstVisit,
-    pesoInicial:c.pesoInicial||null,
-    pesoActual:c.pesoActual||null,
-    pesoObjetivo:c.pesoObjetivo||null,
-    altura:c.altura||null,
-    weightHistory:weightHistory,
     nextAppt:nextApptData,
     bonos:bonos,
-    photos:(photos.antes||photos.despues)?photos:null,
     ownerPhone:(data.config && data.config.ownerPhone)||'',
     updatedAt:new Date().toISOString()
   };
@@ -15498,6 +15548,40 @@ function openInNewTab(url){
   try{window.open(url,'_blank','noopener,noreferrer');}catch(e){}
 }
 
+/* C3: borra el progreso publicado de una clienta (peso, fotos…) de la zona
+   pública de Firebase y olvida su enlace. Si no se puede (sin conexión o
+   sin permiso), se reintentará en el próximo arranque. */
+function _retirarProgresoPublico(c){
+  if(!c||!c.progressToken||!_safeKey(c.progressToken))return Promise.resolve(false);
+  if(!fbDB)return Promise.resolve(false);
+  var token=c.progressToken;
+  var path='centrocuidate/public/clientProgress/'+token;
+  return new Promise(function(resolve){
+    var fin=false;
+    function acabar(ok){if(fin)return;fin=true;resolve(ok);}
+    try{
+      fbDB.ref(path).remove().then(function(){
+        if(c.progressToken===token){delete c.progressToken;save();fbSaveDebounced();}
+        acabar(true);
+      }).catch(function(e){console.warn('[C3] no se pudo retirar el progreso:',e&&(e.message||e));acabar(false);});
+    }catch(e){acabar(false);}
+    setTimeout(function(){acabar(false);},10000);
+  });
+}
+/* C3: al arrancar, retirar los progresos públicos que queden (una vez por sesión). */
+var _progresoLimpiado=false;
+function _limpiarProgresosPublicos(){
+  if(_progresoLimpiado||HEALTH_FIELDS_ENABLED)return;
+  _progresoLimpiado=true;
+  var pend=(sd().clients||[]).filter(function(c){return c&&c.progressToken;});
+  if(!pend.length)return;
+  var i=0;
+  (function siguiente(){
+    if(i>=pend.length)return;
+    _retirarProgresoPublico(pend[i++]).then(siguiente);
+  })();
+}
+
 /* Auto-publicar progreso cuando cambien datos importantes del cliente.
    Se llama desde saveClientFull, cuando se hace una venta, cuando se programa cita, etc.
    Sólo publica si el cliente YA tiene un progressToken (es decir, ya se compartió alguna vez). */
@@ -15507,6 +15591,8 @@ function autoUpdateClientProgress(clientId){
   var clients=sd().clients||[];
   for(var i=0;i<clients.length;i++)if(clients[i].id===clientId){c=clients[i];break;}
   if(!c||!c.progressToken)return; // no tiene link compartido, nada que actualizar
+  // C3: con las fichas de salud desactivadas no hay enlace de progreso: se retira
+  if(!HEALTH_FIELDS_ENABLED){_retirarProgresoPublico(c);return;}
   // Publicar en background sin avisar al usuario
   publishClientProgress(clientId).catch(function(err){
     console.warn('[autoUpdateProgress] no se pudo actualizar:',err&&(err.message||err));
@@ -15516,7 +15602,7 @@ function autoUpdateClientProgress(clientId){
 function exportClientPDF(clientId){
   var c=null;for(var i=0;i<(sd().clients||[]).length;i++)if(sd().clients[i].id===clientId){c=sd().clients[i];break;}
   if(!c)return;
-  var purchases=(sd().ventas||[]).filter(function(v){return v.clientName===c.name||v.clientPhone===c.phone;}).sort(function(a,b){return b.date.localeCompare(a.date);});
+  var purchases=ventasActivas().filter(function(v){return v.clientName===c.name||v.clientPhone===c.phone;}).sort(function(a,b){return b.date.localeCompare(a.date);});
   var appts=(sd().appointments||[]).filter(function(a){return a.clientId===c.id;}).sort(function(a,b){return b.date.localeCompare(a.date);});
   var totalSpent=purchases.reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var sedeI=SEDES[activeSede]||SEDES.cc;
@@ -15607,7 +15693,7 @@ function exportClientPDF(clientId){
   // Open print window
   var w=window.open('','_blank','width=760,height=900');
   if(w){w.document.write(html);w.document.close();w.focus();setTimeout(function(){w.print();},600);}
-  else{var a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.setAttribute('download','ficha_'+c.name.replace(/\s/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.html');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},300);}
+  else{var a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.setAttribute('download','ficha_'+c.name.replace(/\s/g,'_')+'_'+_isoLocal(new Date())+'.html');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},300);}
 }
 
 /* ── F13: Lista de espera ── */
@@ -15732,7 +15818,7 @@ function saveWaiting(){
   var service=((document.getElementById('wt_service')||{}).value||'');
   var note=((document.getElementById('wt_note')||{}).value||'').trim();
   if(!sd().waitingList)sd().waitingList=[];
-  sd().waitingList.push({id:uid(),name:name,phone:phone,service:service,note:note,addedAt:new Date().toISOString().slice(0,10)});
+  sd().waitingList.push({id:uid(),name:name,phone:phone,service:service,note:note,addedAt:_isoLocal(new Date())});
   save();fbSave();closeMod();renderWaitingList();
   showToast('\u2713 Añadido a lista de espera');
 }
@@ -15744,11 +15830,11 @@ function removeWaiting(id){
 /* ── F14: Estadísticas de clientes ── */
 function renderClientStats(){
   var el=document.getElementById('clientStatsContent');if(!el)return;
-  var now=new Date();var today=now.toISOString().slice(0,10);
-  var cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffStr=cutoff.toISOString().slice(0,10);
+  var now=new Date();var today=_isoLocal(now);
+  var cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);var cutoffStr=_isoLocal(cutoff);
   // Build spending map
   var spendMap={},visitMap={};
-  (sd().ventas||[]).forEach(function(v){
+  ventasActivas().forEach(function(v){
     var key=v.clientName||'';if(!key)return;
     spendMap[key]=(spendMap[key]||0)+(v.totalRevenue||0);
   });
@@ -16270,7 +16356,7 @@ function _buildFullBackup(){
   });
 }
 function _markBackupDone(){
-  try{localStorage.setItem('ccuida_last_backup',new Date().toISOString().slice(0,10));}catch(e){}
+  try{localStorage.setItem('ccuida_last_backup',_isoLocal(new Date()));}catch(e){}
 }
 function downloadBackup(){
   showToast('\u23f3 Preparando la copia completa\u2026',4000);
@@ -16280,7 +16366,7 @@ function downloadBackup(){
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url;
-    a.setAttribute('download','centrocuidate_copia_'+new Date().toISOString().slice(0,10)+'.json');
+    a.setAttribute('download','centrocuidate_copia_'+_isoLocal(new Date())+'.json');
     document.body.appendChild(a);a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
     _markBackupDone();
@@ -16379,7 +16465,7 @@ function exportAllApptsICS(){
   var ics=lines.join('\r\n');
   var a=document.createElement('a');
   a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
-  a.setAttribute('download','citas_'+(SEDES[activeSede]||SEDES.cc).id+'_'+new Date().toISOString().slice(0,10)+'.ics');
+  a.setAttribute('download','citas_'+(SEDES[activeSede]||SEDES.cc).id+'_'+_isoLocal(new Date())+'.ics');
   document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);},300);
   showToast('\u2713 '+appts.length+' citas exportadas a .ics');
@@ -16564,7 +16650,7 @@ function addClientPhoto(clientId,cat,e){
     for(var i=0;i<sd().clients.length;i++){
       if(sd().clients[i].id===clientId){
         if(!sd().clients[i].photos)sd().clients[i].photos=[];
-        sd().clients[i].photos.push({id:uid(),cat:cat,src:compressed,date:new Date().toISOString().slice(0,10),sizeKB:sizeKB});
+        sd().clients[i].photos.push({id:uid(),cat:cat,src:compressed,date:_isoLocal(new Date()),sizeKB:sizeKB});
         break;
       }
     }
@@ -16846,7 +16932,7 @@ function _rememberDiet(plan,clientId,c){
         // Si se regenera en la misma ventana, sustituye a la anterior
         if(el&&el._autoDietId)cl.diets=cl.diets.filter(function(d){return d.id!==el._autoDietId;});
         var nid=uid();
-        cl.diets.push({id:nid,date:new Date().toISOString().slice(0,10),plan:plan});
+        cl.diets.push({id:nid,date:_isoLocal(new Date()),plan:plan});
         if(el)el._autoDietId=nid;
         save();fbSave();
         showToast('✓ Dieta guardada en la ficha de '+(cl.name||'la clienta'));
@@ -17416,7 +17502,7 @@ function saveDietToClient(clientId){
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
       if(!sd().clients[i].diets)sd().clients[i].diets=[];
-      sd().clients[i].diets.push({id:uid(),date:new Date().toISOString().slice(0,10),plan:el._dietPlan});
+      sd().clients[i].diets.push({id:uid(),date:_isoLocal(new Date()),plan:el._dietPlan});
       break;
     }
   }
@@ -17427,8 +17513,8 @@ function saveDietToClient(clientId){
    [SEC-40] CAJA DEL DÍA + ALERTAS BONOS
    ══════════════════════════════════════════ */
 function openCajaDia(){
-  var today=new Date().toISOString().slice(0,10);
-  var ventasHoy=(sd().ventas||[]).filter(function(v){return v.date===today;});
+  var today=_isoLocal(new Date());
+  var ventasHoy=ventasActivas().filter(function(v){return v.date===today;});
   var caja={Efectivo:0,Tarjeta:0,Bizum:0,Otros:0};
   ventasHoy.forEach(function(v){
     var pm=v.payMethod||'Efectivo';
@@ -17462,8 +17548,8 @@ function openCajaDia(){
 }
 
 function getBonosProximosCaducar(){
-  var today=new Date().toISOString().slice(0,10);
-  var limit=new Date();limit.setDate(limit.getDate()+7);var limitStr=limit.toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
+  var limit=new Date();limit.setDate(limit.getDate()+7);var limitStr=_isoLocal(limit);
   return (sd().bonos||[]).filter(function(b){return b.remaining>0&&b.expiresAt&&b.expiresAt>=today&&b.expiresAt<=limitStr;});
 }
 
@@ -17623,7 +17709,7 @@ function sendApptConfirmRequest(apptId){
   // Mark as confirmation-sent
   for(var i=0;i<(sd().appointments||[]).length;i++){
     if(sd().appointments[i].id===apptId){
-      sd().appointments[i].confirmSent=new Date().toISOString().slice(0,10);
+      sd().appointments[i].confirmSent=_isoLocal(new Date());
       break;
     }
   }
@@ -17743,7 +17829,7 @@ function openAttendanceModal(clientId){
   var c=null;for(var i=0;i<(sd().clients||[]).length;i++)if(sd().clients[i].id===clientId){c=sd().clients[i];break;}
   if(!c)return;
   if(!c.attendance)c.attendance=[];
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
   h+='<div class="sh-handle"></div>';
   h+='<div class="sh-title">&#128203; Registro de sesiones</div>';
@@ -17793,7 +17879,7 @@ function openAttendanceModal(clientId){
 }
 
 function addAttendance(clientId){
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
       if(!sd().clients[i].attendance)sd().clients[i].attendance=[];
@@ -17822,7 +17908,7 @@ function delAttendance(clientId,attId){
 
 function startNewCycle(clientId){
   if(!confirm('\u00bfIniciar nuevo ciclo? Se mantiene el historial completo.'))return;
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   for(var i=0;i<sd().clients.length;i++){
     if(sd().clients[i].id===clientId){
       sd().clients[i].lastCycleStart=today;
@@ -17981,7 +18067,7 @@ function recordPriceChange(productId,oldPrice,newPrice){
     if(data.products[i].id===productId){
       if(!data.products[i].priceHistory)data.products[i].priceHistory=[];
       data.products[i].priceHistory.push({
-        date:new Date().toISOString().slice(0,10),
+        date:_isoLocal(new Date()),
         oldPrice:oldPrice,
         newPrice:newPrice
       });
@@ -18139,15 +18225,15 @@ function setDashView(v){
 function renderDashboardComparativo(){
   var el=document.getElementById('dashboardComparativo');if(!el)return;
   var now=new Date();
-  var todayStr=now.toISOString().slice(0,10);
-  var mStr=now.toISOString().slice(0,7);
+  var todayStr=_isoLocal(now);
+  var mStr=_isoLocal(now).slice(0,7);
   var yearStr=now.getFullYear()+'';
 
   function sedeKPIs(sedeId){
     var s=data.sedes&&data.sedes[sedeId]?data.sedes[sedeId]:{ventas:[],clients:[],appointments:[],gastos:[],bonos:[]};
-    var todayVentas=(s.ventas||[]).filter(function(v){return v.date===todayStr;});
-    var mesVentas=(s.ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===mStr;});
-    var anoVentas=(s.ventas||[]).filter(function(v){return(v.date||'').startsWith(yearStr);});
+    var todayVentas=(s.ventas||[]).filter(_noAnulada).filter(function(v){return v.date===todayStr;});
+    var mesVentas=(s.ventas||[]).filter(_noAnulada).filter(function(v){return(v.date||'').slice(0,7)===mStr;});
+    var anoVentas=(s.ventas||[]).filter(_noAnulada).filter(function(v){return(v.date||'').startsWith(yearStr);});
     var todayRev=todayVentas.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
     var mesRev=mesVentas.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
     var mesProfit=mesVentas.reduce(function(a,b){return a+(b.totalProfit||0);},0);
@@ -18260,7 +18346,7 @@ function renderDashboardComparativo(){
    ══════════════════════════════════════════ */
 function openBatchRemindersModal(){
   var tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
-  var tStr=tomorrow.toISOString().slice(0,10);
+  var tStr=_isoLocal(tomorrow);
   var appts=(sd().appointments||[]).filter(function(a){return a.date===tStr&&a.status!=='done'&&a.status!=='cancelled';});
   var sedeN=(SEDES[activeSede]||SEDES.cc).name;
   var sedeS=(SEDES[activeSede]||SEDES.cc).sub;
@@ -18315,7 +18401,7 @@ function exportVentasCSV(){
   });
   var a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(rows.join('\n'));
-  a.setAttribute('download','ventas_'+activeSede+'_'+new Date().toISOString().slice(0,10)+'.csv');
+  a.setAttribute('download','ventas_'+activeSede+'_'+_isoLocal(new Date())+'.csv');
   document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);},300);
   showToast('\u2713 '+ventas.length+' ventas exportadas a CSV');
@@ -18330,7 +18416,7 @@ function exportClientsCSV(){
   });
   var a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(rows.join('\n'));
-  a.setAttribute('download','clientes_'+activeSede+'_'+new Date().toISOString().slice(0,10)+'.csv');
+  a.setAttribute('download','clientes_'+activeSede+'_'+_isoLocal(new Date())+'.csv');
   document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);},300);
   showToast('\u2713 '+clients.length+' clientes exportados a CSV');
@@ -18561,9 +18647,9 @@ function openWeeklyGoalModal(){
   var now=new Date();
   var dow=now.getDay();var diff=dow===0?-6:1-dow;
   var mon=new Date(now);mon.setDate(now.getDate()+diff);
-  var monStr=mon.toISOString().slice(0,10);
-  var sunStr=new Date(mon.getTime()+6*86400000).toISOString().slice(0,10);
-  var weekVentas=(sd().ventas||[]).filter(function(v){return(v.date||'')>=monStr&&(v.date||'')<=sunStr;});
+  var monStr=_isoLocal(mon);
+  var sunStr=_isoLocal(new Date(mon.getTime()+6*86400000));
+  var weekVentas=ventasActivas().filter(function(v){return(v.date||'')>=monStr&&(v.date||'')<=sunStr;});
   var weekSessions=(sd().appointments||[]).filter(function(a){return a.date>=monStr&&a.date<=sunStr&&a.status==='done';}).length;
   var weekRev=weekVentas.reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var pct=goal>0?Math.min(100,Math.round(weekRev/goal*100)):0;
@@ -18600,8 +18686,8 @@ function saveWeeklyGoal(){
    [SEC-62] RESUMEN DIARIO AUTOMÁTICO WA
    ══════════════════════════════════════════ */
 function sendDailySummaryWA(){
-  var today=new Date().toISOString().slice(0,10);
-  var todayV=(sd().ventas||[]).filter(function(v){return v.date===today;});
+  var today=_isoLocal(new Date());
+  var todayV=ventasActivas().filter(function(v){return v.date===today;});
   var todayRev=todayV.reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var todaySes=(sd().appointments||[]).filter(function(a){return a.date===today&&a.status==='done';}).length;
   var sedeN=(SEDES[activeSede]||SEDES.cc).name;
@@ -18632,7 +18718,7 @@ function scheduleDailySummary(){
   if(now>=target)target.setDate(target.getDate()+1);
   msUntil20=target-now;
   setTimeout(function(){
-    var today=new Date().toISOString().slice(0,10);
+    var today=_isoLocal(new Date());
     var sent=false;try{sent=localStorage.getItem('ccuida_summary_'+today)==='1';}catch(e){}
     if(!sent&&(sd().ventas||[]).filter(function(v){return v.date===today;}).length>0){
       try{localStorage.setItem('ccuida_summary_'+today,'1');}catch(e){}
@@ -18651,7 +18737,7 @@ function openRecurringTemplateModal(clientId){
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
   h+='<div class="sh-handle"></div><div class="sh-title">&#128197; Citas recurrentes</div><div class="sh-body">';
   h+='<div style="background:var(--green-light);border-radius:var(--r-sm);padding:9px 12px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:12px">&#128100; '+esc(c.name)+'</div>';
-  h+='<span class="sh-lbl">Primer día</span><input id="rtStart" type="date" class="fld" value="'+new Date().toISOString().slice(0,10)+'">';
+  h+='<span class="sh-lbl">Primer día</span><input id="rtStart" type="date" class="fld" value="'+_isoLocal(new Date())+'">';
   h+='<span class="sh-lbl">Frecuencia</span>';
   h+='<select id="rtFreq" class="fld"><option value="7">Semanal (cada 7 días)</option><option value="14">Quincenal (cada 14 días)</option><option value="30">Mensual (cada 30 días)</option></select>';
   h+='<span class="sh-lbl">Hora</span><input id="rtTime" type="time" class="fld" value="10:00">';
@@ -18677,7 +18763,7 @@ function generateRecurringAppts(clientId){
   var d=new Date(start+'T00:00:00');
   var created=0;
   for(var i=0;i<count;i++){
-    var dateStr=d.toISOString().slice(0,10);
+    var dateStr=_isoLocal(d);
     sd().appointments.push({id:uid(),date:dateStr,time:time,clientId:clientId,clientName:c.name,service:service,status:'pending',recur:'template',note:'Cita recurrente'});
     created++;
     d.setDate(d.getDate()+freq);
@@ -18830,7 +18916,7 @@ function logClientEdit(clientId,field,oldVal,newVal){
     if(sd().clients[i].id===clientId){
       if(!sd().clients[i].editLog)sd().clients[i].editLog=[];
       sd().clients[i].editLog.unshift({
-        date:new Date().toISOString().slice(0,10),
+        date:_isoLocal(new Date()),
         field:field,
         from:String(oldVal||'—'),
         to:String(newVal||'—')
@@ -18886,7 +18972,7 @@ function shareDietAsLink(clientName,dietText){
   // Fallback: download as HTML file
   var a=document.createElement('a');
   a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);
-  a.setAttribute('download','dieta_'+clientName.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.html');
+  a.setAttribute('download','dieta_'+clientName.replace(/\s+/g,'_')+'_'+_isoLocal(new Date())+'.html');
   document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);},300);
   showToast('\u2713 Dieta descargada como p\u00e1gina web');
@@ -18926,7 +19012,7 @@ function processCSVImport(e){
     rows.forEach(function(row){
       var cols=row.split(',').map(function(c){return c.replace(/^"|"$/g,'').trim();});
       if(!cols[0])return;
-      clients.push({id:uid(),createdAt:new Date().toISOString().slice(0,10),name:cols[0]||'',phone:cols[1]||'',birthday:cols[2]||'',objetivo:cols[3]||'',notes:cols[4]||''});
+      clients.push({id:uid(),createdAt:_isoLocal(new Date()),name:cols[0]||'',phone:cols[1]||'',birthday:cols[2]||'',objetivo:cols[3]||'',notes:cols[4]||''});
     });
     var prev=document.getElementById('csvImportPreview');
     if(!prev)return;
@@ -19231,9 +19317,9 @@ function openMonthlyReportPicker(){
   var months=[];
   for(var i=0;i<12;i++){
     var d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    var mStr=d.toISOString().slice(0,7);
+    var mStr=_isoLocal(d).slice(0,7);
     var label=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][d.getMonth()]+' '+d.getFullYear();
-    var vc=(sd().ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===mStr;}).length;
+    var vc=ventasActivas().filter(function(v){return(v.date||'').slice(0,7)===mStr;}).length;
     months.push({mStr:mStr,label:label,vc:vc});
   }
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()">';
@@ -19320,7 +19406,7 @@ function confirmMarkDone(apptId){
   for(var i=0;i<(sd().appointments||[]).length;i++){
     if(sd().appointments[i].id===apptId){
       sd().appointments[i].status='done';
-      sd().appointments[i].doneAt=new Date().toISOString().slice(0,10);
+      sd().appointments[i].doneAt=_isoLocal(new Date());
       if(fullNote)sd().appointments[i].sessionNote=fullNote;
       break;
     }
@@ -19333,7 +19419,7 @@ function confirmMarkDone(apptId){
       var cli=(sd().clients||[]).find(function(c){return c.id===appt2.clientId;});
       if(cli){
         cli.productInterest=prod;
-        cli.productInterestDate=new Date().toISOString().slice(0,10);
+        cli.productInterestDate=_isoLocal(new Date());
       }
     }
   }
@@ -19347,13 +19433,13 @@ function confirmMarkDone(apptId){
 
 /* Check next appointment tomorrow reminders */
 function checkTomorrowReminders(){
-  var tomStr=new Date(new Date().setDate(new Date().getDate()+1)).toISOString().slice(0,10);
+  var tomStr=_isoLocal(new Date(new Date().setDate(new Date().getDate()+1)));
   var tomAppts=(sd().appointments||[]).filter(function(a){
     return a.date===tomStr&&a.status!=='done'&&a.status!=='cancelled';
   });
   if(!tomAppts.length)return;
   // Check if we already showed this today
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   var lastCheck=null;try{lastCheck=localStorage.getItem('ccuida_reminder_shown');}catch(e){}
   if(lastCheck===today)return;
   // Show notification after 3 seconds
@@ -19371,7 +19457,7 @@ function checkTomorrowReminders(){
    Ahora: Panel colapsable en el dashboard, mucho más discreto.
 ═══════════════════════════════════════════ */
 function checkSmartAlerts(){
-  var today=new Date().toISOString().slice(0,10);
+  var today=_isoLocal(new Date());
   var alertKey='ccuida_smart_alerts_'+today;
   try{if(localStorage.getItem(alertKey))return;}catch(e){}
   try{localStorage.setItem(alertKey,'1');}catch(e){}
@@ -19393,9 +19479,9 @@ function checkSmartAlerts(){
   }catch(e){}
 
   // ALERTA 1: Clientas inactivas >45 dias
-  var ago45=new Date();ago45.setDate(ago45.getDate()-45);var ago45str=ago45.toISOString().slice(0,10);
+  var ago45=new Date();ago45.setDate(ago45.getDate()-45);var ago45str=_isoLocal(ago45);
   var lastVisit={};
-  (sd().ventas||[]).forEach(function(v){if(!v.clientName)return;var k=v.clientName.toLowerCase();if(!lastVisit[k]||v.date>lastVisit[k])lastVisit[k]=v.date;});
+  ventasActivas().forEach(function(v){if(!v.clientName)return;var k=v.clientName.toLowerCase();if(!lastVisit[k]||v.date>lastVisit[k])lastVisit[k]=v.date;});
   (sd().appointments||[]).filter(function(a){return a.status==='done';}).forEach(function(a){if(!a.clientName)return;var k=a.clientName.toLowerCase();if(!lastVisit[k]||a.date>lastVisit[k])lastVisit[k]=a.date;});
   var inactivas=(sd().clients||[]).filter(function(c){var lv=lastVisit[c.id];return lv&&lv<ago45str&&c.phone;});
   if(inactivas.length>=3)alerts.push({id:'inactivas',icon:'\uD83D\uDE34',msg:inactivas.length+' clientas llevan +45 d\u00edas sin venir',action:function(){openRetentionFilter('inactive');},label:'Ver'});
@@ -19411,7 +19497,7 @@ function checkSmartAlerts(){
   if(d.getDate()>=12&&d.getDate()<=20&&sd().objetivoMes){
     var obj=sd().objetivoMes;
     var mStr=today.slice(0,7);
-    var mesActual=(sd().ventas||[]).filter(function(v){return(v.date||'').slice(0,7)===mStr;}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
+    var mesActual=ventasActivas().filter(function(v){return(v.date||'').slice(0,7)===mStr;}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
     var pct=obj>0?Math.round(mesActual/obj*100):0;
     if(pct<40)alerts.push({id:'objetivo',icon:'\uD83D\uDCCA',msg:'Vas al '+pct+'% del objetivo mensual',action:function(){goPage('contabilidad');},label:'Ver'});
   }
@@ -19449,7 +19535,7 @@ function _updateNotifPanel(alerts){
   var dashPageParent = dashContent.parentNode;
 
   // Guardar dismissed locally
-  var dismissedKey='mdc_alerts_dismissed_'+new Date().toISOString().slice(0,10);
+  var dismissedKey='mdc_alerts_dismissed_'+_isoLocal(new Date());
   var dismissed={};
   try{dismissed=JSON.parse(localStorage.getItem(dismissedKey)||'{}');}catch(e){}
   var visible=alerts.filter(function(a){return !dismissed[a.id];});
@@ -19661,10 +19747,10 @@ function renderDashboardHero(){
   var h=now.getHours();
   var greeting=h>=6&&h<14?'Buenos d\u00edas':h>=14&&h<21?'Buenas tardes':'Buenas noches';
   var userName=(sd().userName||'').trim()||'';
-  var todayStr=now.toISOString().slice(0,10);
+  var todayStr=_isoLocal(now);
   var todayCitas=(sd().appointments||[]).filter(function(a){return a.date===todayStr&&a.status!=='cancelled';}).length;
   var doneCitas=(sd().appointments||[]).filter(function(a){return a.date===todayStr&&a.status==='done';}).length;
-  var todayRev=(sd().ventas||[]).filter(function(v){return v.date===todayStr;}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
+  var todayRev=ventasActivas().filter(function(v){return v.date===todayStr;}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var dow=['Domingo','Lunes','Martes','Mi\u00e9rcoles','Jueves','Viernes','S\u00e1bado'][now.getDay()];
   var months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var dateStr=dow+', '+now.getDate()+' de '+months[now.getMonth()];
@@ -19695,7 +19781,7 @@ function logCommunication(clientId,type,msg){
     if(sd().clients[i].id===clientId){
       if(!sd().clients[i].commLog)sd().clients[i].commLog=[];
       sd().clients[i].commLog.unshift({
-        date:new Date().toISOString().slice(0,10),
+        date:_isoLocal(new Date()),
         time:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),
         type:type,msg:msg||''
       });
@@ -19907,7 +19993,7 @@ async function downloadEncryptedBackup(){
     var blob=new Blob([JSON.stringify(enc)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    a.href=url;a.download='centrocuidate_copia_cifrada_'+new Date().toISOString().slice(0,10)+'.enc.json';
+    a.href=url;a.download='centrocuidate_copia_cifrada_'+_isoLocal(new Date())+'.enc.json';
     document.body.appendChild(a);a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
     _markBackupDone();
@@ -20602,7 +20688,7 @@ function renderWorkshopsList(){
     var w=_workshopsCache[id];return {id:id,data:w};
   });
   // Ordenar por fecha+hora DESC (próximos arriba), pasados al final
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   list.sort(function(a,b){
     var aPast=a.data.date<todayStr;
     var bPast=b.data.date<todayStr;
@@ -20707,7 +20793,7 @@ function openWorkshopEdit(workshopId){
   closeModInstant();
   // Si workshopId, editar; si null, crear nuevo
   var existing=workshopId?_workshopsCache[workshopId]:null;
-  var todayStr=new Date().toISOString().slice(0,10);
+  var todayStr=_isoLocal(new Date());
   var defaultDate=existing?existing.date:todayStr;
   var defaultTime=existing?existing.time:'17:00';
   var defaultDur=existing?(existing.dur||90):90;
@@ -21028,6 +21114,33 @@ function saveWorkshopAttendee(workshopId){
   setTimeout(function(){onResult(false, new Error('Sin respuesta tras 8s'));},8000);
 }
 
+/* Crea la venta de una plaza de taller cobrada. Solo una vez por inscripción
+   (si ya existe, no hace nada). Precio = el del taller; pago con tarjeta (SumUp). */
+function _ventaDeTaller(w,workshopId,attendeeKey,af,wsName){
+  var precio=Math.round((parseFloat(w&&w.price)||0)*100)/100;
+  if(!(precio>0))return null;
+  var ref=workshopId+'/'+attendeeKey;
+  if(!sd().ventas)sd().ventas=[];
+  if(sd().ventas.some(function(v){return v&&v.tallerRef===ref;}))return null;
+  if(!sd().ventaCounter)sd().ventaCounter=1;
+  var now=new Date();
+  var num='VTA-'+String(sd().ventaCounter).padStart(3,'0');
+  var nombre='Taller: '+(wsName||'Taller')+(w.date?' ('+w.date+')':'');
+  var venta={
+    id:uid(),ventaNum:num,date:_isoLocal(now),
+    time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),
+    clientName:(af&&af.name)||'',clientPhone:(af&&af.phone)||'',clientId:'',
+    note:'Reserva de taller cobrada por SumUp',payMethod:'Tarjeta',
+    items:[{productName:nombre,cat:'servicios',qty:1,sellPrice:precio,costPrice:0,revenue:precio,cost:0,profit:precio,isService:true,linkedProducts:[]}],
+    totalRevenue:precio,totalProfit:precio,totalCost:0,
+    tallerRef:ref
+  };
+  sd().ventas.push(venta);
+  sd().ventaCounter++;
+  save();fbSave();
+  return venta;
+}
+
 /* ── OPCIÓN A: Confirmar el pago de una reserva de taller ──────────
    La propietaria pulsa "✓ Cobrado" cuando ve el pago en SumUp.
    Marca la inscripción y su solicitud como pagadas/confirmadas,
@@ -21061,6 +21174,9 @@ function confirmWorkshopPayment(workshopId, attendeeKey){
         fbDB.ref('centrocuidate/booking/cc/requests/'+reqId).update({status:'confirmed',paid:true,paidAt:a.paidAt}).catch(function(){});
       }
     }catch(e){}
+
+    // 2b) Apuntar la venta del taller en contabilidad (antes no se apuntaba)
+    try{_ventaDeTaller(w,workshopId,attendeeKey,af,wsName);}catch(e){console.warn('[taller] venta no apuntada',e);}
 
     // 3) Crear evento VERDE en Google Calendar (usa tu Apps Script)
     if(isGcalConnected()){
@@ -21406,7 +21522,7 @@ function approveBooking(reqId,sid,requestData){
       clientId=existingCli.id;
     }else if(r.clientName){
       var newCli={id:uid(),name:r.clientName,phone:r.clientPhone||'',
-        createdAt:new Date().toISOString().slice(0,10),notes:'Cliente desde reserva online',objetivo:''};
+        createdAt:_isoLocal(new Date()),notes:'Cliente desde reserva online',objetivo:''};
       if(!sd().clients)sd().clients=[];
       sd().clients.push(newCli);
       clientId=newCli.id;
@@ -21426,7 +21542,7 @@ function approveBooking(reqId,sid,requestData){
     // Crear clienta si no existe (compat con código antiguo)
     var existingInSede=data.sedes[sid].clients.filter(function(cl){return cl.phone&&cl.phone.replace(/\D/g,'')===(r.clientPhone||'').replace(/\D/g,'');})[0];
     if(!existingInSede){
-      data.sedes[sid].clients.push({id:uid(),name:r.clientName,phone:r.clientPhone,createdAt:new Date().toISOString().slice(0,10),notes:'Clienta desde reserva online'});
+      data.sedes[sid].clients.push({id:uid(),name:r.clientName,phone:r.clientPhone,createdAt:_isoLocal(new Date()),notes:'Clienta desde reserva online'});
     }
     data.sedes[sid].appointments.push(appt);
 
@@ -21653,7 +21769,7 @@ function openBookingConfigModal(){
   // Reemplaza al antiguo bloque M&C Estética (centro cerrado).
   // Permite acceso rápido al gestor de talleres desde la config de booking.
   var wsTotal=Object.keys(_workshopsCache||{}).length;
-  var todayStrW=new Date().toISOString().slice(0,10);
+  var todayStrW=_isoLocal(new Date());
   var wsFuturos=0,wsCompletos=0;
   Object.keys(_workshopsCache||{}).forEach(function(k){
     var w=_workshopsCache[k];if(!w||w.date<todayStrW)return;

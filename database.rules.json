@@ -8,6 +8,10 @@
           ".write": "auth != null && auth.uid == $uid"
         }
       },
+      "public": {
+        ".read": false,
+        ".write": "auth != null && (auth.uid == 'UID_ADMIN_1' || auth.uid == 'UID_ADMIN_2')"
+      },
       "booking": {
         "$sede": {
           "config": {

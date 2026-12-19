@@ -414,7 +414,8 @@ function _countdown(dateIso,timeStr){
 
 function renderWorkshops(){
   var grid=$('wsGrid'); if(!grid)return;
-  var todayStr=new Date().toISOString().slice(0,10);
+  var _d=new Date(); // fecha LOCAL (no UTC): de 0 a 1 h se ocultaba el día equivocado
+  var todayStr=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');
   var nowMins=new Date().getHours()*60+new Date().getMinutes();
   var list=[];
   Object.keys(workshops||{}).forEach(function(id){

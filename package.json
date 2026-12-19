@@ -1,0 +1,13 @@
+{
+  "name": "centro-cuidate",
+  "private": true,
+  "description": "Pruebas de Centro Cuídate (la web se publica tal cual con GitHub Pages; esto solo se usa para verificar).",
+  "scripts": {
+    "verificar": "node tools/check-scripts.mjs && node --test \"tests/unit/**/*.test.mjs\" && playwright test",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

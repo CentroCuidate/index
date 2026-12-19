@@ -150,6 +150,14 @@
     --gold:#F5C842;--gold2:#F5C842;--gold-light:rgba(245,200,66,0.12);
     --red:#FF5441;--red-light:rgba(255,84,65,0.13);--amber:#FFAD33;--amber-light:rgba(255,173,51,0.13);
     --blue:#4A9EF5;--blue-light:rgba(74,158,245,0.13);
+    --purple:#A07EE8;--purple-light:rgba(160,126,232,0.13);
+    --teal:#3ECEBE;--teal-light:rgba(62,206,190,0.13);
+    --shadow-xs:0 1px 4px rgba(0,0,0,0.25);
+    --shadow-sm:0 2px 10px rgba(0,0,0,0.30);
+    --shadow-md:0 6px 24px rgba(0,0,0,0.38);
+    --shadow-lg:0 12px 48px rgba(0,0,0,0.45);
+    --shadow-green:0 4px 18px rgba(52,217,138,0.22);
+    --shadow-coral:0 4px 18px rgba(255,138,122,0.22);
   }
 }
 [data-theme="dark"]{
@@ -180,7 +188,6 @@
     --shadow-lg:0 12px 48px rgba(0,0,0,0.45);
     --shadow-green:0 4px 18px rgba(52,217,138,0.22);
     --shadow-coral:0 4px 18px rgba(255,138,122,0.22);
-  }
 }
 
 /* ══════════════════════════════════════════
@@ -345,7 +352,7 @@ body{
 }
 .srch input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow),var(--shadow-xs)}
 .srch input::placeholder{color:var(--text3);font-weight:400}
-.srch-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;width:17px;height:17px}
+.srch-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── Add / action buttons ── */
 .add-btn{
@@ -610,7 +617,9 @@ select.fld{cursor:pointer}
 .tkt-row.profit{color:var(--green-dark);font-weight:700}.tkt-row-lbl{color:var(--text2);font-weight:500}.tkt-row-val{font-weight:700}
 .ticket-client{background:var(--surface2);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:12px;color:var(--text2);font-weight:600;display:flex;align-items:center;gap:8px}
 .ticket-footer{text-align:center;padding:10px 20px 4px;font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.03em}
-.ticket-actions{display:flex;gap:8px;padding:0 18px 18px}
+.ticket-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+.ticket-actions .tkt-btn{flex:1 1 calc(50% - 4px);min-width:0;white-space:nowrap}
+.ticket-actions .tkt-btn.close{flex-basis:100%;order:9}
 .tkt-btn{flex:1;padding:12px;border-radius:var(--r-md);font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform var(--dur-fast) var(--ease-spring)}
 .tkt-btn:active{transform:scale(.96)}
 .tkt-btn.share{background:linear-gradient(145deg,var(--btn-g1),var(--btn-g2));color:#fff;box-shadow:var(--shadow-green)}
@@ -760,6 +769,10 @@ select.fld{cursor:pointer}
    ══════════════════════════════════════════ */
 .contab-page{padding:0;display:flex;flex-direction:column}
 .contab-subtabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--r-md);padding:4px;border:1px solid var(--border);margin:14px 18px 0}
+/* Las 5 pestañas no caben a 390 px: se desliza la barra, no la página */
+.contab-subtabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.contab-subtabs::-webkit-scrollbar{display:none}
+.contab-stab{flex:1 0 auto;padding-left:10px!important;padding-right:10px!important}
 .contab-stab{flex:1;padding:9px 4px;border-radius:var(--r-sm);border:none;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text2);background:transparent;transition:all var(--dur-fast);white-space:nowrap}
 .contab-stab.on{background:linear-gradient(145deg,var(--btn-g1),var(--btn-g2));color:#fff;box-shadow:var(--shadow-green)}
 .vd-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px 0}
@@ -936,6 +949,10 @@ a.wa-direct{-webkit-touch-callout:none}
     grid-template-columns:none!important;
     max-width:none!important;
     margin:0!important;
+  }
+  [data-desktop="1"] .page.active{
+    margin-left:220px!important;
+    margin-top:64px!important;
   }
 
   /* ── HEADER FIJO ARRIBA ── */
@@ -1275,8 +1292,13 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 #pullIndicator{position:fixed;top:-48px;left:50%;transform:translateX(-50%);z-index:999;background:var(--surface);border-radius:50px;padding:10px 20px;font-size:13px;font-weight:700;color:var(--text2);box-shadow:var(--shadow-md);transition:top .3s ease;display:flex;align-items:center;gap:8px}
 #pullIndicator.visible{top:calc(var(--safe-t,20px) + 8px)}
 /* ── ACCESSIBILITY: contrast, touch targets, tabular nums ── */
-:root{--text3:#8A9090} /* was ~#6B7070, now 4.6:1 on dark bg */
-[data-theme="light"]:root{--text3:#5A6464}
+:root{--text3:#5A6464} /* claro: 5.9:1 sobre #F7FAF8 (antes #8A9090 = 3.2:1) */
+[data-theme="dark"]:root{--text3:#8FB8A2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--text3:#8FB8A2}}
+/* Alias de variables que se usaban sin estar definidas */
+:root{--green2:var(--btn-g1);--r:var(--r-sm);--text-muted:var(--text3);--gold-dark:#6E4B0C}
+[data-theme="dark"]:root{--gold-dark:#F5C842}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold-dark:#F5C842}}
 /* A21: con el zoom ya permitido, evitar que iPhone amplíe solo al tocar un campo (<16px) */
 @media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)}}
 .kpi-val,.dk-val,.balance-val{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
@@ -1360,7 +1382,7 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 .ventas-locked{pointer-events:none;opacity:.3;filter:grayscale(.5);user-select:none;-webkit-user-select:none}
 .ventas-lock-hint{grid-column:1/-1;text-align:center;padding:24px 20px 8px;color:var(--text3);font-size:13px;font-weight:600}
 .nc-wa-hint{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text3);margin-top:6px}
-.nc-wa-dot{width:8px;height:8px;border-radius:50%;background:#25D366;flex-shrink:0}
+.nc-wa-dot{width:8px;height:8px;border-radius:50%;background:#0B7A6B;flex-shrink:0}
 
 /* ══════════════════════════════════════════
    ALMACÉN PAGE
@@ -2082,9 +2104,9 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
       </div>
     </div>
     <div class="agenda-view-tabs">
-      <button class="ag-vtab on" id="agvtab-mes" type="button" onclick="setAgendaView('mes')">&#128197; Mes</button>
+      <button class="ag-vtab" id="agvtab-mes" type="button" onclick="setAgendaView('mes')">&#128197; Mes</button>
       <button class="ag-vtab" id="agvtab-semana" type="button" onclick="setAgendaView('semana')">&#128336; Semana</button>
-      <button class="ag-vtab" id="agvtab-hoy" type="button" onclick="setAgendaView('hoy')">&#9201;&#65039; Hoy</button>
+      <button class="ag-vtab on" id="agvtab-hoy" type="button" onclick="setAgendaView('hoy')">&#9201;&#65039; Hoy</button>
       <button class="ag-vtab" id="agvtab-ocupacion" type="button" onclick="setAgendaView('ocupacion')">&#128200; Ocupaci&#243;n</button>
     </div>
     <div class="cal-wrap" id="agCalWrap"></div>
@@ -2144,12 +2166,12 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
     <!-- ━━ SECCIÓN 1: COMUNICACIÓN ━━ -->
     <div class="mas-section-header">📲 COMUNICACIÓN CON CLIENTAS</div>
     <button class="mas-card" onclick="openConfirmationsModal()">
-      <div class="mas-card-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)">📲</div>
+      <div class="mas-card-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)">📲</div>
       <div class="mas-card-info">
         <div class="mas-card-title">Confirmaciones de cita</div>
         <div class="mas-card-sub" id="masConfirmSub">Envía recordatorios y reduce no-shows</div>
       </div>
-      <div class="mas-card-arrow" id="confirmBadge" aria-label="Confirmaciones pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#25D366;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
+      <div class="mas-card-arrow" id="confirmBadge" aria-label="Confirmaciones pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#0B7A6B;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
     </button>
     <button class="mas-card" onclick="openBookingRequests()">
       <div class="mas-card-icon" style="background:linear-gradient(135deg,#4A9EF5,var(--blue))">🆕</div>
@@ -2160,7 +2182,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
       <div class="mas-card-arrow" id="bookingBadge" aria-label="Solicitudes pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
     </button>
     <button class="mas-card" onclick="sendDailySummaryWA()">
-      <div class="mas-card-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)">✉️</div>
+      <div class="mas-card-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)">✉️</div>
       <div class="mas-card-info">
         <div class="mas-card-title">Resumen del día por WA</div>
         <div class="mas-card-sub">Envía el cierre del día a tu WhatsApp</div>
@@ -2622,9 +2644,9 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
       </div>
     </div>
     <div class="agenda-view-tabs">
-      <button class="ag-vtab on" id="agvtab-mes" type="button" onclick="setAgendaView('mes')">&#128197; Mes</button>
+      <button class="ag-vtab" id="agvtab-mes" type="button" onclick="setAgendaView('mes')">&#128197; Mes</button>
       <button class="ag-vtab" id="agvtab-semana" type="button" onclick="setAgendaView('semana')">&#128336; Semana</button>
-      <button class="ag-vtab" id="agvtab-hoy" type="button" onclick="setAgendaView('hoy')">&#9201;&#65039; Hoy</button>
+      <button class="ag-vtab on" id="agvtab-hoy" type="button" onclick="setAgendaView('hoy')">&#9201;&#65039; Hoy</button>
       <button class="ag-vtab" id="agvtab-ocupacion" type="button" onclick="setAgendaView('ocupacion')">&#128200; Ocupaci&#243;n</button>
     </div>
     <div class="cal-wrap" id="agCalWrap"></div>
@@ -2742,12 +2764,12 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
       <div class="mas-card-arrow">›</div>
     </button>
     <button class="mas-card" onclick="openConfirmationsModal()">
-      <div class="mas-card-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)">📲</div>
+      <div class="mas-card-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)">📲</div>
       <div class="mas-card-info">
         <div class="mas-card-title">Confirmaciones de cita</div>
         <div class="mas-card-sub" id="masConfirmSub">Envía recordatorios y reduce no-shows</div>
       </div>
-      <div class="mas-card-arrow" id="confirmBadge" aria-label="Confirmaciones pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#25D366;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
+      <div class="mas-card-arrow" id="confirmBadge" aria-label="Confirmaciones pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#0B7A6B;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
     </button>
     <button class="mas-card" onclick="openPresupuestoModal()">
       <div class="mas-card-icon" style="background:linear-gradient(135deg,#7C5CBF,var(--purple))">📄</div>
@@ -2774,7 +2796,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
       <div class="mas-card-arrow">›</div>
     </button>
     <button class="mas-card" onclick="sendDailySummaryWA()">
-      <div class="mas-card-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)">📲</div>
+      <div class="mas-card-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)">📲</div>
       <div class="mas-card-info">
         <div class="mas-card-title">Resumen del día por WA</div>
         <div class="mas-card-sub">Envía el cierre del día a tu WhatsApp</div>
@@ -6010,7 +6032,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-1634';
+var APP_BUILD='2026.12.19-2007';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6389,6 +6411,13 @@ function waUrl(rawPhone,text){
     return 'whatsapp://send?phone='+num+(msg?'&text='+msg:'');
   }
   return 'https://wa.me/'+num+(msg?'?text='+msg:'');
+}
+// Número para WhatsApp: solo dígitos y con prefijo 34 (España) si no lo trae
+function waNum(raw){
+  var r=String(raw||'').trim();
+  if(/^(\+|00)(?!34)/.test(r))return r.replace(/^00/,'').replace(/[^0-9]/g,''); // otro país
+  var p=waPhone(r).replace(/[^0-9]/g,'');
+  return p?'34'+p:'';
 }
 function catLabel(c){return c==='nutricion'?'Nutrici\u00f3n':c==='hlskin'?'HL-Skin':'Servicios';}
 function catColor(c){return c==='nutricion'?'#25C26E':c==='hlskin'?'#C026D3':'#0E7C7B';}
@@ -8517,7 +8546,7 @@ function showVentaTicket(venta){
   h+='<button class="tkt-btn close" onclick="closeMod()">Cerrar</button>';
   if(!venta.anulada&&venta.payMethod!=='bono')h+='<button class="tkt-btn" onclick="editVenta(\''+venta.id+'\')" style="border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px">&#9999;&#65039; Editar</button>';
   h+='<button class="tkt-btn" onclick="anularVenta(\''+venta.id+'\')\" style="border:1.5px solid var(--red);background:var(--red-light);color:var(--red);font-size:12px">&#10006; Anular</button>';
-  h+='<button class="tkt-btn share" onclick="shareTicketWA(\''+venta.id+'\')" style="background:#25D366;color:#fff;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; WhatsApp</button>';
+  h+='<button class="tkt-btn share" onclick="shareTicketWA(\''+venta.id+'\')" style="background:#0B7A6B;color:#fff;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; WhatsApp</button>';
   h+='<button class="tkt-btn" onclick="printTicket(\''+venta.id+'\')" style="background:var(--surface2);color:var(--text2)">&#128424; PDF</button>';
   if(navigator.share){h+='<button class="tkt-btn share" onclick="shareTicket(\''+venta.ventaNum+'\','+venta.totalRevenue+')">&#128279; Compartir</button>';}
   h+='</div>';
@@ -9672,7 +9701,7 @@ function renderSettings(){
       +'<div class="set-row"><div><div class="set-lbl">Tu WhatsApp para alertas</div><div class="set-desc">'+(ownerPh?'Configurado: '+ownerPh:'No configurado a\u00fan')+'</div></div>'
       +'<button onclick="openSetOwnerPhoneModal(null)" style="padding:8px 14px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">'+(ownerPh?'\u9998\ufe0f Editar':'Configurar')+'</button>'
       +'</div>'
-      +(ownerPh?'<button onclick="sendRestockAlert()" style="width:100%;padding:10px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px">&#128172; Enviar alerta de stock ahora</button>':'')
+      +(ownerPh?'<button onclick="sendRestockAlert()" style="width:100%;padding:10px;border-radius:var(--r-sm);border:none;background:#0B7A6B;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px">&#128172; Enviar alerta de stock ahora</button>':'')
       +'</div>';
   }
   var ak=document.getElementById('apiKeySection');
@@ -11813,7 +11842,7 @@ function openWaApptModal(apptId){
 
   h+='<div class="sh-actions">';
   h+='<button class="sbtn gho" type="button" onclick="closeMod()">Cancelar</button>';
-  h+='<button class="sbtn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none" type="button" onclick="sendWaAppt(\''+clientPhone+'\')">&#128172; Abrir WhatsApp</button>';
+  h+='<button class="sbtn" style="background:linear-gradient(135deg,#0B7A6B,#075E54);color:#fff;border:none" type="button" onclick="sendWaAppt(\''+clientPhone+'\')">&#128172; Abrir WhatsApp</button>';
   h+='</div></div></div></div>';
   document.getElementById('modRoot').innerHTML=h;
   trapFocusInModal(document.getElementById('modRoot'));
@@ -13056,7 +13085,7 @@ function renderDashboard(){
   out+='<span class="dash-action-lbl">Nueva venta</span></button>';
 
   out+='<button class="dash-action-btn dash-action-big" onclick="openConfirmationsModal()" style="position:relative">';
-  out+='<div class="dash-action-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)"><span style="color:#fff">📲</span></div>';
+  out+='<div class="dash-action-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)"><span style="color:#fff">📲</span></div>';
   out+='<span class="dash-action-lbl">Confirmar</span>';
   if(pendingConfirm>0){
     out+='<span style="position:absolute;top:6px;right:6px;background:#FF6B6B;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;min-width:18px;text-align:center;box-shadow:0 2px 6px rgba(255,107,107,.45)">'+(pendingConfirm>99?'99+':pendingConfirm)+'</span>';
@@ -13262,7 +13291,7 @@ function renderDashboard(){
       if(a.service)out+='<div style="font-size:10.5px;color:var(--text3);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.service)+'</div>';
       out+='</div>';
       if(phone){
-        out+='<button onclick="sendTomorrowReminderWA(\''+a.id+'\')" aria-label="Enviar recordatorio por WhatsApp" style="width:36px;height:36px;border-radius:50%;border:none;background:#25D366;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px" title="Recordatorio WhatsApp">📲</button>';
+        out+='<button onclick="sendTomorrowReminderWA(\''+a.id+'\')" aria-label="Enviar recordatorio por WhatsApp" style="width:36px;height:36px;border-radius:50%;border:none;background:#0B7A6B;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px" title="Recordatorio WhatsApp">📲</button>';
       } else {
         out+='<div style="width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0" title="Sin teléfono">∅</div>';
       }
@@ -13515,14 +13544,14 @@ function buildIntelligencePanel(){
     atRisk.slice(0,4).forEach(function(r){
       var c=r.client;
       var initials=(c.name||'').split(' ').map(function(p){return p.charAt(0);}).slice(0,2).join('').toUpperCase();
-      var wa=c.phone?c.phone.replace(/[\s\-\+]/g,''):'';
+      var wa=waNum(c.phone);
       var msg=encodeURIComponent('Hola '+(c.name||'').split(' ')[0]+' ✨ Te echamos de menos en Centro Cuídate. Hace '+r.daysSinceLast+' días que no nos vemos. ¿Quieres reservar tu próxima cita? Nos encantaría volver a cuidarte.');
       h+='<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">';
       h+='<div style="width:34px;height:34px;border-radius:50%;background:rgba(232,85,74,.12);color:var(--coral-dark);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">'+esc(initials)+'</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.name||'')+'</div>';
       h+='<div style="font-size:10.5px;color:var(--text3);font-weight:600">Hace <strong style="color:var(--coral-dark)">'+r.daysSinceLast+' días</strong> · venía cada '+r.avgInterval+' días · '+fmt(r.spend)+' total</div></div>';
       if(wa){
-        h+='<a href="https://wa.me/34'+esc(wa)+'?text='+msg+'" target="_blank" rel="noopener" style="padding:6px 12px;background:#25D366;color:#fff;border-radius:var(--r-pill);font-size:11px;font-weight:800;text-decoration:none;flex-shrink:0">💬 WA</a>';
+        h+='<a href="https://wa.me/'+esc(wa)+'?text='+msg+'" target="_blank" rel="noopener" style="padding:6px 12px;background:#0B7A6B;color:#fff;border-radius:var(--r-pill);font-size:11px;font-weight:800;text-decoration:none;flex-shrink:0">💬 WA</a>';
       }
       h+='</div>';
     });
@@ -14916,7 +14945,7 @@ function openConfirmationsTomorrowModal(){
     h+='<div style="display:flex;gap:6px">';
     if(a.confirmed!==true){
       if(hasPhone){
-        h+='<button onclick="sendConfirmRequest(\''+a.id+'\')" style="flex:1;padding:8px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:var(--r-sm);font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">💬 '+(a._confirmRequestedAt?'Reenviar':'Pedir SÍ/NO')+'</button>';
+        h+='<button onclick="sendConfirmRequest(\''+a.id+'\')" style="flex:1;padding:8px;background:linear-gradient(135deg,#0B7A6B,#075E54);color:#fff;border:none;border-radius:var(--r-sm);font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">💬 '+(a._confirmRequestedAt?'Reenviar':'Pedir SÍ/NO')+'</button>';
       } else {
         h+='<div style="flex:1;padding:8px;background:var(--surface2);color:var(--text3);border:1px dashed var(--border2);border-radius:var(--r-sm);font-size:11px;font-weight:600;text-align:center;font-style:italic">Sin teléfono</div>';
       }
@@ -15044,7 +15073,7 @@ function openWaTemplatesModal(clientId){
     h+='<div style="font-size:11px;color:var(--text2);line-height:1.6;white-space:pre-wrap;margin-bottom:8px;max-height:80px;overflow:hidden;font-family:inherit">'+esc(msg.slice(0,200))+'\u2026</div>';
     var phone=(c&&c.phone?c.phone.replace(/[\s\-\+]/g,''):'');
     var url=waUrl(phone,msg);
-    h+='<button onclick="window.open(\''+url+'\',\'_blank\')" style="width:100%;padding:9px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">💬 Enviar por WhatsApp</button>';
+    h+='<button onclick="window.open(\''+url+'\',\'_blank\')" style="width:100%;padding:9px;border-radius:var(--r-sm);border:none;background:#0B7A6B;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">💬 Enviar por WhatsApp</button>';
     h+='</div>';
   });
   h+='<div class="sh-actions"><button class="sbtn gho" onclick="closeMod()">Cerrar</button></div>';
@@ -15215,7 +15244,7 @@ function renderPromociones(){
     h+='</div>';
     if(p.description)h+='<div style="font-size:12px;color:var(--text2);font-weight:500;line-height:1.6;margin-bottom:8px">'+esc(p.description)+'</div>';
     h+='<div style="display:flex;gap:6px">';
-    h+='<button onclick="openWaTemplatesModal(\'\')" style="flex:1;padding:8px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">&#128172; Enviar a clientes</button>';
+    h+='<button onclick="openWaTemplatesModal(\'\')" style="flex:1;padding:8px;border-radius:var(--r-sm);border:none;background:#0B7A6B;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">&#128172; Enviar a clientes</button>';
     h+='<button onclick="editPromo(\''+p.id+'\')" style="padding:8px 11px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;cursor:pointer">&#9998;</button>';
     h+='<button onclick="delPromo(\''+p.id+'\')" style="padding:8px 11px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text3);font-size:11px;cursor:pointer">&#128465;</button>';
     h+='</div></div>';
@@ -15608,8 +15637,8 @@ function openShareProgressModal(c, url){
   h+='<button onclick="copyProgressUrl()" id="copyProgressBtn" style="flex-shrink:0;padding:7px 12px;border:none;border-radius:var(--r-sm);background:var(--btn-g1);color:#fff;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">📋 Copiar</button>';
   h+='</div>';
   if(c.phone){
-    var waUrl='https://wa.me/'+c.phone.replace(/[\s\-\+]/g,'')+'?text='+encodeURIComponent(waMsg);
-    h+='<a href="'+esc(waUrl)+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;text-decoration:none;border-radius:var(--r-md);font-size:14px;font-weight:800;margin-bottom:8px">💬 Enviar por WhatsApp a '+esc(firstName)+'</a>';
+    var waUrl='https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(waMsg);
+    h+='<a href="'+esc(waUrl)+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#0B7A6B,#075E54);color:#fff;text-decoration:none;border-radius:var(--r-md);font-size:14px;font-weight:800;margin-bottom:8px">💬 Enviar por WhatsApp a '+esc(firstName)+'</a>';
   }
   h+='<button onclick="openInNewTab(\''+esc(url)+'\')" class="sbtn" style="width:100%;background:var(--surface2);color:var(--text);border:1.5px solid var(--border2);margin-bottom:8px">👁️ Previsualizar</button>';
   h+='<div style="background:rgba(31,170,118,.07);border:1px solid rgba(31,170,118,.18);border-radius:var(--r);padding:11px 13px;font-size:11.5px;color:var(--text2);line-height:1.6;font-weight:500;margin-top:8px">💡 <strong>Tip:</strong> El enlace se actualiza automáticamente. Cada vez que la clienta lo abra verá los datos más recientes (peso, próxima cita, etc.).</div>';
@@ -15805,7 +15834,7 @@ function openWaitingListNotifyModal(service){
     h+='<div style="font-size:11px;color:var(--text3);font-weight:500">'+(w.service?esc(w.service)+' · ':'')+esc(w.phone||'Sin tel.')+'</div></div>';
     if(phone){
       var msg='Hola '+esc(w.name||'')+' \uD83C\uDF3F. Ha quedado libre una cita'+(service?' de '+service:'')+' en '+(SEDES[activeSede]||SEDES.cc).name+'. \u00bfTe apuntamos?';
-      h+='<a href="'+waUrl(phone,msg)+'" target="_blank" onclick="markWaitingNotified(\''+w.id+'\')" style="padding:8px 14px;border-radius:var(--r-sm);background:#25D366;color:#fff;font-size:12px;font-weight:800;text-decoration:none;flex-shrink:0">&#128172; WA</a>';
+      h+='<a href="'+waUrl(phone,msg)+'" target="_blank" onclick="markWaitingNotified(\''+w.id+'\')" style="padding:8px 14px;border-radius:var(--r-sm);background:#0B7A6B;color:#fff;font-size:12px;font-weight:800;text-decoration:none;flex-shrink:0">&#128172; WA</a>';
     }
     h+='</div>';
   });
@@ -17168,7 +17197,7 @@ function renderDietPlan(plan,clientId,cli){
   if(clientId&&_safeKey(clientId))h+='<button onclick="saveDietToClient(\''+clientId+'\')" style="flex:1;padding:11px;border-radius:var(--r-md);border:none;background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#128190; Guardar</button>';
   h+='</div>';
   // WhatsApp share button
-  h+='<button onclick="shareDietWhatsApp()" style="width:100%;padding:12px;border-radius:var(--r-md);border:none;background:#25D366;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; Enviar al cliente por WhatsApp</button>';
+  h+='<button onclick="shareDietWhatsApp()" style="width:100%;padding:12px;border-radius:var(--r-md);border:none;background:#0B7A6B;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; Enviar al cliente por WhatsApp</button>';
   h+='<button onclick="shareDietAsLinkFromModal()" style="width:100%;padding:11px;border-radius:var(--r-md);border:1.5px solid var(--blue);background:var(--blue-light);color:var(--blue);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px">&#128279; Compartir / descargar como p\u00e1gina web</button>';
   h+='</div>';
   // Store plan + client info for sharing/printing
@@ -18461,7 +18490,7 @@ function openBatchRemindersModal(){
       h+='<div style="width:38px;height:38px;border-radius:50%;background:'+getClientColor(name)+';display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0">'+getClientInitial(name)+'</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(name)+'</div>';
       h+='<div style="font-size:11px;color:var(--text3)">'+esc(a.time)+(a.service?' \u00b7 '+esc(a.service):'')+'</div></div>';
-      if(hasPh)h+='<button onclick="window.open(\''+url+'\',\'_blank\')" style="padding:8px 13px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#128172;</button>';
+      if(hasPh)h+='<button onclick="window.open(\''+url+'\',\'_blank\')" style="padding:8px 13px;border-radius:var(--r-sm);border:none;background:#0B7A6B;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#128172;</button>';
       else h+='<span style="font-size:11px;color:var(--text3);flex-shrink:0">Sin tel</span>';
       h+='</div>';
     });
@@ -20854,7 +20883,7 @@ function renderWorkshopsList(){
         html+='<span style="color:'+statusCol+';font-size:13px;font-weight:800;width:14px;text-align:center">'+statusIcon+'</span>';
         html+='<span style="flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.name||'?')+(isPaid?' <span style=\"font-size:9px;font-weight:800;color:var(--green-dark);background:var(--green-light);padding:1px 6px;border-radius:99px;vertical-align:middle\">pagado</span>':(a.status==='pending_payment'?' <span style=\"font-size:9px;font-weight:800;color:var(--gold-dark,#8A6010);background:rgba(232,155,27,.14);padding:1px 6px;border-radius:99px;vertical-align:middle\">'+(_attSinPagarVencida(a)?'+48 h sin pagar':'pend. pago')+'</span>':''))+'</span>';
         if(a.phone){
-          html+='<a href="https://wa.me/'+esc((a.phone||'').replace(/[^0-9]/g,'').replace(/^34/,'34'))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--text3);text-decoration:none;flex-shrink:0">'+esc(a.phone)+'</a>';
+          html+='<a href="https://wa.me/'+esc(waNum(a.phone))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--text3);text-decoration:none;flex-shrink:0">'+esc(a.phone)+'</a>';
         }
         // ✓ Confirmar pago (solo si aún no está pagada)
         if(isPend){
@@ -21584,7 +21613,7 @@ function bookingReqCard(r,isPending){
   } else if(isPending && !isApproved && !isRejected){
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
     // Aprobar (prominente)
-    h+='<button onclick="approveBooking(\''+r.id+'\',\''+r._sid+'\',_bkReqs[\''+r.id+'\'])" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(37,211,102,.25)">✅ Aprobar cita</button>';
+    h+='<button onclick="approveBooking(\''+r.id+'\',\''+r._sid+'\',_bkReqs[\''+r.id+'\'])" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#0B7A6B,#075E54);color:#fff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(37,211,102,.25)">✅ Aprobar cita</button>';
     // WhatsApp confirmación
     if(r.clientPhone)h+='<button onclick="waBookingConfirm(\''+r.id+'\',\''+r._sid+'\',event)" style="flex:1;min-width:80px;padding:12px;border-radius:var(--r-md);border:1.5px solid #25D366;background:rgba(37,211,102,.08);color:#128C7E;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer" title="Aprobar + enviar WhatsApp">💬 +WA</button>';
     // Rechazar (más discreta)
@@ -21607,9 +21636,7 @@ function waBookingConfirm(reqId,sid,e){
     msg+='✨ '+r.service+'\n\n';
     msg+='¡Te esperamos! Si necesitas cancelar avísanos con antelación.\n\n';
     msg+='_'+sede.name+' \u2013 '+sede.sub+'_';
-    var phone=r.clientPhone.replace(/[\s\-\+]/g,'');
-    var num=phone.startsWith('34')?phone:'34'+phone;
-    window.open((/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)?'whatsapp://send?phone=':'https://wa.me/')+num+'&text='+encodeURIComponent(msg),'_blank');
+    window.open(waUrl(r.clientPhone,msg),'_blank');
     approveBooking(reqId,sid,r);
   }
   if(r){
@@ -23058,7 +23085,7 @@ function renderConfSendTab(){
 
   // Botón "Enviar TODOS" — solo si hay pendientes
   if(pending.length>0){
-    h+='<button id="btnSendAllConf" onclick="sendAllConfirmations()" style="width:100%;padding:16px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:var(--r-lg);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:14px;box-shadow:0 6px 18px rgba(37,211,102,.35);position:relative">'
+    h+='<button id="btnSendAllConf" onclick="sendAllConfirmations()" style="width:100%;padding:16px;background:linear-gradient(135deg,#0B7A6B,#075E54);border:none;border-radius:var(--r-lg);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:14px;box-shadow:0 6px 18px rgba(37,211,102,.35);position:relative">'
       +'<div style="display:flex;align-items:center;justify-content:center;gap:8px">'
       +'<span style="font-size:18px">📲</span><span>Enviar TODOS los recordatorios</span>'
       +'<span style="background:rgba(255,255,255,.25);padding:2px 9px;border-radius:var(--r-pill);font-size:13px">'+pending.length+'</span>'
@@ -23149,7 +23176,7 @@ function _renderConfCard(a){
   h+='<div style="display:flex;gap:6px">';
   if(hasPhone){
     if(!sent){
-      h+='<button id="confSendBtn-'+a.id+'" style="flex:1;padding:9px;border:none;background:#25D366;color:#fff;border-radius:var(--r-sm);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">📲 Enviar</button>';
+      h+='<button id="confSendBtn-'+a.id+'" style="flex:1;padding:9px;border:none;background:#0B7A6B;color:#fff;border-radius:var(--r-sm);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">📲 Enviar</button>';
     } else {
       h+='<button id="confSendBtn-'+a.id+'" style="flex:1;padding:9px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🔄 Reenviar</button>';
     }
@@ -23250,7 +23277,7 @@ function sendAllConfirmations(){
     '<p style="margin:0 0 20px;font-size:13px;color:var(--text2);line-height:1.6">Se abrirá WhatsApp con cada mensaje pre-rellenado. Solo tienes que pulsar <strong>Enviar</strong> en cada uno y volver a esta app.</p>'+
     '<div id="bulkProgress" style="background:var(--surface2);border-radius:var(--r);padding:12px;margin-bottom:18px;font-size:13px;color:var(--text);font-weight:700;display:none">Mensaje <span id="bulkProgressN">1</span> de '+pending.length+': <span id="bulkProgressName"></span></div>'+
     '<div id="bulkButtons">'+
-    '<button id="bulkStartBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:var(--r-md);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px;box-shadow:0 4px 12px rgba(37,211,102,.3)">▶ Empezar a enviar</button>'+
+    '<button id="bulkStartBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#0B7A6B,#075E54);border:none;border-radius:var(--r-md);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px;box-shadow:0 4px 12px rgba(37,211,102,.3)">▶ Empezar a enviar</button>'+
     '<button id="bulkCancelBtn" style="width:100%;padding:10px;background:transparent;border:1.5px solid var(--border2);border-radius:var(--r-md);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Cancelar</button>'+
     '</div>';
   ov.appendChild(m);
@@ -23287,7 +23314,7 @@ function sendAllConfirmations(){
     }
     // Cambiar botón a "Siguiente"
     var btnsDiv = m.querySelector('#bulkButtons');
-    btnsDiv.innerHTML = '<button id="bulkNextBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:var(--r-md);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px;box-shadow:0 4px 12px rgba(37,211,102,.3)">'+
+    btnsDiv.innerHTML = '<button id="bulkNextBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#0B7A6B,#075E54);border:none;border-radius:var(--r-md);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px;box-shadow:0 4px 12px rgba(37,211,102,.3)">'+
       (currentIdx >= pending.length ? '✓ Terminar' : '▶ Siguiente ('+(pending.length-currentIdx)+' más)')+'</button>'+
       '<button id="bulkSkipBtn" style="width:100%;padding:8px;background:transparent;border:none;color:var(--text3);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Saltar este y continuar</button>';
     m.querySelector('#bulkNextBtn').onclick = function(){ sendNext(); };
@@ -23421,7 +23448,7 @@ function renderConfManTab(){
   h+='</div>';
 
   // Botón enviar
-  h+='<button id="confManSendBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:var(--r-lg);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(37,211,102,.3);display:flex;align-items:center;justify-content:center;gap:8px">';
+  h+='<button id="confManSendBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#0B7A6B,#075E54);border:none;border-radius:var(--r-lg);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(37,211,102,.3);display:flex;align-items:center;justify-content:center;gap:8px">';
   h+='<span style="font-size:18px">📲</span><span>Abrir WhatsApp y enviar</span>';
   h+='</button>';
 
@@ -23705,7 +23732,7 @@ function _renderRespCard(a){
   if(hasPhone){
     var cleanP = phone.replace(/[^0-9]/g,'');
     if(cleanP.length===9 && /^[6-9]/.test(cleanP)) cleanP='34'+cleanP;
-    h+='<a href="https://wa.me/'+cleanP+'" target="_blank" rel="noopener" style="width:32px;height:32px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;font-size:14px" title="Abrir WhatsApp">💬</a>';
+    h+='<a href="https://wa.me/'+cleanP+'" target="_blank" rel="noopener" style="width:32px;height:32px;border-radius:50%;background:#0B7A6B;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;font-size:14px" title="Abrir WhatsApp">💬</a>';
   }
   h+='</div>';
   // Botones de marcar respuesta

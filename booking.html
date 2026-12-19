@@ -11,7 +11,14 @@
 <meta property="og:title" content="Talleres · Centro Cuídate">
 <meta property="og:description" content="Reserva tu plaza en nuestros talleres. Plazas limitadas.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://centrocuidate.github.io/index/booking.html">
+<meta property="og:image" content="https://centrocuidate.github.io/index/og-talleres.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Talleres de Centro Cuídate · Reserva tu plaza online">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <!-- Sin Google Fonts remotas: cargarlas enviaba la IP de cada visitante a Google
      sin consentimiento (motivo de sanciones RGPD en la UE). Usamos fuentes del sistema. -->
 <style>
@@ -400,25 +407,41 @@ function _countdown(dateIso,timeStr){
   return '¡Es en menos de 1 hora!';
 }
 
+var wsCargado=false;
+function renderWorkshopsError(){
+  if(wsCargado)return;
+  var grid=$('wsGrid'); if(!grid)return;
+  var cnt=$('wsCount'); if(cnt)cnt.style.display='none';
+  grid.innerHTML='<div class="empty" role="alert">'
+    +'<div class="ico">📶</div>'
+    +'<h3>No hemos podido cargar los talleres</h3>'
+    +'<p>Puede que no haya conexión en este momento. Comprueba tu internet y vuelve a intentarlo.</p>'
+    +'<button type="button" class="wa-btn" style="border:none;cursor:pointer;font-family:inherit;background:var(--grad)" onclick="location.reload()">🔄 Reintentar</button>'
+    +'</div>';
+}
 (function initFB(){
+  // Si en 12 s no llegan los talleres (sin conexión), se avisa en lugar de dejar el esqueleto
+  setTimeout(renderWorkshopsError,12000);
   try{
-    if(typeof firebase==='undefined'||!firebase.initializeApp){renderWorkshops();return;}
+    if(typeof firebase==='undefined'||!firebase.initializeApp){renderWorkshopsError();return;}
     var app=firebase.initializeApp(FB);
     fbDB=firebase.database(app);
     fbDB.ref('centrocuidate/booking/'+sede+'/config').once('value').then(function(s){
       var cfg=s.val()||{};
       ownerPhone=(cfg.ownerPhone||'').replace(/[\s\-\+]/g,'');
+      if(wsCargado)renderWorkshops(); // para que salga el botón de WhatsApp
     }).catch(function(){});
     fbDB.ref('centrocuidate/booking/'+sede+'/workshops').on('value',function(s){
       workshops=s.val()||{};
+      wsCargado=true;
       renderWorkshops();
-    },function(){ renderWorkshops(); });
+    },function(){ renderWorkshopsError(); });
     // Puede no estar permitido con reglas antiguas: entonces se ignora
     fbDB.ref('centrocuidate/booking/'+sede+'/ocupadas').on('value',function(s){
       ocupadas=s.val()||{};
-      renderWorkshops();
+      if(wsCargado)renderWorkshops();
     },function(){});
-  }catch(e){ fbDB=null; renderWorkshops(); }
+  }catch(e){ fbDB=null; renderWorkshopsError(); }
 })();
 
 function renderWorkshops(){
@@ -485,7 +508,8 @@ function renderWorkshops(){
     html+='<button type="button" class="ws-chip" style="border:none;cursor:pointer;background:rgba(37,211,102,.13);color:#128C7E" onclick="event.stopPropagation();shareWorkshop(\''+w.id+'\')">📤 Compartir</button>';
     html+='</div>';
     html+='<div class="ws-spots-bar"><div class="ws-spots-fill'+(few?' few':'')+'" style="width:'+pctFull+'%"></div></div>';
-    html+='<button class="ws-cta" type="button" onclick="event.stopPropagation();openBooking(\''+w.id+'\')">✨ Reservar mi plaza</button>';
+    if(left>0)html+='<button class="ws-cta" type="button" onclick="event.stopPropagation();openBooking(\''+w.id+'\')">✨ Reservar mi plaza</button>';
+    else html+='<button class="ws-cta" type="button" disabled aria-disabled="true" style="background:var(--surface-3);color:var(--text-2);box-shadow:none;cursor:default">Completo · no quedan plazas</button>';
     html+='</div></article>';
   });
   grid.innerHTML=html;
@@ -840,20 +864,44 @@ var LEGAL={
     +'<p><strong>Cancelación por parte de la clienta:</strong> si no puedes asistir, avísanos por WhatsApp cuanto antes. El importe abonado <strong>no se reembolsa</strong>, pero podrás <strong>cambiar tu plaza a otra fecha y hora</strong> de una próxima edición del mismo taller, sujeto a disponibilidad de plazas.</p><p><strong>Cancelación por parte del centro:</strong> si el centro cancela o modifica el taller, se te ofrecerá una fecha alternativa o la devolución íntegra del importe.</p>'
     +'<p><strong>Contacto:</strong> WhatsApp/Tel. 687 864 034.</p>'}
 };
+var _bkDraft=null;
 function openLegal(key){
   var L=LEGAL[key]; if(!L)return;
+  // Si se abre desde el formulario de reserva, se guarda lo escrito para volver
+  _bkDraft=null;
+  if($('bkName')&&selectedWorkshop){
+    _bkDraft={id:selectedWorkshop.id,n:$('bkName').value,p:($('bkPhone')||{}).value||'',
+      t:($('bkNote')||{}).value||'',g:!!($('bkGdpr')||{}).checked};
+  }
+  var cerrar=_bkDraft?'volverAReserva()':'closeSheet()';
   var h='<div class="sheet-handle"></div>';
   h+='<div class="sheet-head"><div class="sheet-title">'+L.t+'</div>';
-  h+='<button class="sheet-close" onclick="closeSheet()" aria-label="Cerrar">×</button></div>';
-  h+='<div class="sheet-body" style="font-size:13px;font-weight:600;color:var(--text-2);line-height:1.65;padding-bottom:18px">'+L.h+'</div>';
+  h+='<button class="sheet-close" onclick="'+cerrar+'" aria-label="'+(_bkDraft?'Volver a la reserva':'Cerrar')+'">×</button></div>';
+  h+='<div class="sheet-body" style="font-size:13px;font-weight:600;color:var(--text-2);line-height:1.65;padding-bottom:18px">'+L.h;
+  if(_bkDraft)h+='<button type="button" class="pay-btn" style="background:var(--grad);margin-top:16px" onclick="volverAReserva()">← Volver a la reserva</button>';
+  h+='</div>';
   $('sheet').innerHTML=h;
   openOvl();
 }
+function volverAReserva(){
+  var d=_bkDraft; _bkDraft=null;
+  if(!d||!workshops[d.id]){closeSheet();return;}
+  openBooking(d.id);
+  if($('bkName')){
+    $('bkName').value=d.n; if($('bkPhone'))$('bkPhone').value=d.p;
+    if($('bkNote'))$('bkNote').value=d.t; if($('bkGdpr'))$('bkGdpr').checked=d.g;
+  }
+}
 
 function toast(msg){
+  var live=$('srLive');
+  if(!live){live=document.createElement('div');live.id='srLive';live.setAttribute('role','status');live.setAttribute('aria-live','polite');
+    live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';document.body.appendChild(live);}
+  live.textContent='';setTimeout(function(){live.textContent=msg;},50);
   var t=document.createElement('div');
+  t.setAttribute('aria-hidden','true');
   t.textContent=msg;
-  t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 20px;border-radius:var(--r-pill);font-size:13.5px;font-weight:700;z-index:300;box-shadow:var(--sh-lg);opacity:0;transition:opacity .2s';
+  t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:var(--r-pill);font-size:13.5px;font-weight:700;z-index:300;box-shadow:var(--sh-lg);opacity:0;transition:opacity .2s';
   document.body.appendChild(t);
   requestAnimationFrame(function(){t.style.opacity='1';});
   setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove();},250);},2600);

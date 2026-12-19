@@ -136,9 +136,12 @@ test('cerrar sesión con cambios sin subir: avisa y deja cancelar', async ({ bro
   const page = await abrir(ctx, db);
   db.offline.add(page); await page.evaluate(() => window.__fakeFb.setOnline(false));
   await vender(page, { cliente: 'Clienta 0' });
-  const dialogos = responderDialogos(page, [false]); // Cancelar
   await page.evaluate(() => doLogout());
-  expect(dialogos[0]).toMatch(/NO se han subido/);
+  const hoja = page.locator('#modRoot .sheet');
+  await expect(hoja).toContainText(/NO se ha(n)? subido/);
+  await page.screenshot({ path: `${CAPTURAS}/08-cerrar-sesion-con-pendientes.png` });
+  await hoja.locator('button', { hasText: 'Cancelar' }).click();
+  await expect(page.locator('#loBtnSalir')).toHaveCount(0);
   await expect(page.locator('#nav-ventas')).toBeVisible(); // sigue dentro
   expect(await page.evaluate(() => _syncPendingCount())).toBeGreaterThan(0);
   await ctx.close();

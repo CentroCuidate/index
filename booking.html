@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://*.firebasedatabase.app https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#F4FBF7">
 <title>Talleres · Centro Cuídate</title>
 <meta name="description" content="Reserva tu plaza en los talleres de Centro Cuídate. Plazas limitadas. Reserva online en segundos.">
@@ -359,7 +360,9 @@ var DIAS=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
 var DIAS_LARGO=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 var MESES_LARGO=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* SEGURIDAD: ids que se meten en atributos onclick (mismo criterio que la app). */
+function _safeKey(k){return typeof k==='string'&&/^[A-Za-z0-9_\-]{1,80}$/.test(k);}
 function $(id){return document.getElementById(id);}
 function fmtFullDate(iso){
   var d=new Date(iso+'T00:00:00');
@@ -420,7 +423,7 @@ function renderWorkshops(){
   var list=[];
   Object.keys(workshops||{}).forEach(function(id){
     var w=workshops[id];
-    if(!w||!w.date||!w.time||w.cancelled)return;
+    if(!_safeKey(id)||!w||!w.date||!w.time||w.cancelled)return;
     if(w.date<todayStr)return;
     if(w.date===todayStr){
       var tp=(w.time||'').split(':'); var wm=(+tp[0]||0)*60+(+tp[1]||0);
@@ -554,10 +557,10 @@ function startBooking(){
   var paid=!!(selectedWorkshop.price>0 && selectedWorkshop.sumupLink);
   var req={
     id:reqId, center:sede, centerName:center.name,
-    service:selectedWorkshop.name, serviceId:'spa_facial',
+    service:String(selectedWorkshop.name||'Taller').slice(0,100), serviceId:'spa_facial',
     isWorkshop:true, workshopId:selectedWorkshop.id,
     date:selectedWorkshop.date, time:selectedWorkshop.time,
-    dur:selectedWorkshop.dur||90, price:selectedWorkshop.price,
+    dur:Math.min(480,Math.max(0,parseInt(selectedWorkshop.dur,10)||90)), price:(+selectedWorkshop.price>0?+selectedWorkshop.price:0),
     clientName:name, clientPhone:phone, note:note,
     status: paid ? 'pending_payment' : 'pending',
     paid:false, createdAt:new Date().toISOString()
@@ -580,14 +583,12 @@ function startBooking(){
       requestId:reqId, createdAt:new Date().toISOString() };
     var attPrv={ name:name, phone:phone, note:note };
     var attRef=fbDB.ref('centrocuidate/booking/'+sede+'/workshops/'+selectedWorkshop.id+'/attendees/'+reqId);
+    /* Nunca se escriben nombre, teléfono ni nota en el taller público, ni
+       siquiera si falla la zona privada: los datos ya van en la solicitud. */
     writes.push(
       fbDB.ref('centrocuidate/booking/'+sede+'/attendeesPrivate/'+selectedWorkshop.id+'/'+reqId).set(attPrv)
+        .catch(function(){})
         .then(function(){ return attRef.set(attPub); })
-        .catch(function(){
-          // Compatibilidad con reglas anteriores (formato antiguo)
-          return attRef.set({ name:name, phone:phone, note:note,
-            status:attPub.status, requestId:reqId, createdAt:attPub.createdAt });
-        })
     );
     Promise.all(writes).then(afterWrite).catch(function(){ afterWrite(); });
   }else{ afterWrite(); }

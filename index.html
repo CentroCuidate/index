@@ -75,7 +75,7 @@
 
   /* ── Coral suave (acento cálido) ── */
   --coral:#FF7B6B;
-  --coral-dark:#E55A48;
+  --coral-dark:#C2412F; /* B8: antes #E55A48 (3,6:1) */
   --coral-light:#FFF0EE;
   --coral-glow:rgba(255,123,107,0.18);
   --pink:#EC4899;
@@ -148,8 +148,8 @@
     --green:#34D98A;--green-dark:#2ECC8E;--green-light:rgba(52,217,138,0.12);--green-glow:rgba(52,217,138,0.20);--green-text:#34D98A;
     --coral:#FF8A7A;--coral-dark:#FF7B6B;--coral-light:rgba(255,138,122,0.13);
     --gold:#F5C842;--gold2:#F5C842;--gold-light:rgba(245,200,66,0.12);
-    --red:#FF5441;--red-light:rgba(255,84,65,0.13);--amber:#FFAD33;--amber-light:rgba(255,173,51,0.13);
-    --blue:#4A9EF5;--blue-light:rgba(74,158,245,0.13);
+    --red:#FF6B5A;--red-light:rgba(255,84,65,0.13);--amber:#FFAD33;--amber-light:rgba(255,173,51,0.13);
+    --blue:#6DB3F8;--blue-light:rgba(74,158,245,0.13);
     --purple:#A07EE8;--purple-light:rgba(160,126,232,0.13);
     --teal:#3ECEBE;--teal-light:rgba(62,206,190,0.13);
     --shadow-xs:0 1px 4px rgba(0,0,0,0.25);
@@ -175,8 +175,8 @@
     --green:#34D98A;--green-dark:#2ECC8E;--green-light:rgba(52,217,138,0.12);--green-glow:rgba(52,217,138,0.20);--green-text:#34D98A;
     --coral:#FF8A7A;--coral-dark:#FF7B6B;--coral-light:rgba(255,138,122,0.13);
     --gold:#F5C842;--gold2:#F5C842;--gold-light:rgba(245,200,66,0.12);
-    --red:#FF5441;--red-light:rgba(255,84,65,0.13);--amber:#FFAD33;--amber-light:rgba(255,173,51,0.13);
-    --blue:#4A9EF5;--blue-light:rgba(74,158,245,0.13);
+    --red:#FF6B5A;--red-light:rgba(255,84,65,0.13);--amber:#FFAD33;--amber-light:rgba(255,173,51,0.13);
+    --blue:#6DB3F8;--blue-light:rgba(74,158,245,0.13);
     --purple:#A07EE8;
     --purple-light:rgba(160,126,232,0.13);
     --teal:#3ECEBE;
@@ -285,7 +285,7 @@ body{
   box-shadow:0 1px 0 var(--border),0 2px 12px rgba(22,60,40,.04)
 }
 :root{--sede-color:var(--green);--sede-rgb:46,204,142;}
-.sede-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(var(--sede-rgb),.12);color:var(--sede-color);border:1px solid rgba(var(--sede-rgb),.2)}
+.sede-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(var(--sede-rgb),.12);color:var(--sede-color);border:1px solid rgba(var(--sede-rgb),.2)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo-img{width:40px;height:40px;object-fit:contain;flex-shrink:0;border-radius:10px;background:var(--green-light);padding:2px}
 .brand-name{font-size:clamp(14px,4vw,17px);font-weight:700;color:var(--text);letter-spacing:-.3px;line-height:1.1}
@@ -317,7 +317,7 @@ body{
 .kpi.k-red::after{background:linear-gradient(90deg,var(--red),#FF7A6A)}
 .kpi.k-teal::after{background:linear-gradient(90deg,var(--teal),#3ECEBE)}
 .kpi-icon{font-size:22px;line-height:1;margin-bottom:6px}
-.kpi-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.kpi-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
 .kpi-val{font-size:26px;font-weight:700;letter-spacing:-1.2px;line-height:1;color:var(--text)}
 .kpi-sub{font-size:11px;color:var(--text3);margin-top:4px;font-weight:500}
 .kpi.k-green .kpi-val{color:var(--green-dark)}
@@ -525,9 +525,9 @@ body{
 .nav-item.active svg{filter:none}
 .nav-item.active svg{filter:drop-shadow(0 0 5px var(--green-glow))}
 .nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-fast)}
-.nav-item span{font-size:9.5px;font-weight:700;letter-spacing:.01em;position:relative;z-index:1}
+.nav-item span{font-size:11px;font-weight:700;letter-spacing:.01em;position:relative;z-index:1}
 .nav-item svg{position:relative;z-index:1}
-.nav-badge{position:absolute;top:3px;right:calc(50% - 20px);background:var(--coral);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);animation:popIn var(--dur-fast) var(--ease-spring) both}
+.nav-badge{position:absolute;top:3px;right:calc(50% - 20px);background:#C2412F;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);animation:popIn var(--dur-fast) var(--ease-spring) both}
 
 /* ══════════════════════════════════════════
    MODAL / BOTTOM SHEET
@@ -598,7 +598,7 @@ select.fld{cursor:pointer}
 .ticket-logo{width:52px;height:52px;border-radius:var(--r-sm);margin:0 auto 10px;display:block}
 .ticket-biz{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.2px}
 .ticket-sub{font-size:11px;color:rgba(255,255,255,.45);font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
-.ticket-num{display:inline-block;background:rgba(46,204,142,.15);color:var(--green);font-size:12px;font-weight:700;padding:4px 12px;border-radius:var(--r-pill);margin-top:8px;border:1px solid rgba(46,204,142,.25)}
+.ticket-num{display:inline-block;background:rgba(46,204,142,.15);color:var(--green-text);font-size:12px;font-weight:700;padding:4px 12px;border-radius:var(--r-pill);margin-top:8px;border:1px solid rgba(46,204,142,.25)}
 .ticket-divider{display:flex;align-items:center;padding:0 20px}
 .ticket-divider::before,.ticket-divider::after{content:"";flex:1;height:1.5px;background:repeating-linear-gradient(90deg,var(--border) 0,var(--border) 6px,transparent 6px,transparent 12px)}
 .ticket-circle{width:18px;height:18px;background:var(--bg);border-radius:50%;flex-shrink:0;margin:0 -9px;position:relative;z-index:1}
@@ -1374,12 +1374,24 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 .nc-active-icon{width:30px;height:30px;border-radius:9px;background:rgba(46,204,142,.15);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1.5px solid rgba(46,204,142,.22)}
 .nc-active-info{flex:1;min-width:0}
 .nc-active-name{font-size:13px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.nc-active-phone{font-size:10px;font-weight:600;color:var(--green);margin-top:1px;opacity:.85}
+.nc-active-phone{font-size:10px;font-weight:600;color:var(--green-text);margin-top:1px;opacity:.85}
 .nc-active-actions{display:flex;gap:6px;flex-shrink:0}
 .nc-act-btn{padding:6px 10px;border-radius:9px;border:none;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;line-height:1}
 .nc-act-btn.change{background:rgba(255,255,255,.09);color:rgba(255,255,255,.75);border:1.5px solid rgba(255,255,255,.13)}
 .nc-act-btn.cancel{background:rgba(232,64,42,.18);color:#ff8a7a;border:1.5px solid rgba(232,64,42,.28)}
-.ventas-locked{pointer-events:none;opacity:.3;filter:grayscale(.5);user-select:none;-webkit-user-select:none}
+.ventas-locked{pointer-events:none;user-select:none;-webkit-user-select:none}
+.ventas-locked .cs-cart{opacity:.35;filter:grayscale(1)}
+.ventas-locked img{filter:grayscale(.4)}
+/* B8: la pastilla de sede con texto oscuro (el color de la sede queda en fondo y borde) */
+.sede-pill{color:var(--text)!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* B8: indicador de guardado con texto, no solo color */
+#syncDot2.sync-pill{width:auto!important;height:auto!important;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:2px 6px!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;font:700 11px/1 inherit;color:var(--text2)}
+#syncDot2 .sync-dot{width:10px;height:10px;border-radius:50%;background:var(--text3);box-shadow:0 0 0 2px var(--surface);flex-shrink:0}
+#syncDot2 .sync-txt:empty{display:none}
+.card-transfer-btn{min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text2);padding:4px;cursor:pointer;border-radius:8px}
+.card-transfer-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#syncDot2.mal .sync-txt{color:var(--red)}
 .ventas-lock-hint{grid-column:1/-1;text-align:center;padding:24px 20px 8px;color:var(--text3);font-size:13px;font-weight:600}
 .nc-wa-hint{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text3);margin-top:6px}
 .nc-wa-dot{width:8px;height:8px;border-radius:50%;background:#0B7A6B;flex-shrink:0}
@@ -1527,7 +1539,7 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 .ag-tl-row{display:flex;gap:12px;margin-bottom:8px;align-items:flex-start}
 .ag-tl-time{width:44px;flex-shrink:0;text-align:right;padding-top:3px}
 .ag-tl-time-val{font-size:11px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
-.ag-tl-time-val.now{color:var(--green)}
+.ag-tl-time-val.now{color:var(--green-text)}
 .ag-tl-time-val.past{color:var(--text3)}
 .ag-tl-time-dur{font-size:9px;font-weight:600;color:var(--text3);margin-top:2px}
 .ag-tl-dot{position:relative;z-index:2;margin-top:4px;flex-shrink:0}
@@ -1695,7 +1707,7 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 
 
 /* ── ACCESIBILIDAD: Focus visible para teclado ── */
-:focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:var(--r-xs)}
+:focus-visible{outline:3px solid var(--green-dark);outline-offset:2px;border-radius:var(--r-xs)}
 button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--green);outline-offset:3px}
 :focus:not(:focus-visible){outline:none}
 
@@ -1759,7 +1771,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </script>
 </head>
 <body aria-busy="true">
-<a href="#main" style="position:absolute;left:-9999px;top:0;z-index:10001;padding:8px 16px;background:var(--btn-g1);color:#fff;font-weight:700;border-radius:4px;text-decoration:none" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Saltar al contenido</a>
+<a href="#page-inicio" onclick="var p=document.querySelector('.page.active');if(p){if(!p.hasAttribute('tabindex'))p.setAttribute('tabindex','-1');p.focus();}return false" style="position:absolute;left:-9999px;top:0;z-index:10001;padding:8px 16px;background:var(--btn-g1);color:#fff;font-weight:700;border-radius:4px;text-decoration:none" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Saltar al contenido</a>
 
 <!-- LOGIN -->
 <!-- PIN SCREEN -->
@@ -1846,7 +1858,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </div>
 
 <!-- Región aria-live para anuncios de screen reader -->
-<div id="sr-announce" aria-live="assertive" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"></div>
+<div id="sr-alert" role="alert" aria-live="assertive" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"></div>
 <button class="logout-btn" id="logoutBtn" type="button" onclick="doLogout()">&#128274; Cerrar sesi&#243;n</button>
 <!-- LOGIN MODAL ROOT - high z-index so modals appear above login screen -->
 <div id="loginModRoot" style="position:fixed;inset:0;z-index:1200;pointer-events:none"></div>
@@ -1863,7 +1875,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </div>
 
 <!-- Skip link para usuarios de teclado/lectores -->
-<a href="#page-inicio" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" onfocus="this.style.cssText='position:fixed;top:8px;left:8px;width:auto;height:auto;background:var(--green);color:#fff;padding:8px 14px;border-radius:8px;z-index:9999;font-weight:700'" onblur="this.style.cssText='position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden'">Saltar al contenido principal</a>
+
 
 <!-- Región live global para anuncios a lectores de pantalla -->
 <div id="sr-announce" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
@@ -1880,7 +1892,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
     <div class="hdr-date" id="dateEl"></div>
     <div class="hdr-clock" id="clockEl">00:00:00</div>
     <div class="hdr-user" id="hdrUserEl"></div>
-    <button id="syncDot2" type="button" title="Estado de sincronización" aria-label="Estado de sincronización" onclick="forceFbSaveNow()" style="width:10px;height:10px;border-radius:50%;border:none;padding:0;background:var(--text3);cursor:pointer;flex-shrink:0;box-shadow:0 0 0 2px var(--surface);transition:background .2s ease"></button>
+    <button id="syncDot2" class="sync-pill" type="button" title="Estado de sincronización" aria-label="Estado de sincronización" onclick="forceFbSaveNow()" style="width:10px;height:10px;border-radius:50%;border:none;padding:0;background:var(--text3);cursor:pointer;flex-shrink:0;box-shadow:0 0 0 2px var(--surface);transition:background .2s ease"><span class="sync-dot" aria-hidden="true"></span><span class="sync-txt"></span></button>
   </div>
 </header>
 
@@ -1914,7 +1926,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 
 <!-- STOCK PAGE -->
 <div class="page" id="page-stock" role="main" aria-label="Stock">
-  <div class="kpi-row" id="kpiEl"></div>
+  <div class="kpi-row" id="kpiEl" tabindex="0" role="region" aria-label="Resumen del stock"></div>
   <div class="bnr-zone" id="bnrEl"></div>
   <div class="toolbar">
     <div class="srch">
@@ -1993,7 +2005,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </div>
 
 <!-- REMINDERS PAGE -->
-<div class="page" id="page-reminders" role="main" aria-label="Reminders">
+<div class="page" id="page-reminders" role="main" aria-label="Avisos">
   <div class="reminders-page">
     <!-- Reminder form FIRST -->
     <div class="rem-card">
@@ -2023,7 +2035,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </div>
 
 <!-- SETTINGS PAGE -->
-<div class="page" id="page-settings" role="main" aria-label="Settings">
+<div class="page" id="page-settings" role="main" aria-label="Ajustes">
   <div class="settings-page">
     <div class="set-card">
       <div class="set-card-title">&#9881; Stock de seguridad</div>
@@ -2127,7 +2139,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
     </div>
     <!-- Toolbar clientes -->
     <div style="display:flex;gap:8px;padding:10px 18px 0;overflow-x:auto;scrollbar-width:none">
-      <button onclick="importContactsFromDevice()" style="padding:7px 12px;border-radius:var(--r-pill);border:none;background:var(--blue);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128222; Importar</button>
+      <button onclick="importContactsFromDevice()" style="padding:7px 12px;border-radius:var(--r-pill);border:none;background:#1F63AD;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128222; Importar</button>
       <button onclick="setCliView('stats')" id="clivw-stats" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128200; Stats</button>
       <button onclick="setCliView('waiting')" id="clivw-waiting" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#8987; Espera</button>
       <button onclick="exportClientsCSV()" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128196; CSV</button>
@@ -2144,7 +2156,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </div>
 
 <!-- MÁS PAGE — Contabilidad, Avisos, Ajustes en un hub -->
-<div class="page" id="page-mas" role="main" aria-label="Mas">
+<div class="page" id="page-mas" role="main" aria-label="Más">
   <div style="padding:16px 18px 0">
     <div style="font-family:-apple-system,'SF Pro Display',Nunito,sans-serif;font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.4px">Más opciones</div>
     <div style="font-size:12px;color:var(--text3);font-weight:500;margin-top:3px">Todo lo que no usas a diario, organizado</div>
@@ -2179,7 +2191,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
         <div class="mas-card-title">Solicitudes de cita</div>
         <div class="mas-card-sub" id="masBookingSub">Reservas online pendientes de aprobar</div>
       </div>
-      <div class="mas-card-arrow" id="bookingBadge" aria-label="Solicitudes pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
+      <div class="mas-card-arrow" id="bookingBadge" aria-label="Solicitudes pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#1F63AD;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
     </button>
     <button class="mas-card" onclick="sendDailySummaryWA()">
       <div class="mas-card-icon" style="background:linear-gradient(135deg,#0B7A6B,#075E54)">✉️</div>
@@ -2533,7 +2545,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 </div>
 
 <!-- REMINDERS PAGE -->
-<div class="page" id="page-reminders" role="main" aria-label="Reminders">
+<div class="page" id="page-reminders" role="main" aria-label="Avisos">
   <div class="reminders-page">
     <!-- Reminder form FIRST -->
     <div class="rem-card">
@@ -2563,7 +2575,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 </div>
 
 <!-- SETTINGS PAGE -->
-<div class="page" id="page-settings" role="main" aria-label="Settings">
+<div class="page" id="page-settings" role="main" aria-label="Ajustes">
   <div class="settings-page">
     <div class="set-card">
       <div class="set-card-title">&#9881; Stock de seguridad</div>
@@ -2667,7 +2679,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
     </div>
     <!-- Toolbar clientes -->
     <div style="display:flex;gap:8px;padding:10px 18px 0;overflow-x:auto;scrollbar-width:none">
-      <button onclick="importContactsFromDevice()" style="padding:7px 12px;border-radius:var(--r-pill);border:none;background:var(--blue);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128222; Importar</button>
+      <button onclick="importContactsFromDevice()" style="padding:7px 12px;border-radius:var(--r-pill);border:none;background:#1F63AD;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128222; Importar</button>
       <button onclick="setCliView('stats')" id="clivw-stats" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128200; Stats</button>
       <button onclick="setCliView('waiting')" id="clivw-waiting" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#8987; Espera</button>
       <button onclick="exportClientsCSV()" style="padding:7px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">&#128196; CSV</button>
@@ -2684,7 +2696,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 </div>
 
 <!-- MÁS PAGE — Contabilidad, Avisos, Ajustes en un hub -->
-<div class="page" id="page-mas" role="main" aria-label="Mas">
+<div class="page" id="page-mas" role="main" aria-label="Más">
   <div style="padding:16px 18px 0">
     <div style="font-family:-apple-system,'SF Pro Display',Nunito,sans-serif;font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.4px">Más opciones</div>
     <div style="font-size:12px;color:var(--text3);font-weight:500;margin-top:3px">Contabilidad · Avisos · Ajustes</div>
@@ -2705,7 +2717,7 @@ var APP_LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
         <div class="mas-card-title">Solicitudes de cita</div>
         <div class="mas-card-sub" id="masBookingSub">Citas solicitadas por clientes online</div>
       </div>
-      <div class="mas-card-arrow" id="bookingBadge" aria-label="Solicitudes de reserva pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
+      <div class="mas-card-arrow" id="bookingBadge" aria-label="Solicitudes de reserva pendientes" style="display:none;width:22px;height:22px;border-radius:50%;background:#1F63AD;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</div>
     </button>
     <button class="mas-card" onclick="openGcalSettingsModal()">
       <div class="mas-card-icon" style="background:linear-gradient(135deg,#EA4335,#FBBC04)">📅</div>
@@ -3855,7 +3867,7 @@ function _renderRecoverySources(lsSources, fbSources){
     var borderColor=isBest?'var(--green)':isEmpty?'var(--border)':'var(--border2)';
     var bg=isBest?'var(--green-light)':isEmpty?'var(--surface)':'var(--surface2)';
     h+='<div style="border:1.5px solid '+borderColor+';border-radius:var(--r-lg);padding:12px 14px;margin-bottom:10px;background:'+bg+'">';
-    if(isBest)h+='<div style="font-size:10px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">&#11088; Mejor fuente encontrada</div>';
+    if(isBest)h+='<div style="font-size:10px;font-weight:800;color:var(--green-text);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">&#11088; Mejor fuente encontrada</div>';
     h+='<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px">'+esc(s.label)+'</div>';
     h+='<div style="font-size:11px;color:var(--text3);margin-bottom:8px">Última actualización: '+esc(s.ts)+'</div>';
     if(!isEmpty){
@@ -3942,7 +3954,7 @@ function doLogout(){
   h+='<div class="sh-actions" style="flex-direction:column;gap:8px">';
   // Con cambios sin subir, lo destacado es esperar (no perderlos)
   if(pend)h+='<button class="sbtn" type="button" style="width:100%;background:var(--btn-g1);color:#fff;border-color:var(--green)" onclick="closeMod()">Cancelar y esperar a que se suban</button>';
-  h+='<button class="sbtn '+(pend?'gho':'dan')+'" id="loBtnSalir" type="button" style="width:100%;'+(pend?'color:var(--red)':'background:var(--red);color:#fff')+'" onclick="closeModInstant();_doLogoutReal(false)">Cerrar sesi\u00f3n'+(pend?' igualmente':'')+'</button>';
+  h+='<button class="sbtn '+(pend?'gho':'dan')+'" id="loBtnSalir" type="button" style="width:100%;'+(pend?'color:var(--red)':'background:#C8341F;color:#fff')+'" onclick="closeModInstant();_doLogoutReal(false)">Cerrar sesi\u00f3n'+(pend?' igualmente':'')+'</button>';
   h+='<button class="sbtn gho" id="loBtnBorrar" type="button" style="width:100%;color:var(--red)" onclick="closeModInstant();_doLogoutReal(true)">Cerrar sesi\u00f3n y borrar datos de este dispositivo</button>';
   if(!pend)h+='<button class="sbtn gho" type="button" style="width:100%" onclick="closeMod()">Cancelar</button>';
   h+='</div></div></div>';
@@ -4503,8 +4515,27 @@ var _lastSyncAt=0;            // último sync OK (timestamp)
 var _lastSaveError=null;      // último mensaje de error
 
 function updateSyncIndicator(){
-  var el=document.getElementById('syncDot2');
-  if(!el)return;
+  var btn=document.getElementById('syncDot2');
+  if(!btn)return;
+  var el={style:{},title:''}; // se calcula aquí y se pinta al final (punto + palabra)
+  try{ _updateSyncIndicatorCalc(el); }finally{ _syncPintar(btn,el); }
+}
+/* B8: el estado de guardado no se indica solo con color: lleva palabra y nombre accesible */
+function _syncPintar(btn,el){
+  var bg=el.style.background||'var(--text3)';
+  var dot=btn.querySelector('.sync-dot'), txt=btn.querySelector('.sync-txt');
+  if(dot)dot.style.background=bg; else btn.style.background=bg;
+  var t=el.title||'';
+  var palabra='', mal=false;
+  if(/^Error/.test(t)){palabra='Sin guardar';mal=true;}
+  else if(/reintentando|Conectando/.test(t)){palabra='Sin conexión';}
+  else if(/pendientes|Sincronizando/.test(t)){palabra='Guardando…';}
+  if(txt&&txt.textContent!==palabra)txt.textContent=palabra;
+  btn.classList.toggle('mal',mal);
+  btn.title=t;
+  btn.setAttribute('aria-label',(palabra?palabra+'. ':(t?'Guardado. ':''))+t+(mal?'':' Toca para guardar ahora.'));
+}
+function _updateSyncIndicatorCalc(el){
   var _npend=(typeof _syncOutbox!=='undefined')?_syncOutbox.length:0;
   var _pendTxt=_npend?(' · '+_npend+' cambios guardados en este dispositivo, pendientes de subir a la nube'):'';
   if(_lastSaveError){
@@ -5380,7 +5411,7 @@ function forceFbReload(){
 </script>
 
 <input type="file" id="imgFileInput" aria-label="Subir imagen de producto" accept="image/*" onchange="handleImgUpload(event)" style="position:fixed;left:-9999px;top:-9999px;width:0;height:0;opacity:0;pointer-events:none;visibility:hidden">
-<div id="pullIndicator">🔄 Soltar para actualizar</div>
+<div id="pullIndicator" aria-hidden="true">🔄 Soltar para actualizar</div>
 <div id="modRoot"></div>
 <div id="lbRoot"></div>
 
@@ -5777,7 +5808,7 @@ function pickContactForClient(targetNameId, targetPhoneId){
   }
   h+='<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;border:2px dashed var(--border2);border-radius:14px;cursor:pointer;background:var(--surface2)">';
   h+='<div style="font-size:28px">&#128196;</div>';
-  h+='<div style="font-size:13px;font-weight:700;color:var(--green)">Seleccionar archivo .vcf</div>';
+  h+='<div style="font-size:13px;font-weight:700;color:var(--green-text)">Seleccionar archivo .vcf</div>';
   h+='<input type="file" accept=".vcf,text/vcard,text/x-vcard" style="display:none" onchange="importSingleVCard(event,\''+targetNameId+'\',\''+targetPhoneId+'\')">';
   h+='</label>';
   h+='<div class="sh-actions"><button class="sbtn gho" type="button" onclick="closeMod()">Cancelar</button></div>';
@@ -6032,7 +6063,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-2007';
+var APP_BUILD='2026.12.19-2033';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6490,7 +6521,7 @@ function openDeleteAccount(){
   h+='<div style="font-size:13px;color:var(--text2);line-height:1.7;font-weight:500;max-width:300px;margin:0 auto">';
   h+='Has sido parte de este rinc\u00f3n de bienestar desde el primer d\u00eda.<br>';
   h+='Cada venta, cada producto, cada nota\u2026<br>';
-  h+='<span style="color:var(--green);font-weight:700">todo eso es tuyo y siempre lo recordaremos.</span>';
+  h+='<span style="color:var(--green-text);font-weight:700">todo eso es tuyo y siempre lo recordaremos.</span>';
   h+='</div>';
   h+='<div style="margin-top:14px;font-size:22px">&#127808; &#128149; &#127808;</div>';
   h+='</div>';
@@ -6511,7 +6542,7 @@ function openDeleteAccount(){
   h+='</div>';
   h+='<div class="sh-actions">';
   h+='<button class="sbtn gho" type="button" onclick="closeMod()">Quedarme &#128149;</button>';
-  h+='<button class="sbtn" type="button" id="delAccBtn" onclick="doDeleteAccount()" style="background:var(--red);color:#fff;border-color:var(--red)">Eliminar</button>';
+  h+='<button class="sbtn" type="button" id="delAccBtn" onclick="doDeleteAccount()" style="background:#C8341F;color:#fff;border-color:var(--red)">Eliminar</button>';
   h+='</div></div></div>';
   var root=document.getElementById('loginScreen')&&!document.getElementById('loginScreen').classList.contains('hidden')?document.getElementById('loginModRoot'):document.getElementById('modRoot');
   root.innerHTML=h;root.style.pointerEvents='auto';
@@ -6886,7 +6917,7 @@ function renderReposicion(){
   document.getElementById('secLbl').textContent='';
   if(!needRestock.length){
     lEl.innerHTML='';
-    eEl.innerHTML='<div style="text-align:center;padding:60px 20px"><div style="font-size:48px;margin-bottom:12px">&#127881;</div><div style="font-size:16px;font-weight:800;color:var(--green)">¡Todo el stock en orden!</div><div style="font-size:13px;color:var(--text3);font-weight:600;margin-top:6px">No hay productos que reponer</div></div>';
+    eEl.innerHTML='<div style="text-align:center;padding:60px 20px"><div style="font-size:48px;margin-bottom:12px">&#127881;</div><div style="font-size:16px;font-weight:800;color:var(--green-text)">¡Todo el stock en orden!</div><div style="font-size:13px;color:var(--text3);font-weight:600;margin-top:6px">No hay productos que reponer</div></div>';
     eEl.style.display='block';
     return;
   }
@@ -6962,21 +6993,21 @@ function stockCardHTML(p){
   if(isS){
     stepper='<div class="card-stepper">'
       +'<span class="cs-num svc" style="font-size:12px;font-weight:800;color:var(--teal)">&#10024; Servicio</span>'
-      +'<button class="cs-edit" type="button" onclick="openProdModal(\''+p.id+'\')">&#9998;</button>'
+      +'<button class="cs-edit" type="button" aria-label="Editar '+esc(p.name)+'" onclick="openProdModal(\''+p.id+'\')">&#9998;</button>'
       +'</div>'
       +'<div class="card-bottom-row">'
       +'<span class="card-sales-info">&#128200; '+(soldMonth>0?soldMonth+' vendidos':'Sin ventas')+'</span>'
       +'</div>';
   }else{
     stepper='<div class="card-stepper">'
-      +'<button class="cs-btn" type="button" onclick="adj(\''+p.id+'\',-1)">&#8722;</button>'
+      +'<button class="cs-btn" type="button" aria-label="Quitar una unidad de '+esc(p.name)+'" onclick="adj(\''+p.id+'\',-1)">&#8722;</button>'
       +'<span class="cs-num '+qc+'">'+p.stock+'</span>'
-      +'<button class="cs-btn" type="button" onclick="adj(\''+p.id+'\',1)">+</button>'
-      +'<button class="cs-edit" type="button" onclick="openProdModal(\''+p.id+'\')">&#9998;</button>'
+      +'<button class="cs-btn" type="button" aria-label="Sumar una unidad de '+esc(p.name)+'" onclick="adj(\''+p.id+'\',1)">+</button>'
+      +'<button class="cs-edit" type="button" aria-label="Editar '+esc(p.name)+'" onclick="openProdModal(\''+p.id+'\')">&#9998;</button>'
       +'</div>'
       +'<div class="card-bottom-row">'
       +'<span class="card-sales-info" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">&#128200; '+(soldMonth>0?soldMonth+' vend.':'Sin ventas')+repoHint+'</span>'
-      +'<button class="card-transfer-btn" onclick="openTransferModal(\''+p.id+'\',event)" title="Traspasar unidades"><svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4"/><path d="M3 8h18"/><path d="M7 20l-4-4 4-4"/><path d="M21 16H3"/></svg></button>'
+      +'<button class="card-transfer-btn" type="button" onclick="openTransferModal(\''+p.id+'\',event)" title="Traspasar unidades" aria-label="Traspasar unidades de '+esc(p.name)+' a otro centro"><svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4"/><path d="M3 8h18"/><path d="M7 20l-4-4 4-4"/><path d="M21 16H3"/></svg></button>'
       +'</div>';
   }
   return '<div class="card '+st+'" id="c'+p.id+'">'
@@ -7016,7 +7047,7 @@ function openQuickStock(id,ev){
     +'<div class="qs-num" id="qsNum">1</div>'
     +'<button class="qs-btn" onclick="_qsAdj(1)">+</button>'
     +'</div>';
-  h+='<div class="qs-hint">Stock después: <span id="qsAfter" style="color:var(--green)">'+(p.stock+1)+'</span> unidades</div>';
+  h+='<div class="qs-hint">Stock después: <span id="qsAfter" style="color:var(--green-text)">'+(p.stock+1)+'</span> unidades</div>';
   h+='</div>';
   h+='</div>';
   h+='<div class="sh-actions"><button class="sbtn gho" onclick="closeMod()">Cancelar</button><button class="sbtn pri" onclick="confirmQuickStock()">&#10003; Confirmar</button></div>';
@@ -7227,7 +7258,7 @@ function openNewClientModal(prefill){
   h+='<div id="ncReferidoResults" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-sm);z-index:50;max-height:150px;overflow-y:auto;box-shadow:var(--shadow-md)"></div>';
   h+='</div>';
   h+='<div id="ncReferidoTag" style="display:none;background:rgba(201,149,42,.1);border:1.5px solid rgba(201,149,42,.25);border-radius:var(--r-sm);padding:7px 12px;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;display:flex;align-items:center;gap:8px">';
-  h+='<span id="ncReferidoTagName"></span><button onclick="clearReferido()" type="button" style="margin-left:auto;background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:0;line-height:1">&#215;</button>';
+  h+='<span id="ncReferidoTagName"></span><button onclick="clearReferido()" type="button" aria-label="Quitar recomendadora" style="margin-left:auto;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:0;line-height:1;min-width:32px;min-height:32px">&#215;</button>';
   h+='</div>';
   h+='</div>';
   h+='<div class="sh-actions">';
@@ -7537,7 +7568,7 @@ function ventasCardHTML(p){
   var soldBadge=soldMonth>0?'<span class="venta-sold-badge">&#128200; '+soldMonth+' este mes</span>':'';
   var stepper='<div class="card-stepper">'
     +'<span class="cs-num '+(st==='svc'?'svc':st==='out'?'z':st==='low'?'l':'k')+'" style="font-size:'+(isS?'11':'15')+'px;letter-spacing:0">'+(isS?'Servicio':(p.stock+' ud'))+'</span>'
-    +'<button class="'+cartClass+'" type="button" data-pid="'+p.id+'"'+(canAdd?'':' disabled')+'>'+cartLabel+'</button>'
+    +'<button class="'+cartClass+'" type="button" data-pid="'+p.id+'" aria-label="'+(cartQty>0?'Añadir otra unidad de ':'Añadir al carrito: ')+esc(p.name)+(cartQty>0?' ('+cartQty+' en el carrito)':'')+'"'+(canAdd?'':' disabled')+'>'+cartLabel+'</button>'
     +'</div>';
   return '<div class="card '+st+'" id="vc'+p.id+'">'
     +imgArea+badge+soldBadge+'<div class="card-cat-dot" style="background:'+catColor(p.cat)+'"></div></div>'
@@ -8109,7 +8140,7 @@ function openFinalizeModal(){
   h+='<div style="margin:0 18px 4px;background:var(--green-light);border:1.5px solid rgba(27,138,74,.2);border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px">';
   h+='<div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--green2),var(--green));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">&#128100;</div>';
   h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(activeClient.name)+'</div>';
-  h+='<div style="font-size:11px;font-weight:700;color:var(--green);margin-top:1px">&#128242; '+esc(activeClient.phone)+'</div></div>';
+  h+='<div style="font-size:11px;font-weight:700;color:var(--green-text);margin-top:1px">&#128242; '+esc(activeClient.phone)+'</div></div>';
   h+='<button type="button" onclick="closeMod();setTimeout(function(){openNewClientModal(activeClient)},60)" style="padding:5px 10px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;color:var(--text2)">Editar</button>';
   h+='</div>';
 
@@ -8134,7 +8165,7 @@ function openFinalizeModal(){
     h+='<div style="flex:1;min-width:0">';
     h+='<div style="font-size:13px;font-weight:800;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(ci.productName)+'</div>';
     h+='<div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:2px">'+ci.qty+' ud'+(_chequeMode?'':' &times; '+fmt(ci.sellPrice));
-    if(lineProfit>0&&!_chequeMode)h+=' &nbsp;<span style="color:var(--green);font-weight:700">+'+fmt(lineProfit)+'</span>';
+    if(lineProfit>0&&!_chequeMode)h+=' &nbsp;<span style="color:var(--green-text);font-weight:700">+'+fmt(lineProfit)+'</span>';
     h+='</div></div>';
     if(!_chequeMode)h+='<div style="font-size:14px;font-weight:900;color:var(--text);font-family:Nunito,monospace;flex-shrink:0">'+fmt(lineTotal)+'</div>';
     h+='<button data-delidx="'+i+'" style="width:30px;height:30px;border-radius:9px;border:1.5px solid var(--border2);background:transparent;color:var(--text3);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">&#215;</button>';
@@ -8146,7 +8177,7 @@ function openFinalizeModal(){
   h+='<div style="margin-top:12px;padding:14px;background:var(--surface2);border-radius:14px;display:flex;justify-content:space-around;text-align:center">';
   h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--gold)" id="coTotalRev">'+fmt(totalRev)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Total venta</div></div>';
   h+='<div style="width:1.5px;background:var(--border)"></div>';
-  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--green)" id="coTotalProfit">+'+fmt(totalProfit)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Beneficio</div></div>';
+  h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--green-text)" id="coTotalProfit">+'+fmt(totalProfit)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Beneficio</div></div>';
   if(totalCost>0){
     h+='<div style="width:1.5px;background:var(--border)"></div>';
     h+='<div><div style="font-size:18px;font-weight:900;font-family:Nunito,monospace;color:var(--text2)">'+fmt(totalCost)+'</div><div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px">Coste</div></div>';
@@ -8759,7 +8790,7 @@ function renderContabilidad(){
       h+='<div style="display:grid;grid-template-columns:3fr 2fr 2fr 1.5fr;gap:4px;align-items:center">';
       h+='<div style="font-size:13px;font-weight:'+(isCurrentMonth?'800':'600')+';color:'+(isCurrentMonth?'var(--green)':'var(--text)')+'">'+m.label+(isCurrentMonth?' ◀':'')+'</div>';
       h+='<div style="font-size:13px;font-weight:700;color:var(--gold);text-align:right;font-family:-apple-system,Nunito,monospace">'+(m.rev>0?fmt(m.rev):'—')+'</div>';
-      h+='<div style="font-size:13px;font-weight:700;color:var(--green);text-align:right;font-family:-apple-system,Nunito,monospace">'+(m.prof>0?'+'+fmt(m.prof):'—')+'</div>';
+      h+='<div style="font-size:13px;font-weight:700;color:var(--green-text);text-align:right;font-family:-apple-system,Nunito,monospace">'+(m.prof>0?'+'+fmt(m.prof):'—')+'</div>';
       h+='<div style="font-size:12px;font-weight:600;color:var(--text3);text-align:right">'+m.ventas+'</div>';
       h+='</div>';
       if(m.rev>0){
@@ -8776,7 +8807,7 @@ function renderContabilidad(){
     h+='<div style="display:grid;grid-template-columns:3fr 2fr 2fr 1.5fr;gap:4px;padding:12px 10px;border-top:2px solid var(--border);margin-top:4px">';
     h+='<div style="font-size:13px;font-weight:800;color:var(--text)">TOTAL '+anualYearStr+'</div>';
     h+='<div style="font-size:13px;font-weight:800;color:var(--gold);text-align:right;font-family:-apple-system,Nunito,monospace">'+fmt(totRev)+'</div>';
-    h+='<div style="font-size:13px;font-weight:800;color:var(--green);text-align:right;font-family:-apple-system,Nunito,monospace">+'+fmt(totProf)+'</div>';
+    h+='<div style="font-size:13px;font-weight:800;color:var(--green-text);text-align:right;font-family:-apple-system,Nunito,monospace">+'+fmt(totProf)+'</div>';
     h+='<div style="font-size:12px;font-weight:700;color:var(--text2);text-align:right">'+totVentas+'</div>';
     h+='</div>';
     h+='</div>';
@@ -9417,7 +9448,7 @@ function renderBalance(){
       h+='<div style="margin-top:4px;height:5px;border-radius:10px;background:var(--surface2);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:10px"></div></div>';
       h+='</div>';
       h+='<div style="text-align:right;flex-shrink:0">';
-      h+='<div style="font-size:12px;font-weight:700;color:var(--green)">'+fmt(tp.revenue)+'</div>';
+      h+='<div style="font-size:12px;font-weight:700;color:var(--green-text)">'+fmt(tp.revenue)+'</div>';
       h+='<div style="font-size:10px;font-weight:600;color:var(--text3)">'+tp.qty+' ud · '+pct+'%</div>';
       h+='</div></div>';
     });
@@ -9582,7 +9613,7 @@ function renderSettings(){
     var sedeAct=SEDES[activeSede]||SEDES.cc;
     var sh='<div class="set-card-title">&#127970; Sede activa</div>';
     sh+='<div class="set-row"><div><div class="set-lbl">'+esc(sedeAct.name)+'</div><div class="set-desc">'+esc(sedeAct.sub)+'</div></div>';
-    sh+='<button onclick="openSedeSelector()" style="padding:8px 14px;border-radius:var(--r-pill);border:2px solid var(--sede-color);background:transparent;color:var(--sede-color);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">Cambiar</button></div>';
+    sh+='<button onclick="openSedeSelector()" style="padding:8px 14px;border-radius:var(--r-pill);border:2px solid var(--sede-color);background:transparent;color:var(--text);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">Cambiar</button></div>';
     sh+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">';
     Object.values(SEDES).forEach(function(sed){
       var isCur=sed.id===activeSede;
@@ -9604,10 +9635,10 @@ function renderSettings(){
     bh+='<div style="background:var(--red-light);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:10px">';
     bh+='<div style="font-size:11px;font-weight:800;color:var(--red);margin-bottom:6px">&#128680; Si faltan datos</div>';
     bh+='<div style="font-size:11px;color:var(--text2);margin-bottom:8px">Si ves datos vacíos o han desaparecido, usa este diagnóstico para localizar los datos en Firebase.</div>';
-    bh+='<button id="recoveryLaunchBtn" type="button" style="padding:10px 16px;border-radius:var(--r-sm);border:none;background:var(--red);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent">&#128680; Recuperar datos perdidos</button>';
+    bh+='<button id="recoveryLaunchBtn" type="button" style="padding:10px 16px;border-radius:var(--r-sm);border:none;background:#C8341F;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent">&#128680; Recuperar datos perdidos</button>';
     bh+='</div>';
     bh+='<div class="set-row"><div><div class="set-lbl">Descargar copia</div><div class="set-desc">Todo menos las fotos (también fichaje y reservas) \u00b7 '+((sd().clients||[]).length)+' clientes, '+((sd().ventas||[]).length)+' ventas</div></div><button onclick="downloadBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--btn-g1);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Backup</button></div>';
-    bh+='<div class="set-row"><div><div class="set-lbl">\uD83D\uDD10 Backup cifrado</div><div class="set-desc">Protegido con contrase\u00f1a \u2014 nadie puede leerlo sin ella</div></div><button onclick="downloadEncryptedBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Cifrado</button></div>';
+    bh+='<div class="set-row"><div><div class="set-lbl">\uD83D\uDD10 Backup cifrado</div><div class="set-desc">Protegido con contrase\u00f1a \u2014 nadie puede leerlo sin ella</div></div><button onclick="downloadEncryptedBackup()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:#1F63AD;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#11015; Cifrado</button></div>';
     bh+='<div class="set-row"><div><div class="set-lbl">Restaurar backup</div><div class="set-desc">Carga un fichero .json o .enc.json</div></div><label style="padding:8px 14px;border-radius:var(--r-sm);border:1.5px solid var(--amber);color:var(--amber);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0">&#11014; Restaurar<input type="file" accept=".json" style="display:none" onchange="restoreBackup(event)"></label></div>';
     // MEJORA J: Botón restaurar backup automático de Firebase
     var lastAuto=null;try{lastAuto=parseInt(localStorage.getItem('mdc_lastAutoBackup')||'0',10);}catch(e){}
@@ -9622,12 +9653,12 @@ function renderSettings(){
     var allMigrated=imgMigrated>0&&imgMigrated>=imgTotal;
     bh+='<div class="sh-div"></div>';
     bh+='<div class="set-card-title">📊 Informes</div>';
-    bh+='<div class="set-row"><div><div class="set-lbl">Informe mensual PDF</div><div class="set-desc">Resumen completo del mes: ingresos, beneficio, top productos y clientas</div></div><button onclick="openMonthlyReportPicker()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:var(--purple);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">📄 Generar</button></div>';
+    bh+='<div class="set-row"><div><div class="set-lbl">Informe mensual PDF</div><div class="set-desc">Resumen completo del mes: ingresos, beneficio, top productos y clientas</div></div><button onclick="openMonthlyReportPicker()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:#6A4BAE;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">📄 Generar</button></div>';
     bh+='<div class="sh-div"></div>';
     bh+='<div class="set-row" style="flex-direction:column;align-items:flex-start;gap:8px">';
     bh+='<div style="font-size:12px;color:var(--text2);line-height:1.6">';
     if(allMigrated){
-      bh+='<span style="color:var(--green);font-weight:700">&#10003; '+imgMigrated+' im\u00e1genes ya est\u00e1n en Firebase Storage</span><br>';
+      bh+='<span style="color:var(--green-text);font-weight:700">&#10003; '+imgMigrated+' im\u00e1genes ya est\u00e1n en Firebase Storage</span><br>';
       bh+='Las fotos se cargan desde la nube. El archivo de la app es m\u00e1s ligero.';
     }else{
       bh+='<strong>'+imgTotal+' im\u00e1genes</strong> guardadas dentro del c\u00f3digo de la app ('+(Math.round(imgTotal*70/1024*10)/10)+'MB aprox). ';
@@ -9690,7 +9721,7 @@ function renderSettings(){
     var hasPin=false;try{hasPin=!!localStorage.getItem('ccuida_pin');}catch(e){}
     ps2.innerHTML='<div class="set-card-title">&#128273; Acceso r\u00e1pido con PIN</div>'
       +'<div class="set-row"><div><div class="set-lbl">PIN de 4 d\u00edgitos</div><div class="set-desc">'+(hasPin?'Activo \u2014 acceso r\u00e1pido sin contrase\u00f1a':'Desactivado \u2014 activa para abrir la app m\u00e1s r\u00e1pido')+'</div></div>'
-      +'<button onclick="setupPin()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:'+(hasPin?'var(--amber)':'var(--green)')+';color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">'+(hasPin?'\u9998\ufe0f Cambiar':'Activar')+'</button>'
+      +'<button onclick="setupPin()" style="padding:8px 14px;border-radius:var(--r-sm);border:none;background:'+(hasPin?'#8A4A06':'var(--btn-g1)')+';color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">'+(hasPin?'\u9998\ufe0f Cambiar':'Activar')+'</button>'
       +'</div>';
   }
   // Restock section
@@ -10340,14 +10371,20 @@ function showToast(msg,duration,actionCb,actionLabel){
   if(_long){txt.style.whiteSpace='normal';txt.style.lineHeight='1.35';t.style.whiteSpace='normal';t.style.borderRadius='18px';t.style.width='max-content';}
   t.appendChild(txt);
   // A6 ACCESIBILIDAD: anunciar a screen readers
-  var srAnn=document.getElementById('sr-announce');
-  if(srAnn){srAnn.textContent='';setTimeout(function(){srAnn.textContent=msg;},10);}
+  var _urg=/^\s*(⚠|❌|✖|⛔|error|no se ha podido|no se pudo)/i.test(String(msg));
+  var srAnn=document.getElementById(_urg?'sr-alert':'sr-announce');
+  var _dicho=String(msg)+(actionCb&&actionLabel?'. Para '+String(actionLabel).toLowerCase()+', pulsa Control+Z o el botón del aviso.':'');
+  if(srAnn){srAnn.textContent='';setTimeout(function(){srAnn.textContent=_dicho;},10);}
   if(actionCb&&actionLabel){
     var btn=document.createElement('button');
     btn.textContent=actionLabel;
     btn.style.cssText='background:var(--green);color:#fff;border:none;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0';
     btn.addEventListener('click',function(e){e.stopPropagation();actionCb();removeToast(t);});
     t.appendChild(btn);
+    // B8: con acción (Deshacer) dura más, no caduca mientras se lee o se enfoca, y Ctrl/Cmd+Z la ejecuta
+    if(duration>0&&duration<10000)duration=10000;
+    t._accion=function(){actionCb();removeToast(t);};
+    window._ultimoAvisoConAccion=t;
   }
   function removeToast(el){
     if(!el.parentNode)return;
@@ -10368,7 +10405,14 @@ function showToast(msg,duration,actionCb,actionLabel){
   }
   t.className='mdc-toast';
   document.body.appendChild(t);
-  if(duration>0)setTimeout(function(){removeToast(t);},duration);
+  if(duration>0){
+    var _quieto=false, _vence=false;
+    var _fin=function(){ if(_quieto)_vence=true; else removeToast(t); };
+    var _pausa=function(){_quieto=true;}, _sigue=function(){_quieto=false; if(_vence)setTimeout(function(){if(!_quieto)removeToast(t);},2000);};
+    t.addEventListener('mouseenter',_pausa); t.addEventListener('mouseleave',_sigue);
+    t.addEventListener('focusin',_pausa); t.addEventListener('focusout',_sigue);
+    setTimeout(_fin,duration);
+  }
   t._cerrar=function(){removeToast(t);};
   return t;
 }
@@ -10661,7 +10705,7 @@ function _showImportModal(isIOS){
   // Zona de subida
   h+='<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;border:2px dashed var(--border2);border-radius:14px;cursor:pointer;background:var(--surface2)">';
   h+='<div style="font-size:32px">&#128196;</div>';
-  h+='<div style="font-size:13px;font-weight:800;color:var(--green)">Toca para seleccionar el archivo .vcf</div>';
+  h+='<div style="font-size:13px;font-weight:800;color:var(--green-text)">Toca para seleccionar el archivo .vcf</div>';
   h+='<div style="font-size:11px;color:var(--text3);font-weight:600">Solo se importarán contactos con número móvil (6xx/7xx)</div>';
   h+='<input type="file" accept=".vcf,text/vcard,text/x-vcard" style="display:none" onchange="importVCardFile(event)">';
   h+='</label>';
@@ -10671,7 +10715,7 @@ function _showImportModal(isIOS){
   h+='&#127919; Para el árbol de referidos: en la <strong>NOTA</strong> del contacto escribe <em>Referido por: NombreDeQuienLaTrajo</em> y se asignará automáticamente.';
   h+='</div>';
 
-  h+='<div style="margin-top:10px;background:var(--green-light);border-radius:10px;padding:10px 13px;font-size:11px;color:var(--green);font-weight:700;line-height:1.6">';
+  h+='<div style="margin-top:10px;background:var(--green-light);border-radius:10px;padding:10px 13px;font-size:11px;color:var(--green-text);font-weight:700;line-height:1.6">';
   h+='\u2705 El archivo .vcf solo se procesa en tu dispositivo. No se env\u00eda a ning\u00fan servidor externo.';
   h+='</div>';
 
@@ -10893,7 +10937,7 @@ function renderClientes(){
     rh+='<div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">&#128200; Retenci\u00f3n de clientas</div>';
     rh+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">';
     rh+='<div style="padding:8px;background:rgba(46,204,142,.07);border-radius:8px;cursor:pointer" onclick="openRetentionFilter(\'new\')">';
-    rh+='<div style="font-size:18px;font-weight:900;color:var(--green)">'+newThisMonth+'</div>';
+    rh+='<div style="font-size:18px;font-weight:900;color:var(--green-text)">'+newThisMonth+'</div>';
     rh+='<div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-top:2px">Nuevas<br>este mes</div></div>';
     rh+='<div style="padding:8px;background:rgba(74,158,245,.07);border-radius:8px;cursor:pointer" onclick="openRetentionFilter(\'active\')">';
     rh+='<div style="font-size:18px;font-weight:900;color:var(--blue)">'+active30+'</div>';
@@ -11046,7 +11090,7 @@ function openClientDetail(id){
   // Stats
   h+='<div style="display:flex;justify-content:space-around;padding:10px 18px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">';
   h+='<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:var(--gold)">'+fmtShort(totalSpent)+'</div><div style="font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Gastado</div></div>';
-  h+='<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:var(--green)">'+purchases.length+'</div><div style="font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Compras</div></div>';
+  h+='<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:var(--green-text)">'+purchases.length+'</div><div style="font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Compras</div></div>';
   h+='<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:var(--blue)">'+appts.length+'</div><div style="font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Citas</div></div>';
   if(c.sesiones!=null&&c.sesiones>=0){h+='<div style="text-align:center"><div style="font-size:18px;font-weight:700;color:var(--teal)">'+c.sesiones+'</div><div style="font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Sesiones</div></div>';}
   h+='</div>';
@@ -11083,7 +11127,7 @@ function openClientDetail(id){
       h+='<div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--purple)">'+esc(b.service||'Sesión general')+'</div>';
       h+='<div style="height:5px;border-radius:10px;background:rgba(124,92,191,.2);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:var(--purple);border-radius:10px"></div></div></div>';
       h+='<div style="text-align:center;flex-shrink:0"><div style="font-size:18px;font-weight:700;color:var(--purple)">'+b.remaining+'</div><div style="font-size:9px;color:var(--text3);font-weight:600">restantes</div></div>';
-      if(b.remaining>0)h+='<button onclick="usarBono(\''+b.id+'\');closeMod();setTimeout(function(){openClientDetail(\''+c.id+'\')},300)" style="padding:7px 10px;border-radius:var(--r-sm);border:none;background:var(--purple);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">Usar</button>';
+      if(b.remaining>0)h+='<button onclick="usarBono(\''+b.id+'\');closeMod();setTimeout(function(){openClientDetail(\''+c.id+'\')},300)" style="padding:7px 10px;border-radius:var(--r-sm);border:none;background:#6A4BAE;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">Usar</button>';
       h+='</div>';
     });
   }
@@ -11830,7 +11874,7 @@ function openWaApptModal(apptId){
   h+='<div style="background:var(--green-light);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px">';
   h+='<div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--green2),var(--green));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">&#128100;</div>';
   h+='<div style="min-width:0"><div style="font-size:13px;font-weight:800;color:var(--text)">'+esc(a.clientName||'Sin nombre')+'</div>';
-  h+='<div style="font-size:11px;font-weight:700;color:var(--green)">&#128242; '+esc(clientPhone)+'</div></div>';
+  h+='<div style="font-size:11px;font-weight:700;color:var(--green-text)">&#128242; '+esc(clientPhone)+'</div></div>';
   h+='</div>';
 
   h+='<span class="sh-lbl">&#128222; Mensaje (editable antes de enviar)</span>';
@@ -12079,7 +12123,7 @@ function renderStockHistorial(){
     h+='<div style="width:1px;background:var(--border)"></div>';
     h+='<div><div style="font-size:14px;font-weight:900;font-family:Nunito,monospace;color:var(--red)">'+fmt(thisMonthCost)+'</div><div style="font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Coste</div></div>';
     h+='<div style="width:1px;background:var(--border)"></div>';
-    h+='<div><div style="font-size:14px;font-weight:900;font-family:Nunito,monospace;color:var(--green)">+'+fmt(thisMonthBen)+'</div><div style="font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Beneficio</div></div>';
+    h+='<div><div style="font-size:14px;font-weight:900;font-family:Nunito,monospace;color:var(--green-text)">+'+fmt(thisMonthBen)+'</div><div style="font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:1px">Beneficio</div></div>';
     h+='</div>';
   }
   h+='</div>';
@@ -12104,7 +12148,7 @@ function renderStockHistorial(){
       h+='<div style="font-size:11px;font-weight:700;color:var(--text)">'+m.label+'</div>';
       h+='<div style="font-size:11px;font-weight:800;color:var(--gold);text-align:right;font-family:Nunito,monospace">'+fmtShort(m.rev)+'</div>';
       h+='<div style="font-size:11px;font-weight:800;color:var(--red);text-align:right;font-family:Nunito,monospace">'+fmtShort(m.cost)+'</div>';
-      h+='<div style="font-size:11px;font-weight:800;color:var(--green);text-align:right;font-family:Nunito,monospace">+'+fmtShort(m.ben)+'</div>';
+      h+='<div style="font-size:11px;font-weight:800;color:var(--green-text);text-align:right;font-family:Nunito,monospace">+'+fmtShort(m.ben)+'</div>';
       h+='</div>';
     });
     h+='</div>';
@@ -13157,7 +13201,7 @@ function renderDashboard(){
   out+='<button onclick="openBookingRequests()" style="position:relative;background:linear-gradient(135deg,rgba(74,158,245,.10),rgba(74,158,245,.04));border:1.5px solid rgba(74,158,245,.22);border-radius:var(--r-lg);padding:14px 12px;cursor:pointer;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-shadow:var(--shadow-xs);transition:transform .15s ease" onmousedown="this.style.transform=\'scale(.97)\'" onmouseup="this.style.transform=\'\'" onmouseleave="this.style.transform=\'\'">';
   out+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:22px">🌐</div><div style="font-size:13px;font-weight:800;color:var(--blue);letter-spacing:-.2px">Reservas online</div></div>';
   out+='<div style="font-size:11px;color:var(--text2);font-weight:600;line-height:1.45">'+(bkPending>0?bkPending+' solicitud'+(bkPending!==1?'es':'')+' pendiente'+(bkPending!==1?'s':''):'Sin solicitudes nuevas')+'</div>';
-  if(bkPending>0)out+='<div style="position:absolute;top:10px;right:10px;background:var(--blue);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center">'+bkPending+'</div>';
+  if(bkPending>0)out+='<div style="position:absolute;top:10px;right:10px;background:#1F63AD;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center">'+bkPending+'</div>';
   out+='</button>';
   // Talleres
   out+='<button onclick="openWorkshopsModal()" style="position:relative;background:linear-gradient(135deg,rgba(236,72,153,.10),rgba(236,72,153,.04));border:1.5px solid rgba(236,72,153,.22);border-radius:var(--r-lg);padding:14px 12px;cursor:pointer;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;box-shadow:var(--shadow-xs);transition:transform .15s ease" onmousedown="this.style.transform=\'scale(.97)\'" onmouseup="this.style.transform=\'\'" onmouseleave="this.style.transform=\'\'">';
@@ -13223,7 +13267,7 @@ function renderDashboard(){
   out+='<div class="sec-lbl" style="margin-top:14px">📅 Citas de hoy</div>';
   out+='<div style="padding:0 18px">';
   if(!todayCitas.length){
-    out+='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;font-weight:600">Sin citas programadas para hoy<br><button onclick="goPage(\'citas\');setTimeout(function(){openAppointmentModal(null,null)},200)" style="margin-top:10px;padding:8px 16px;border-radius:var(--r-sm);border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ Añadir cita</button></div>';
+    out+='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;font-weight:600">Sin citas programadas para hoy<br><button onclick="goPage(\'citas\');setTimeout(function(){openAppointmentModal(null,null)},200)" style="margin-top:10px;padding:8px 16px;border-radius:var(--r-sm);border:1.5px solid var(--green);background:var(--green-light);color:var(--green-text);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">+ Añadir cita</button></div>';
   }else{
     todayCitas.forEach(function(a){
       var cliPhone='';
@@ -13240,7 +13284,7 @@ function renderDashboard(){
       if(!isGcalOnly){
         out+='<div style="display:flex;gap:5px;flex-shrink:0">';
         if(!isDone&&!isCancelled){
-          out+='<button title="Marcar realizada" onclick="dashMarkDone(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">✓</button>';
+          out+='<button title="Marcar realizada" onclick="dashMarkDone(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green-text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">✓</button>';
         }
         if(cliPhone){
           out+='<button title="WhatsApp" onclick="openWaApptModal(\''+a.id+'\')" style="width:34px;height:34px;border-radius:8px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">💬</button>';
@@ -13256,7 +13300,7 @@ function renderDashboard(){
       out+='<div style="margin-top:8px;padding:8px 12px;border-radius:var(--r-sm);background:var(--surface2);display:flex;align-items:center;justify-content:space-between">';
       out+='<div style="font-size:12px;color:var(--text2);font-weight:600">'+doneCount+'/'+todayCitas.length+' realizadas</div>';
       out+='<div style="background:var(--green-light);border-radius:4px;height:6px;flex:1;margin:0 10px;overflow:hidden"><div style="height:100%;background:var(--green);border-radius:4px;width:'+(todayCitas.length?Math.round(doneCount/todayCitas.length*100):0)+'%;transition:width .4s"></div></div>';
-      out+='<button onclick="goPage(\'citas\')" style="font-size:11px;font-weight:700;color:var(--green);background:none;border:none;cursor:pointer;font-family:inherit">Ver todas →</button>';
+      out+='<button onclick="goPage(\'citas\')" style="font-size:11px;font-weight:700;color:var(--green-text);background:none;border:none;cursor:pointer;font-family:inherit">Ver todas →</button>';
       out+='</div>';
     }
   }
@@ -13707,7 +13751,7 @@ function openReconcileClientsModal(){
   if(!toFix.length){
     h+='<div style="text-align:center;padding:20px;background:var(--green-light);border-radius:var(--r-md)">';
     h+='<div style="font-size:20px;margin-bottom:8px">✅</div>';
-    h+='<div style="font-size:13px;font-weight:700;color:var(--green)">Todo casado correctamente</div>';
+    h+='<div style="font-size:13px;font-weight:700;color:var(--green-text)">Todo casado correctamente</div>';
     h+='<div style="font-size:11px;color:var(--text2);margin-top:4px">No hay discrepancias entre ventas y clientes.</div>';
     h+='</div>';
   }else{
@@ -13728,7 +13772,7 @@ function openReconcileClientsModal(){
       h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">';
       h+='<div style="font-size:12px;color:var(--red);font-weight:700;text-decoration:line-through">'+esc(g.from)+'</div>';
       h+='<div style="font-size:14px;color:var(--text3)">→</div>';
-      h+='<div style="font-size:12px;color:var(--green);font-weight:700">'+esc(g.to)+'</div>';
+      h+='<div style="font-size:12px;color:var(--green-text);font-weight:700">'+esc(g.to)+'</div>';
       h+='<div style="font-size:10px;color:var(--text3);margin-left:auto">📱 '+esc(g.phone)+' · '+g.count+' venta'+(g.count!==1?'s':'')+'</div>';
       h+='</div></div>';
     });
@@ -13867,7 +13911,7 @@ function openReferralTreeModal(){
   // Summary KPIs
   h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;text-align:center">';
   h+='<div style="background:rgba(201,149,42,.08);border-radius:var(--r-md);padding:10px"><div style="font-size:20px;font-weight:900;color:var(--gold)">'+totalReferidos+'</div><div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px">Referidas</div></div>';
-  h+='<div style="background:rgba(46,204,142,.08);border-radius:var(--r-md);padding:10px"><div style="font-size:20px;font-weight:900;color:var(--green)">'+ambassadors.length+'</div><div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px">Embajadoras</div></div>';
+  h+='<div style="background:rgba(46,204,142,.08);border-radius:var(--r-md);padding:10px"><div style="font-size:20px;font-weight:900;color:var(--green-text)">'+ambassadors.length+'</div><div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px">Embajadoras</div></div>';
   var topTotal=ambassadors.length?ambassadors[0].total:0;
   h+='<div style="background:rgba(124,92,191,.08);border-radius:var(--r-md);padding:10px"><div style="font-size:20px;font-weight:900;color:var(--purple)">'+topTotal+'</div><div style="font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px">Récord red</div></div>';
   h+='</div>';
@@ -13938,7 +13982,7 @@ function openPresupuestoModal(){
     h+='<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">';
     h+='<input type="checkbox" id="ps_'+esc(s.id)+'" value="'+esc(s.id)+'" style="width:18px;height:18px;accent-color:var(--green)">';
     h+='<label for="ps_'+esc(s.id)+'" style="flex:1;font-size:13px;font-weight:600;color:var(--text);cursor:pointer">'+esc(s.name)+'</label>';
-    h+='<span style="font-size:13px;font-weight:700;color:var(--green)">'+fmt(s.sellPrice||0)+'</span>';
+    h+='<span style="font-size:13px;font-weight:700;color:var(--green-text)">'+fmt(s.sellPrice||0)+'</span>';
     h+='</div>';
   });
   // Plan duration
@@ -15893,7 +15937,7 @@ function renderWaitingList(){
   if(!sd().waitingList)sd().waitingList=[];
   var h='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px">';
   h+='<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">&#128101; Lista de espera</div>';
-  h+='<button onclick="openWaitingModal()" style="padding:6px 12px;border-radius:var(--r-pill);border:none;background:var(--blue);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">+ Añadir</button>';
+  h+='<button onclick="openWaitingModal()" style="padding:6px 12px;border-radius:var(--r-pill);border:none;background:#1F63AD;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">+ Añadir</button>';
   h+='</div>';
   if(!sd().waitingList.length){
     h+='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;font-weight:500">Sin clientes en lista de espera</div>';
@@ -16020,7 +16064,7 @@ function renderSyncDiagnostic(){
     h+='<div style="background:var(--surface2);border-radius:10px;padding:11px 13px;margin-bottom:10px;font-family:monospace;font-size:11.5px">';
     h+='<div><strong>Cuenta:</strong> '+esc(email)+'</div>';
     h+='<div><strong>UID:</strong> '+esc(uid.slice(0,12))+'…</div>';
-    h+='<div><strong>Listener:</strong> '+(listenerOk?'<span style="color:var(--green)">activo ✓</span>':'<span style="color:var(--red)">inactivo ✗</span>')+'</div>';
+    h+='<div><strong>Listener:</strong> '+(listenerOk?'<span style="color:var(--green-text)">activo ✓</span>':'<span style="color:var(--red)">inactivo ✗</span>')+'</div>';
     h+='<div><strong>Último sync:</strong> hace '+lastSync+'</div>';
     h+='<div><strong>Última escritura local:</strong> '+esc(lastTs)+'</div>';
     h+='<div><strong>Cambios pendientes:</strong> '+pending+'</div>';
@@ -16620,7 +16664,7 @@ function openClientCleanupModal(){
     if(!items.length)return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:16px">&#10003;</span><span style="font-size:13px;color:var(--green-dark);font-weight:600">'+title+': ninguno</span></div>';
     var s='<div style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">';
     s+='<div style="font-size:13px;font-weight:700;color:var(--text)">'+icon+' '+title+' ('+items.length+')</div>';
-    s+='<button onclick="'+action+'" style="padding:6px 12px;border-radius:var(--r-pill);border:none;background:var(--red);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">'+actionLabel+'</button>';
+    s+='<button onclick="'+action+'" style="padding:6px 12px;border-radius:var(--r-pill);border:none;background:#C8341F;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">'+actionLabel+'</button>';
     s+='</div>';
     items.slice(0,5).forEach(function(c){
       s+='<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+'</div>';
@@ -17107,7 +17151,7 @@ async function generateDiet(clientId){
     if(resultEl)resultEl.innerHTML='<div style="padding:14px 16px;background:var(--amber-light);border-radius:var(--r-md);border:1px solid rgba(217,119,6,.2)">'
       +'<div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px">&#128273; Clave API necesaria</div>'
       +'<div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px">Configura tu clave de Anthropic en Ajustes para usar esta función.</div>'
-      +'<button onclick="closeMod();setTimeout(function(){goPage(\'settings\')},100)" style="width:100%;padding:10px;border-radius:var(--r-sm);border:none;background:var(--amber);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#9881;&#65039; Ir a Ajustes</button>'
+      +'<button onclick="closeMod();setTimeout(function(){goPage(\'settings\')},100)" style="width:100%;padding:10px;border-radius:var(--r-sm);border:none;background:#8A4A06;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#9881;&#65039; Ir a Ajustes</button>'
       +'</div>';
     if(btn){btn.disabled=false;btn.innerHTML='&#129302; Generar dieta';}
     return;
@@ -17156,7 +17200,7 @@ async function generateDiet(clientId){
     if(resultEl)resultEl.innerHTML='<div style="padding:14px;background:var(--red-light);border-radius:var(--r-md)">'
       +'<div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px">&#9888; '+( isKeyError?'Clave API inválida':'Error al generar la dieta')+'</div>'
       +'<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px">'+esc(msg)+'</div>'
-      +(isKeyError?'<button onclick="closeMod();setTimeout(function(){goPage(\'settings\')},100)" style="width:100%;padding:9px;border-radius:var(--r-sm);border:none;background:var(--amber);color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">&#9881; Revisar clave en Ajustes</button>':'')
+      +(isKeyError?'<button onclick="closeMod();setTimeout(function(){goPage(\'settings\')},100)" style="width:100%;padding:9px;border-radius:var(--r-sm);border:none;background:#8A4A06;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">&#9881; Revisar clave en Ajustes</button>':'')
       +'</div>';
     if(btn){btn.disabled=false;btn.innerHTML='&#129302; Generar dieta';}
   });
@@ -18383,7 +18427,7 @@ function renderDashboardComparativo(){
   h+='<div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px">Resumen global · ambas sedes</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">';
   h+='<div style="text-align:center"><div style="font-size:22px;font-weight:700;color:var(--gold2);font-family:-apple-system,Nunito,monospace">'+fmtShort(totalMesRev)+'</div><div style="font-size:10px;color:rgba(255,255,255,.5);font-weight:600;margin-top:2px">Facturado este mes</div></div>';
-  h+='<div style="text-align:center"><div style="font-size:22px;font-weight:700;color:var(--green);font-family:-apple-system,Nunito,monospace">'+fmtShort(totalAnoRev)+'</div><div style="font-size:10px;color:rgba(255,255,255,.5);font-weight:600;margin-top:2px">Facturado este año</div></div>';
+  h+='<div style="text-align:center"><div style="font-size:22px;font-weight:700;color:var(--green-text);font-family:-apple-system,Nunito,monospace">'+fmtShort(totalAnoRev)+'</div><div style="font-size:10px;color:rgba(255,255,255,.5);font-weight:600;margin-top:2px">Facturado este año</div></div>';
   h+='</div></div>';
 
   // ── Columnas por sede ──
@@ -19268,7 +19312,7 @@ function mdcConfirm(msg,title,dangerLabel,onConfirm){
   h+='</div>';
   h+='<div class="sh-actions">';
   h+='<button class="sbtn gho" onclick="(function(){if(window._mdcCbStack&&window._mdcCbStack.length)window._mdcCbStack.pop();})();closeMod()">Cancelar</button>';
-  h+='<button class="sbtn dan" style="background:var(--red);color:#fff" onclick="(function(){var cb=(window._mdcCbStack&&window._mdcCbStack.pop())||window._mdcCb;window._mdcCb=null;if(cb)try{cb()}catch(e){console.error(e)}})();closeMod()">'+(dangerLabel||'Eliminar')+'</button>';
+  h+='<button class="sbtn dan" style="background:#C8341F;color:#fff" onclick="(function(){var cb=(window._mdcCbStack&&window._mdcCbStack.pop())||window._mdcCb;window._mdcCb=null;if(cb)try{cb()}catch(e){console.error(e)}})();closeMod()">'+(dangerLabel||'Eliminar')+'</button>';
   h+='</div></div></div>';
   document.getElementById('modRoot').innerHTML=h;
   trapFocusInModal(document.getElementById('modRoot'));
@@ -19767,15 +19811,8 @@ function addAriaLabels(){
     'ctrl-main':'Reproducir',
     'ctrl':'Navegar'
   };
-  // Add role=dialog to modals
-  document.querySelectorAll('.ovl').forEach(function(el){
-    el.setAttribute('role','dialog');
-    el.setAttribute('aria-modal','true');
-  });
-  // Add role=list to lists
-  document.querySelectorAll('.cli-list,[id$="List"]').forEach(function(el){
-    if(!el.getAttribute('role'))el.setAttribute('role','list');
-  });
+  // (B8) Los diálogos los marca el script de accesibilidad del final (.sheet),
+  // y no se pone role=list a contenedores cuyas filas no son elementos de lista.
   // Add labels to buttons without text content
   document.querySelectorAll('button:not([aria-label])').forEach(function(btn){
     var txt=(btn.textContent||'').trim();
@@ -21575,7 +21612,7 @@ function bookingReqCard(r,isPending){
   h+='</div>';
   // Estado (badge derecha)
   if(isApproved){
-    h+='<span style="font-size:10px;font-weight:800;color:var(--green);background:rgba(46,204,142,.15);padding:3px 9px;border-radius:var(--r-pill);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0">✓ Aprobada</span>';
+    h+='<span style="font-size:10px;font-weight:800;color:var(--green-text);background:rgba(46,204,142,.15);padding:3px 9px;border-radius:var(--r-pill);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0">✓ Aprobada</span>';
   } else if(isRejected){
     h+='<span style="font-size:10px;font-weight:800;color:var(--red);background:rgba(232,64,42,.12);padding:3px 9px;border-radius:var(--r-pill);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0">✗ Rechazada</span>';
   } else {
@@ -22051,7 +22088,7 @@ function openBookingConfigModal(){
 
   // Service durations per center
   h+='<div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">⏱️ Duraciones por servicio</div>';
-  h+='<div style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding:6px 0;border-bottom:1px solid var(--border)">Centro Cuídate</div>';
+  h+='<div style="font-size:11px;font-weight:700;color:var(--green-text);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding:6px 0;border-bottom:1px solid var(--border)">Centro Cuídate</div>';
   BOOKING_SERVICES_CC.forEach(function(svc){
     var totalMins=(svc.prepBefore||0)+svc.dur+(svc.prepAfter||0);
     var durLabel=svc.prepBefore||svc.prepAfter?svc.dur+'min ('+totalMins+'min bloqueados)':svc.dur+'min';
@@ -22571,7 +22608,7 @@ function testGcalConnection(){
     .then(function(d){
       if(btn)btn.textContent='\uD83D\uDD0D Probar conexi\u00f3n';
       if(res)res.innerHTML=d.ok
-        ?'<span style="color:var(--green)">\u2705 Conexi\u00f3n correcta \u00b7 '+esc(d.ts||'')+'</span>'+(d.auth===true?' <span style="color:var(--green)">\u00b7 clave correcta</span>':d.auth===false?'<br><span style="color:var(--red)">\u274C La clave secreta no coincide con la del script</span>':'')
+        ?'<span style="color:var(--green-text)">\u2705 Conexi\u00f3n correcta \u00b7 '+esc(d.ts||'')+'</span>'+(d.auth===true?' <span style="color:var(--green-text)">\u00b7 clave correcta</span>':d.auth===false?'<br><span style="color:var(--red)">\u274C La clave secreta no coincide con la del script</span>':'')
         :'<span style="color:var(--red)">\u274C Error: '+esc(d.error||'respuesta inesperada')+'</span>';
     })
     .catch(function(e){
@@ -24108,6 +24145,97 @@ try{window._tomorrowYmd = _tomorrowYmd;}catch(e){}
     for(var i=raices.length-1;i>=0;i--){var r=document.getElementById(raices[i]);
       if(r&&r.querySelector('.sheet')){if(cerrar(r))e.preventDefault();return;}}
   });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+})();
+</script>
+
+<script>
+/* B8 · Accesibilidad general (se aplica a todo lo que pinta la app, también lo que se
+   añade después): nombres de campos, filas pulsables con teclado y encabezados. */
+(function(){
+  var EMOJI=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+  function limpio(t){return String(t||'').replace(EMOJI,'').replace(/\s+/g,' ').trim();}
+  function tieneNombre(c){
+    if(c.getAttribute('aria-label')||c.getAttribute('aria-labelledby'))return true;
+    if(c.closest('label'))return true;
+    if(c.id){try{if(document.querySelector('label[for="'+CSS.escape(c.id)+'"]'))return true;}catch(e){}}
+    return false;
+  }
+  var CONTROL='input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea';
+  // 1) Campos: la etiqueta visible (<span class="sh-lbl">) pasa a ser su nombre; si no hay, el placeholder
+  function nombrarCampos(raiz){
+    raiz.querySelectorAll('.sh-lbl').forEach(function(l){
+      if(l.tagName==='LABEL'&&l.htmlFor)return;
+      var c=null, sig=l.nextElementSibling;
+      for(var k=0;sig&&k<3&&!c;k++,sig=sig.nextElementSibling){
+        if(sig.matches(CONTROL))c=sig; else c=sig.querySelector(CONTROL);
+        if(sig.classList&&sig.classList.contains('sh-lbl'))break;
+      }
+      if(!c&&l.parentElement){var cs=l.parentElement.querySelectorAll(CONTROL);if(cs.length===1)c=cs[0];}
+      if(!c||tieneNombre(c))return;
+      var t=limpio(l.textContent); if(!t)return;
+      t=t.charAt(0)+t.slice(1).toLowerCase();
+      c.setAttribute('aria-label',t);
+    });
+    raiz.querySelectorAll(CONTROL).forEach(function(c){
+      if(tieneNombre(c))return;
+      var t=limpio(c.getAttribute('placeholder')||c.getAttribute('title')||'');
+      if(t)c.setAttribute('aria-label',t);
+    });
+  }
+  // 2) Filas y tarjetas con onclick que no son botones: se pueden enfocar y abrir con Enter/Espacio
+  var NO='button,a,input,select,textarea,label,option,summary,.ovl,.sheet,.page,[role=dialog]';
+  function pulsables(raiz){
+    raiz.querySelectorAll('[onclick]:not([tabindex])').forEach(function(el){
+      if(el.matches(NO))return;
+      var oc=el.getAttribute('onclick')||'';
+      if(/^\s*(event\.)?stopPropagation\(\)\s*;?\s*$/.test(oc)||/event\.target\s*===?\s*this/.test(oc))return;
+      if(!el.getAttribute('role'))el.setAttribute('role','button');
+      el.setAttribute('tabindex','0');
+    });
+  }
+  // 3) Encabezados: título de cada pantalla, de cada ventana y de las secciones de «Más»
+  function encabezados(raiz){
+    raiz.querySelectorAll('.sh-title:not([role])').forEach(function(t){t.setAttribute('role','heading');t.setAttribute('aria-level','2');});
+    raiz.querySelectorAll('.mas-section-header:not([role]),.sec-lbl:not([role])').forEach(function(t){if(limpio(t.textContent)){t.setAttribute('role','heading');t.setAttribute('aria-level','2');}});
+  }
+  function titulosPantalla(){
+    document.querySelectorAll('.page[aria-label]').forEach(function(p){
+      if(p.querySelector(':scope > h1.sr-only'))return;
+      var h=document.createElement('h1');h.className='sr-only';h.textContent=p.getAttribute('aria-label');
+      p.insertBefore(h,p.firstChild);
+    });
+  }
+  var pend=null;
+  function pasar(){pend=null;try{titulosPantalla();nombrarCampos(document.body);pulsables(document.body);encabezados(document.body);}catch(e){}}
+  function programar(){if(!pend)pend=setTimeout(pasar,150);}
+  document.addEventListener('keydown',function(e){
+    var el=e.target;
+    if((e.key==='Enter'||e.key===' '||e.key==='Spacebar')&&el&&el.getAttribute&&el.getAttribute('role')==='button'&&!el.matches('button,a,input,select,textarea')){
+      e.preventDefault();
+      // Si al pulsar se vuelve a pintar la lista (p. ej. abrir una cita de la agenda), el foco vuelve a la misma fila
+      var sel=el.id?'#'+CSS.escape(el.id):(el.getAttribute('data-appt-id')?'[data-appt-id="'+CSS.escape(el.getAttribute('data-appt-id'))+'"]':null);
+      el.click();
+      if(sel)setTimeout(function(){ if(document.body.contains(el))return; var n=document.querySelector(sel);
+        if(n&&!n.closest('[aria-hidden="true"]')){ if(!n.hasAttribute('tabindex'))n.setAttribute('tabindex','0'); if(!n.getAttribute('role'))n.setAttribute('role','button'); try{n.focus({preventScroll:true});}catch(_){} } },60);
+      return;
+    }
+    // Ctrl/Cmd+Z: deshacer lo último que ofreció un aviso con «Deshacer»
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!el.matches('input,textarea,[contenteditable]')){
+      var t=window._ultimoAvisoConAccion;
+      if(t&&document.body.contains(t)&&t._accion){e.preventDefault();window._ultimoAvisoConAccion=null;t._accion();}
+    }
+  });
+  function iniciar(){
+    titulosPantalla(); pasar();
+    if(typeof MutationObserver!=='undefined'){
+      new MutationObserver(function(ms){
+        for(var i=0;i<ms.length;i++){var t=ms[i].target;
+          if(t&&(t.id==='clockEl'||t.id==='dateEl'||(t.parentElement&&t.parentElement.id==='clockEl')))continue;
+          if(ms[i].addedNodes&&ms[i].addedNodes.length){programar();return;}}
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
 </script>

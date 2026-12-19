@@ -15,9 +15,10 @@ async function axe(page) {
     return r.violations.filter((v) => v.impact !== 'minor').map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
   });
 }
+// «Hoy» en la zona del navegador de las pruebas (Europe/Madrid), no en la del ordenador
+// que las lanza: cerca de medianoche UTC ya es otro día en Madrid.
 function hoyISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
 }
 function nuevaBD(cambiar) {
   const db = new FakeRTDB();

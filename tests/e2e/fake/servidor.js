@@ -61,6 +61,10 @@ class FakeRTDB {
     const cab = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', 'content-type': 'application/json' };
     const m = req.method();
     if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cab, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    // Simula reglas que deniegan: db.rechazar = (metodo, ruta) => true
+    if (this.rechazar && this.rechazar(m, path)) {
+      return route.fulfill({ status: 401, headers: cab, body: JSON.stringify({ error: 'Permission denied' }) });
+    }
     if (m === 'GET') {
       if (h['x-firebase-etag']) cab.etag = this.etag(path);
       return route.fulfill({ status: 200, headers: cab, body: JSON.stringify(this.get(path)) });

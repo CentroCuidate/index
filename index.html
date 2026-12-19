@@ -6004,7 +6004,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-1455';
+var APP_BUILD='2026.12.19-1608';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -11555,10 +11555,15 @@ function saveAppointment(id){
       return;
     }
   }
+  // A18: citas que hay que (re)enviar a Google Calendar tras guardar
+  var _gcalIds=[],_gcalBorrar=[];
   if(id){
     for(var i=0;i<sd().appointments.length;i++){
       if(sd().appointments[i].id===id){
         var ap=sd().appointments[i];
+        var _cambia=ap.date!==date||ap.time!==time||ap.service!==service||ap.clientName!==clientName||ap.duration!==duration||(status==='cancelled')!==(ap.status==='cancelled');
+        if(ap.gcalId&&_cambia){_gcalBorrar.push(ap.gcalId);delete ap.gcalId;}
+        if(status!=='cancelled'&&!ap.gcalId)_gcalIds.push(ap.id);
         ap.date=date;ap.time=time;ap.clientId=clientId;ap.clientName=clientName;
         ap.service=service;ap.duration=duration;ap.note=note;ap.status=status;
         break;
@@ -11568,6 +11573,7 @@ function saveAppointment(id){
   }else{
     var newAppt={id:uid(),date:date,time:time,clientId:clientId,clientName:clientName,service:service,duration:duration,note:note,recur:recur};
     sd().appointments.push(newAppt);
+    _gcalIds.push(newAppt.id);
     // Generate recurring appointments
     if(recur!=='none'){
       var intervals={weekly:7,biweekly:14,monthly:30};
@@ -11578,7 +11584,8 @@ function saveAppointment(id){
         if(recur==='monthly'){d2.setMonth(d2.getMonth()+ri);}
         else{d2.setDate(d2.getDate()+days*ri);}
         var nd=_isoLocal(d2);
-        sd().appointments.push({id:uid(),date:nd,time:time,clientId:clientId,clientName:clientName,service:service,duration:duration,note:note,recur:'instance',recurParent:newAppt.id});
+        var _inst={id:uid(),date:nd,time:time,clientId:clientId,clientName:clientName,service:service,duration:duration,note:note,recur:'instance',recurParent:newAppt.id};
+        sd().appointments.push(_inst);_gcalIds.push(_inst.id);
       }
       showToast('\u2713 '+times+' citas creadas ('+recur+')');
     }else{
@@ -11601,21 +11608,19 @@ function saveAppointment(id){
   if(clientId)autoUpdateClientProgress(clientId);
   // Sync to Google Calendar ONLY for Centro Cuídate (cc)
   // M&C saves in app only — no GCal sync
+  // (antes usaba una variable `newId` inexistente y nunca llegaba a Calendar)
   if(isGcalConnected() && activeSede === 'cc'){
-    var savedAppt=null;
-    for(var i=0;i<(sd().appointments||[]).length;i++){
-      if(sd().appointments[i].id===newId){savedAppt=sd().appointments[i];break;}
-    }
-    if(savedAppt&&!savedAppt.gcalId){
-      gcalCreateEvent(savedAppt,function(gcalId){
-        if(gcalId){
-          for(var j=0;j<(sd().appointments||[]).length;j++){
-            if(sd().appointments[j].id===newId){sd().appointments[j].gcalId=gcalId;break;}
-          }
-          save();fbSave();
-        }
+    _gcalBorrar.forEach(function(g){gcalDeleteEvent(g,null);});
+    _gcalIds.forEach(function(aid){
+      var savedAppt=(sd().appointments||[]).find(function(a){return a.id===aid;});
+      if(!savedAppt||savedAppt.gcalId||!savedAppt.date)return;
+      var ev=Object.assign({},savedAppt,{dur:savedAppt.dur||savedAppt.duration||30});
+      gcalCreateEvent(ev,function(gcalId){
+        if(!gcalId)return;
+        var a2=(sd().appointments||[]).find(function(a){return a.id===aid;});
+        if(a2){a2.gcalId=gcalId;save();fbSave();}
       });
-    }
+    });
   }
 }
 
@@ -12382,45 +12387,73 @@ function startWorkshopsDashListener(){
       try{localStorage.setItem('mdc_workshops_backup', JSON.stringify(v));}catch(e){}
       try{startAttPrivListener();_migrateAttPII();}catch(e){}
       try{cleanExpiredWorkshopHolds();}catch(e){}
+      try{_sincronizarOcupadas();}catch(e){}
       if(document.getElementById('workshopsList'))renderWorkshopsList();
       if(currentPage==='inicio'&&document.getElementById('dashboardContent'))renderDashboard();
     });
   }catch(e){}
 }
 
-/* ── FALLO A: CADUCIDAD DE RESERVAS SIN PAGAR ─────────────────────
-   Una reserva 'pending_payment' que lleve >48h sin confirmarse deja de
-   ocupar plaza: se elimina del taller y su solicitud pasa a 'expired'.
-   Se avisa a la propietaria con un toast resumen (1 vez por sesión). */
+/* ── RESERVAS SIN PAGAR (A10) ─────────────────────────────────────
+   Antes, una reserva 'pending_payment' de más de 48 h se borraba sola,
+   aunque la clienta hubiera pagado. Ahora NO se borra nada: la plaza sigue
+   apartada y se avisa a la dueña (una vez por sesión) para que la cobre o
+   la libere desde Talleres. */
 var WS_EXPIRY_MS=48*3600*1000;
 var _expiryCleanDone=false;
+function _attSinPagarVencida(a){
+  if(!a)return false;
+  var paid=(a.paid===true)||(a.status==='confirmed');
+  if(paid||a.status!=='pending_payment')return false;
+  var t=new Date(a.createdAt||0).getTime();
+  return (Date.now()-t)>WS_EXPIRY_MS;
+}
 function cleanExpiredWorkshopHolds(){
-  if(_expiryCleanDone||!fbDB||!fbAuth||!fbAuth.currentUser)return;
-  var cache=_workshopsCache||{}; var released=0;
+  if(_expiryCleanDone||!fbAuth||!fbAuth.currentUser)return;
+  var cache=_workshopsCache||{}; var vencidas=0;
+  var hoy=_isoLocal(new Date());
   Object.keys(cache).forEach(function(wid){
-    var w=cache[wid]; if(!w||!w.attendees)return;
-    Object.keys(w.attendees).forEach(function(ak){
-      var a=w.attendees[ak]; if(!a)return;
-      var paid=(a.paid===true)||(a.status==='confirmed');
-      if(paid||a.status!=='pending_payment')return;
-      var t=new Date(a.createdAt||0).getTime();
-      if((Date.now()-t)<=WS_EXPIRY_MS)return;
-      released++;
-      delete w.attendees[ak];
-      fbDB.ref(workshopsPath()+'/'+wid+'/attendees/'+ak).remove().catch(function(){});
-      _attPrivRemove(wid,ak);
-      var reqId=a.requestId||ak;
-      fbDB.ref('centrocuidate/booking/cc/requests/'+reqId+'/status').set('expired').catch(function(){});
-    });
+    var w=cache[wid]; if(!w||!w.attendees||w.cancelled||(w.date&&w.date<hoy))return;
+    Object.keys(w.attendees).forEach(function(ak){ if(_attSinPagarVencida(w.attendees[ak]))vencidas++; });
   });
   _expiryCleanDone=true;
-  if(released>0){
-    showToast('⏳ '+released+' reserva'+(released!==1?'s':'')+' sin pagar (+48h) liberada'+(released!==1?'s':'')+' — plazas disponibles de nuevo',7000);
-    if(document.getElementById('workshopsList'))renderWorkshopsList();
-    if(currentPage==='inicio')renderDashboard();
+  if(vencidas>0){
+    showToast('\u23f3 '+vencidas+' reserva'+(vencidas!==1?'s':'')+' de taller lleva'+(vencidas!==1?'n':'')+' m\u00e1s de 48 h sin pagar. Rev\u00edsala'+(vencidas!==1?'s':'')+' en Talleres: m\u00e1rcala cobrada o libera la plaza.',9000);
   }
 }
 
+/* ── PLAZAS DE TALLER (A11) ────────────────────────────────────────
+   booking/{sede}/ocupadas/{taller} es un contador que cada reserva pública
+   sube de forma atómica (no puede pasar del máximo). La dueña lo ajusta:
+   'subir' nunca baja (para no pisar una reserva en curso) y 'exacto' lo
+   iguala a las inscritas tras quitar una, editar o cancelar. */
+function _ocupadasPath(){return workshopsPath().replace(/workshops$/,'ocupadas');}
+function _inscritasActivas(w){
+  var att=(w&&w.attendees)||{};
+  return Object.keys(att).filter(function(k){var a=att[k];return a&&a.status!=='cancelled';}).length;
+}
+function _fijarOcupadas(wid,modo){
+  if(!fbDB||!_safeKey(wid))return;
+  var w=(_workshopsCache||{})[wid];
+  var ref=fbDB.ref(_ocupadasPath()+'/'+wid);
+  if(!w){ref.remove().catch(function(){});return;}
+  var n=_inscritasActivas(w);
+  try{
+    ref.transaction(function(cur){
+      var c=(typeof cur==='number')?cur:0;
+      var v=(modo==='exacto')?n:Math.max(c,n);
+      return v===cur?undefined:v;
+    }).catch(function(){});
+  }catch(e){}
+}
+function _sincronizarOcupadas(){
+  var hoy=_isoLocal(new Date());
+  Object.keys(_workshopsCache||{}).forEach(function(wid){
+    var w=_workshopsCache[wid];
+    if(!w||!w.date||w.date<hoy)return;
+    _fijarOcupadas(wid,'subir');
+  });
+}
 
 /* ── MINI CALENDARIO DE TALLERES (vista mes) ──────────────────────
    Muestra el mes actual con un punto en cada día con taller. Tocar un
@@ -20187,7 +20220,8 @@ function startBookingListener(){
     // Función que procesa los datos
     function processRequests(reqs, source){
       reqs = reqs || {};
-      var pending=Object.values(reqs).filter(function(r){return r.status==='pending';});
+      // A10: las reservas de taller pendientes de pago también avisan y cuentan
+      var pending=Object.values(reqs).filter(function(r){return r&&(r.status==='pending'||r.status==='pending_payment');});
       var prevCount = _pendingBookingCount;
       _pendingBookingCount = pending.length;
       dlog('[BookingListener]',source,'→',pending.length,'pendientes');
@@ -20750,7 +20784,7 @@ function renderWorkshopsList(){
     // Cabecera
     html+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">';
     html+='<div style="flex:1;min-width:0">';
-    html+='<div style="font-size:14px;font-weight:900;color:var(--text);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wsName)+'</div>';
+    html+='<div style="font-size:14px;font-weight:900;color:var(--text);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(w.cancelled?'<span style="font-size:9.5px;font-weight:900;color:#fff;background:var(--red);padding:2px 7px;border-radius:99px;margin-right:6px;vertical-align:2px">CANCELADO</span>':'')+esc(wsName)+'</div>';
     html+='<div style="font-size:12px;color:var(--text2);font-weight:700;margin-top:3px">📅 '+esc(dateLabel)+'</div>';
     html+='<div style="font-size:12px;color:var(--text2);font-weight:600;margin-top:2px">🕐 '+esc(w.time||'')+(w.dur?' · '+w.dur+' min':'')+(w.price?' · '+w.price+'€':'')+'</div>';
     // Badge de pago online
@@ -20780,7 +20814,7 @@ function renderWorkshopsList(){
         var statusIcon=isPaid?'✓':a.status==='cancelled'?'✗':'⏳';
         html+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0'+(idx<attArr.length-1?';border-bottom:1px solid var(--border)':'')+'">';
         html+='<span style="color:'+statusCol+';font-size:13px;font-weight:800;width:14px;text-align:center">'+statusIcon+'</span>';
-        html+='<span style="flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.name||'?')+(isPaid?' <span style=\"font-size:9px;font-weight:800;color:var(--green-dark);background:var(--green-light);padding:1px 6px;border-radius:99px;vertical-align:middle\">pagado</span>':(a.status==='pending_payment'?' <span style=\"font-size:9px;font-weight:800;color:var(--gold-dark,#8A6010);background:rgba(232,155,27,.14);padding:1px 6px;border-radius:99px;vertical-align:middle\">pend. pago</span>':''))+'</span>';
+        html+='<span style="flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.name||'?')+(isPaid?' <span style=\"font-size:9px;font-weight:800;color:var(--green-dark);background:var(--green-light);padding:1px 6px;border-radius:99px;vertical-align:middle\">pagado</span>':(a.status==='pending_payment'?' <span style=\"font-size:9px;font-weight:800;color:var(--gold-dark,#8A6010);background:rgba(232,155,27,.14);padding:1px 6px;border-radius:99px;vertical-align:middle\">'+(_attSinPagarVencida(a)?'+48 h sin pagar':'pend. pago')+'</span>':''))+'</span>';
         if(a.phone){
           html+='<a href="https://wa.me/'+esc((a.phone||'').replace(/[^0-9]/g,'').replace(/^34/,'34'))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--text3);text-decoration:none;flex-shrink:0">'+esc(a.phone)+'</a>';
         }
@@ -20793,15 +20827,24 @@ function renderWorkshopsList(){
       });
       html+='</div>';
     }
-    // Botones acción
-    if(!isPast){
-      html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';
-      html+='<button onclick="addWorkshopAttendeeManual(\''+item.id+'\')" style="padding:8px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green-dark);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">+ Apuntar</button>';
-      html+='<button onclick="openWorkshopEdit(\''+item.id+'\')" style="padding:8px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">✎ Editar</button>';
-      html+='<button onclick="deleteWorkshop(\''+item.id+'\')" style="padding:8px;border-radius:8px;border:1.5px solid rgba(232,64,42,.3);background:rgba(232,64,42,.07);color:var(--red);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">🗑 Eliminar</button>';
+    // Botones acción. A12: un taller con inscritas no se elimina (se perdería
+    // a quién avisar o devolver el dinero): se cancela y la lista se conserva.
+    var _btn='padding:8px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;';
+    if(w.cancelled){
+      html+='<div style="font-size:11.5px;color:var(--red);font-weight:700;margin-bottom:8px;line-height:1.5">\u26d4 Taller cancelado. Ya no aparece en la web de reservas.'+(attCount?' Avisa a las inscritas y devuelve el pago a quien haya pagado.':'')+'</div>';
+      html+='<div style="display:grid;grid-template-columns:'+(attCount?'1fr':'1fr 1fr')+';gap:6px">';
+      html+='<button type="button" onclick="reactivateWorkshop(\''+item.id+'\')" style="'+_btn+'border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2)">\u21ba Reactivar</button>';
+      if(!attCount)html+='<button type="button" onclick="deleteWorkshop(\''+item.id+'\')" style="'+_btn+'border:1.5px solid rgba(232,64,42,.3);background:rgba(232,64,42,.07);color:var(--red)">\ud83d\uddd1 Eliminar</button>';
       html+='</div>';
-    } else {
-      html+='<button onclick="deleteWorkshop(\''+item.id+'\')" style="width:100%;padding:8px;border-radius:8px;border:1.5px solid var(--border2);background:transparent;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">Eliminar del historial</button>';
+    } else if(!isPast){
+      html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';
+      html+='<button type="button" onclick="addWorkshopAttendeeManual(\''+item.id+'\')" style="'+_btn+'border:1.5px solid var(--green);background:var(--green-light);color:var(--green-dark)">+ Apuntar</button>';
+      html+='<button type="button" onclick="openWorkshopEdit(\''+item.id+'\')" style="'+_btn+'border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2)">\u270e Editar</button>';
+      if(attCount)html+='<button type="button" onclick="cancelWorkshop(\''+item.id+'\')" style="'+_btn+'border:1.5px solid rgba(232,64,42,.3);background:rgba(232,64,42,.07);color:var(--red)">\u26d4 Cancelar</button>';
+      else html+='<button type="button" onclick="deleteWorkshop(\''+item.id+'\')" style="'+_btn+'border:1.5px solid rgba(232,64,42,.3);background:rgba(232,64,42,.07);color:var(--red)">\ud83d\uddd1 Eliminar</button>';
+      html+='</div>';
+    } else if(!attCount){
+      html+='<button type="button" onclick="deleteWorkshop(\''+item.id+'\')" style="width:100%;'+_btn+'border:1.5px solid var(--border2);background:transparent;color:var(--text3);font-weight:700">Eliminar del historial</button>';
     }
     html+='</div>';
   });
@@ -20949,6 +20992,7 @@ function saveWorkshop(workshopId){
     if(ok){
       dlog('[saveWorkshop] ✓ guardado vía',source);
       showToast(workshopId?'✓ Taller actualizado':'✓ Taller programado',2500);
+      try{_fijarOcupadas(id,'exacto');}catch(e){}
       try{if(typeof haptic==='function')haptic('confirm');}catch(e){}
       if(document.getElementById('workshopsList'))renderWorkshopsList();
     } else {
@@ -20964,9 +21008,15 @@ function saveWorkshop(workshopId){
     }
   }
 
+  // Al EDITAR se actualizan solo los campos del taller (no las inscritas),
+  // para no borrar una reserva que llegue mientras tanto.
+  var _campos=Object.assign({},workshop); delete _campos.attendees;
+  var _escribir=workshopId
+    ? fbDB.ref(workshopsPath()+'/'+id).update(_campos).catch(function(){return fbRestSet(workshopsPath()+'/'+id, workshop);})
+    : fbRestSet(workshopsPath()+'/'+id, workshop);
   // Vía REST (más fiable que SDK websocket)
-  fbRestSet(workshopsPath()+'/'+id, workshop).then(function(){
-    onResult(true, 'REST');
+  _escribir.then(function(){
+    onResult(true, workshopId?'update':'REST');
   }).catch(function(eRest){
     // Si REST falla, probar SDK como segunda opción
     try{
@@ -20985,10 +21035,35 @@ function saveWorkshop(workshopId){
   }, 10000);
 }
 
+function _marcarCancelado(workshopId,cancelado){
+  var w=_workshopsCache[workshopId]; if(!w||!fbDB)return;
+  var prev=!!w.cancelled;
+  w.cancelled=cancelado;
+  if(cancelado)w.cancelledAt=new Date().toISOString(); else delete w.cancelledAt;
+  try{localStorage.setItem('mdc_workshops_backup',JSON.stringify(_workshopsCache));}catch(e){}
+  renderWorkshopsList();
+  fbDB.ref(workshopsPath()+'/'+workshopId).update({cancelled:cancelado,cancelledAt:cancelado?w.cancelledAt:null}).then(function(){
+    showToast(cancelado?'\u26d4 Taller cancelado. La lista de inscritas se conserva.':'\u21ba Taller reactivado',4000);
+    _fijarOcupadas(workshopId,'exacto');
+  }).catch(function(e){
+    w.cancelled=prev;renderWorkshopsList();
+    showToast('\u26a0\ufe0f No se pudo guardar: '+String((e&&e.message)||e).slice(0,60),6000);
+  });
+}
+function cancelWorkshop(workshopId){
+  var w=_workshopsCache[workshopId]; if(!w)return;
+  var n=Object.keys(w.attendees||{}).length;
+  mdcConfirm('El taller dejar\u00e1 de aparecer en la web de reservas. <strong>La lista de '+n+' inscrita'+(n!==1?'s':'')+' se conserva</strong> para que puedas avisarlas y devolver el pago a quien haya pagado.','Cancelar taller','S\u00ed, cancelar',function(){_marcarCancelado(workshopId,true);});
+}
+function reactivateWorkshop(workshopId){_marcarCancelado(workshopId,false);}
 function deleteWorkshop(workshopId){
   var w=_workshopsCache[workshopId];
   if(!w){return;}
   var attCount=Object.keys(w.attendees||{}).length;
+  if(attCount>0){
+    mdcAlert('Este taller tiene '+attCount+' inscrita'+(attCount!==1?'s':'')+'. Para no perder a qui\u00e9n avisar o devolver el dinero, c\u00e1ncelalo en lugar de eliminarlo (la lista se conserva).','No se puede eliminar');
+    return;
+  }
   var msg=attCount>0
     ?'Este taller tiene <strong>'+attCount+'</strong> inscrita'+(attCount!==1?'s':'')+'. Si lo eliminas, ellas perderán su plaza. Avísalas por WhatsApp antes. ¿Continuar?'
     :'¿Eliminar este taller? Esta acción no se puede deshacer.';
@@ -21009,6 +21084,7 @@ function deleteWorkshop(workshopId){
     function onDeleteResult(ok, err){
       if(deleted)return;deleted=true;
       if(ok){
+        try{fbDB.ref(_ocupadasPath()+'/'+workshopId).remove().catch(function(){});}catch(e){}
         showToast('🗑 Taller eliminado',2000);
         haptic('add');
       } else {
@@ -21254,6 +21330,7 @@ function removeWorkshopAttendee(workshopId, attendeeKey, name){
       if(done)return;done=true;
       if(ok){
         _attPrivRemove(workshopId,attendeeKey);
+        _fijarOcupadas(workshopId,'exacto');
         showToast('Quitada');
         haptic('add');
       } else {
@@ -21358,7 +21435,7 @@ function renderBookingReqList(all){
   all.forEach(function(r){_bkReqs[r.id]=r;});
   // MEJORA G: solo mostrar pendientes. Aprobadas/rechazadas se borran
   // automáticamente de Firebase tras procesarse — no se acumula histórico.
-  var pending=all.filter(function(r){return r.status==='pending';}).sort(function(a,b){return(b.createdAt||'').localeCompare(a.createdAt||'');});
+  var pending=all.filter(function(r){return r.status==='pending'||r.status==='pending_payment';}).sort(function(a,b){return(b.createdAt||'').localeCompare(a.createdAt||'');});
   if(!pending.length){
     // Empty state amigable
     el.innerHTML='<div style="text-align:center;padding:40px 16px;color:var(--text3)">'+
@@ -21406,6 +21483,13 @@ function bookingReqCard(r,isPending){
     }
   }
 
+  // A10: reserva de taller que espera el pago (SumUp)
+  var esPendPago = r.status==='pending_payment';
+  if(esPendPago){
+    var horasPago = r.createdAt ? Math.floor((Date.now()-new Date(r.createdAt).getTime())/3600000) : 0;
+    var vencida = horasPago>48;
+    h+='<div style="background:'+(vencida?'rgba(232,64,42,.1)':'rgba(232,155,27,.14)')+';color:'+(vencida?'var(--red)':'var(--gold-dark,#8A6010)')+';font-size:12px;font-weight:700;padding:8px 10px;border-radius:var(--r-md);margin-bottom:10px;line-height:1.45">\ud83d\udcb3 Pendiente de pago'+(vencida?' \u00b7 m\u00e1s de 48 h':'')+'. Comprueba en SumUp si ha pagado: m\u00e1rcala cobrada o libera la plaza desde Talleres.</div>';
+  }
   // Cabecera grande: NOMBRE + HORA destacados
   h+='<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">';
   // Avatar circular con inicial
@@ -21452,7 +21536,13 @@ function bookingReqCard(r,isPending){
   h+='</div>';
 
   // ACCIONES (solo si pendiente)
-  if(isPending && !isApproved && !isRejected){
+  if(isPending && esPendPago){
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+    if(_safeKey(r.workshopId))h+='<button type="button" onclick="confirmWorkshopPayment(\''+r.workshopId+'\',\''+r.id+'\')" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">\u2713 Cobrado</button>';
+    if(r.clientPhone)h+='<button type="button" onclick="waBookingConfirm(\''+r.id+'\',\''+r._sid+'\',event)" style="flex:1;min-width:80px;padding:12px;border-radius:var(--r-md);border:1.5px solid #25D366;background:rgba(37,211,102,.08);color:#128C7E;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">\ud83d\udcac WA</button>';
+    h+='<button type="button" onclick="closeModInstant();openWorkshopsModal()" style="flex:1;min-width:80px;padding:12px;border-radius:var(--r-md);border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Ver talleres</button>';
+    h+='</div>';
+  } else if(isPending && !isApproved && !isRejected){
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
     // Aprobar (prominente)
     h+='<button onclick="approveBooking(\''+r.id+'\',\''+r._sid+'\',_bkReqs[\''+r.id+'\'])" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(37,211,102,.25)">✅ Aprobar cita</button>';

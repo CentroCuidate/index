@@ -6010,7 +6010,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-1625';
+var APP_BUILD='2026.12.19-1634';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -21526,7 +21526,7 @@ function bookingReqCard(r,isPending){
   if(esPendPago){
     var horasPago = r.createdAt ? Math.floor((Date.now()-new Date(r.createdAt).getTime())/3600000) : 0;
     var vencida = horasPago>48;
-    h+='<div style="background:'+(vencida?'rgba(232,64,42,.1)':'rgba(232,155,27,.14)')+';color:'+(vencida?'var(--red)':'var(--gold-dark,#8A6010)')+';font-size:12px;font-weight:700;padding:8px 10px;border-radius:var(--r-md);margin-bottom:10px;line-height:1.45">\ud83d\udcb3 Pendiente de pago'+(vencida?' \u00b7 m\u00e1s de 48 h':'')+'. Comprueba en SumUp si ha pagado: m\u00e1rcala cobrada o libera la plaza desde Talleres.</div>';
+    h+='<div style="background:'+(vencida?'rgba(232,64,42,.1)':'rgba(232,155,27,.14)')+';color:'+(vencida?'var(--red)':'var(--gold-dark,#8A6010)')+';font-size:12px;font-weight:700;padding:8px 10px;border-radius:var(--r-md);margin-bottom:10px;line-height:1.45">\ud83d\udcb3 Pendiente de pago'+(vencida?' \u00b7 m\u00e1s de 48 h':'')+'. Comprueba en SumUp si ha pagado: m\u00e1rcala cobrada o elim\u00ednala para liberar la plaza.</div>';
   }
   // Cabecera grande: NOMBRE + HORA destacados
   h+='<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">';
@@ -21576,9 +21576,10 @@ function bookingReqCard(r,isPending){
   // ACCIONES (solo si pendiente)
   if(isPending && esPendPago){
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
-    if(_safeKey(r.workshopId))h+='<button type="button" onclick="confirmWorkshopPayment(\''+r.workshopId+'\',\''+r.id+'\')" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">\u2713 Cobrado</button>';
+    if(_safeKey(r.workshopId))h+='<button type="button" onclick="confirmWorkshopPayment(\''+r.workshopId+'\',\''+r.id+'\')" style="flex:2;min-width:130px;padding:12px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,var(--btn-g1),var(--btn-g2));color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">\u2713 Cobrado</button>';
     if(r.clientPhone)h+='<button type="button" onclick="waBookingConfirm(\''+r.id+'\',\''+r._sid+'\',event)" style="flex:1;min-width:80px;padding:12px;border-radius:var(--r-md);border:1.5px solid #25D366;background:rgba(37,211,102,.08);color:#128C7E;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">\ud83d\udcac WA</button>';
     h+='<button type="button" onclick="closeModInstant();openWorkshopsModal()" style="flex:1;min-width:80px;padding:12px;border-radius:var(--r-md);border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Ver talleres</button>';
+    if(_safeKey(String(r.id))&&_safeKey(String(r._sid||'cc')))h+='<button type="button" class="bk-del-btn" onclick="deleteBookingRequest(\''+r.id+'\',\''+(r._sid||'cc')+'\')" style="flex-basis:100%;padding:11px;border-radius:var(--r-md);border:1.5px solid rgba(200,52,31,.35);background:transparent;color:var(--red);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">\ud83d\uddd1 Eliminar reserva</button>';
     h+='</div>';
   } else if(isPending && !isApproved && !isRejected){
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
@@ -21858,6 +21859,42 @@ function _markBookingStatus(sid, reqId, status){
       localStorage.setItem('mdc_notified_bookings', JSON.stringify(notified));
     }catch(e){}
   }, 2000);
+}
+
+/* Eliminar una reserva (p. ej. de prueba o que nunca se pagó): libera la plaza del taller,
+   borra los datos privados de la inscrita y la solicitud. Solo se quita de la lista
+   cuando Firebase confirma el borrado. */
+function deleteBookingRequest(reqId,sid){
+  if(!fbDB||!_safeKey(String(reqId))||!_safeKey(String(sid)))return;
+  var r=(_bkReqs&&_bkReqs[reqId])||{};
+  var nombre=r.clientName?'<strong>'+esc(r.clientName)+'</strong>':'esta clienta';
+  mdcConfirm('Se eliminará la reserva de '+nombre+(r.isWorkshop||r.workshopId?' y se liberará su plaza en el taller':'')+'.<br><span style="font-size:11px;color:var(--text3)">No se puede deshacer. Si ya pagó, márcala como cobrada en su lugar.</span>','Eliminar reserva','Sí, eliminar',function(){
+    var base=getBookingPath(sid);
+    function borrar(ruta){
+      return fbRestDelete(ruta).catch(function(eRest){
+        return fbDB.ref(ruta).remove().catch(function(){throw eRest;});
+      });
+    }
+    var wid=r.workshopId!=null?String(r.workshopId):'';
+    var pasos=[];
+    if(wid&&_safeKey(wid)){
+      pasos.push(borrar(base+'/workshops/'+wid+'/attendees/'+reqId).then(function(){
+        if(_workshopsCache&&_workshopsCache[wid]&&_workshopsCache[wid].attendees)delete _workshopsCache[wid].attendees[reqId];
+        try{_attPrivRemove(wid,String(reqId));}catch(e){}
+        if(sid===activeSede){try{_fijarOcupadas(wid,'exacto');}catch(e){}}
+      }));
+    }
+    Promise.all(pasos).then(function(){
+      return borrar(base+'/requests/'+reqId);
+    }).then(function(){
+      if(_bkReqs)delete _bkReqs[reqId];
+      _animateBookingCardExit(reqId);
+      showToast('\ud83d\uddd1 Reserva eliminada',2500);
+      setTimeout(function(){try{loadBookingRequests();}catch(e){}},450);
+    }).catch(function(e){
+      showToast('\u26a0\ufe0f No se ha podido eliminar: '+(((e&&e.message)||e||'sin conexi\u00f3n')+'').slice(0,80)+'. Int\u00e9ntalo de nuevo.',6000);
+    });
+  });
 }
 
 function rejectBooking(reqId,sid){

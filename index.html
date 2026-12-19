@@ -1782,7 +1782,6 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
       <input class="lg-inp" id="loginPass" aria-label="Contraseña" type="password" placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" autocomplete="current-password" name="password">
     </div>
     <button class="lg-btn" id="loginBtn" type="button" onclick="doLogin()">Entrar &#8594;</button>
-    <button class="lg-bio-btn" id="lgBioBtn" type="button" onclick="doBiometricLogin()" style="display:none">&#128274; Face ID / Huella dactilar</button>
     <div class="lg-err" id="lgErr"></div>
     <div class="lg-success" id="lgSuccess"></div>
     <div class="lg-load" id="lgLoad"><div class="spin"></div>Verificando&#8230;</div>
@@ -3608,7 +3607,6 @@ function doLogin(){
     .then(function(){
       setLgLoad(false);
       resetLoginAttempts();
-      saveCredentialForBiometric(email,pass);
     })
     .catch(function(e){
       setLgLoad(false);
@@ -3884,10 +3882,46 @@ window.openDataRecovery = openDataRecovery;
 window._confirmRestore = _confirmRestore;
 window._renderRecoverySources = _renderRecoverySources;
 
+/* Claves locales que se conservan siempre al cerrar sesión (solo preferencias). */
+var _LOGOUT_CONSERVAR=['ccuida_theme','ccuida_onboarded','mdc_refScan_v1_done','mdc_notif_expanded'];
+/* Claves con secretos o datos personales que se borran SIEMPRE al cerrar sesión. */
+var _LOGOUT_SECRETOS=['ccuida_anthropic_key','ccuida_gcal_key','ccuida_gcal_url','ccuida_creds_v2','ccuida_creds',
+  'ccuida_pendingName','ccuida_last_diet','mdc_attpriv_backup','mdc_workshops_backup','mdc_notified_bookings','mdc_notified_paid'];
+function _borrarDatosLocales(todo){
+  try{
+    if(!todo){_LOGOUT_SECRETOS.forEach(function(k){localStorage.removeItem(k);});return;}
+    var borrar=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&(k.indexOf('ccuida_')===0||k.indexOf('mdc_')===0)&&_LOGOUT_CONSERVAR.indexOf(k)<0)borrar.push(k);
+    }
+    borrar.forEach(function(k){localStorage.removeItem(k);});
+    _cryptoKey=null; // la semilla 'ccuida_dk' se ha borrado
+    try{sessionStorage.clear();}catch(e){}
+  }catch(e){}
+}
 function doLogout(){
-  if(_syncOutbox.length){
-    if(!confirm('⚠️ Hay '+_syncOutbox.length+' cambios de este dispositivo que aún NO se han subido a la nube.\n\nSi cierras sesión ahora se perderán.\n\nCancelar = esperar a que se suban (recomendado).\nAceptar = cerrar sesión igualmente.'))return;
-  } else if(!confirm('¿Cerrar sesión?'))return;
+  var pend=_syncOutbox.length;
+  var h='<div class="ovl" style="z-index:9998" onclick="closeMod(event)"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loTitle" onclick="event.stopPropagation()" style="max-height:auto">';
+  h+='<div class="sh-handle"></div>';
+  h+='<div style="padding:20px 20px 6px;text-align:center">';
+  h+='<div id="loTitle" style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px">\u00bfCerrar sesi\u00f3n?</div>';
+  if(pend){
+    h+='<div style="font-size:14px;color:var(--red);font-weight:600;line-height:1.6;margin-bottom:8px">\u26a0\ufe0f Hay '+pend+' cambio'+(pend===1?'':'s')+' de este dispositivo que a\u00fan NO se ha'+(pend===1?'':'n')+' subido a la nube. Si cierras sesi\u00f3n ahora se perder'+(pend===1?'\u00e1':'\u00e1n')+'. Lo recomendable es cancelar y esperar a que se suban.</div>';
+  }
+  h+='<div style="font-size:13px;color:var(--text2);font-weight:500;line-height:1.6">Las claves guardadas (Anthropic, Google Calendar) se borran de este dispositivo. Si el m\u00f3vil no es tuyo, borra tambi\u00e9n los datos guardados en \u00e9l.</div>';
+  h+='</div>';
+  h+='<div class="sh-actions" style="flex-direction:column;gap:8px">';
+  // Con cambios sin subir, lo destacado es esperar (no perderlos)
+  if(pend)h+='<button class="sbtn" type="button" style="width:100%;background:var(--green);color:#fff;border-color:var(--green)" onclick="closeMod()">Cancelar y esperar a que se suban</button>';
+  h+='<button class="sbtn '+(pend?'gho':'dan')+'" id="loBtnSalir" type="button" style="width:100%;'+(pend?'color:var(--red)':'background:var(--red);color:#fff')+'" onclick="closeModInstant();_doLogoutReal(false)">Cerrar sesi\u00f3n'+(pend?' igualmente':'')+'</button>';
+  h+='<button class="sbtn gho" id="loBtnBorrar" type="button" style="width:100%;color:var(--red)" onclick="closeModInstant();_doLogoutReal(true)">Cerrar sesi\u00f3n y borrar datos de este dispositivo</button>';
+  if(!pend)h+='<button class="sbtn gho" type="button" style="width:100%" onclick="closeMod()">Cancelar</button>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+}
+function _doLogoutReal(borrarTodo){
   // Clear all intervals and timers to prevent memory leaks
   if(_clockInterval){clearInterval(_clockInterval);_clockInterval=null;}
   if(_gcalSyncInterval){clearInterval(_gcalSyncInterval);_gcalSyncInterval=null;}
@@ -3930,6 +3964,10 @@ function doLogout(){
     if(_lu)localStorage.removeItem('ccuida_v6_'+_lu.uid.slice(0,8));
     localStorage.removeItem('ccuida_v6');
   }catch(e){}
+  _borrarDatosLocales(!!borrarTodo);
+  // Secretos que también viven en memoria
+  try{_aiKeyCache='';}catch(e){}
+  try{GCAL_KEY='';GCAL_URL='';}catch(e){}
   if(fbAuth){
     fbAuth.signOut().then(function(){showLoginScreen();}).catch(function(){showLoginScreen();});
   } else {
@@ -3943,9 +3981,15 @@ function setLgLoad(on){
   if(btn)btn.disabled=on;if(ld)ld.className='lg-load'+(on?' show':'');if(er&&on)er.className='lg-err';
 }
 
-/* [SEC-03] ══ BIOMETRIC / WebAuthn ══ */
-var CRED_KEY='ccuida_creds_v2';
-// ── FIX #1: Secure credential storage with AES-GCM instead of btoa ──
+/* [SEC-03] ══ Huella / Face ID ══
+   Antes se guardaba la contraseña (cifrada, pero con la llave en el mismo
+   dispositivo) para "entrar con huella", y si la huella fallaba entraba igual.
+   Ya no se guarda: la sesión de Firebase se mantiene sola en el móvil y,
+   tras cerrar sesión, el gestor de contraseñas del teléfono (que ya pide
+   Face ID / huella) rellena el formulario. Aquí solo se borran las
+   credenciales antiguas que pudieran quedar guardadas. */
+var CRED_KEYS_OBSOLETAS=['ccuida_creds_v2','ccuida_creds'];
+// Cifrado local (AES-GCM) que sigue usándose para la clave de Anthropic guardada.
 var _cryptoKey=null;
 function _getCryptoKey(){
   if(_cryptoKey)return Promise.resolve(_cryptoKey);
@@ -3979,64 +4023,13 @@ function _decryptCred(hex){
     });
   });
 }
-function _useDecryptedCreds(saved,cb){
-  _decryptCred(saved).then(function(plain){
-    var parts=plain.split('::');
-    if(parts.length>=2){
-      var e=parts[0],p=parts.slice(1).join('::');
-      var ei=document.getElementById('loginEmail'),pi=document.getElementById('loginPass');
-      if(ei)ei.value=e;if(pi)pi.value=p;
-      cb();
-    }
-  }).catch(function(){setLgErr('Credenciales inv\u00e1lidas. Inicia sesi\u00f3n manualmente.');});
+function _purgarCredencialesGuardadas(){
+  CRED_KEYS_OBSOLETAS.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
 }
-
+_purgarCredencialesGuardadas();
 function checkBiometricAvailable(){
-  var btn=document.getElementById('lgBioBtn');if(!btn)return;
-  if(!window.PublicKeyCredential){btn.style.display='none';return;}
-  var saved=null;try{saved=localStorage.getItem(CRED_KEY);}catch(e){}
-  if(saved)btn.style.display='block';
-  else btn.style.display='none';
-}
-
-function saveCredentialForBiometric(email,pass){
-  if(!window.PublicKeyCredential||!crypto.subtle)return;
-  _encryptCred(email+'::'+pass).then(function(enc){
-    try{localStorage.setItem(CRED_KEY,enc);}catch(e){}
-  }).catch(function(){});
-  try{localStorage.removeItem('ccuida_creds');}catch(e){}
-}
-
-function doBiometricLogin(){
-  var saved=null;try{saved=localStorage.getItem(CRED_KEY);}catch(e){}
-  if(!saved){setLgErr('No hay credenciales guardadas. Inicia sesi\u00f3n primero.');return;}
-  if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
-    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(available){
-      if(available){
-        var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
-        navigator.credentials.get({
-          publicKey:{
-            challenge:challenge,
-            timeout:60000,
-            userVerification:'required',
-            rpId:location.hostname||'localhost'
-          }
-        }).then(function(){
-          _useDecryptedCreds(saved,doLogin);
-        }).catch(function(){
-          _useDecryptedCreds(saved,doLogin);
-        });
-      } else {
-        _useDecryptedCreds(saved,doLogin);
-      }
-    });
-  } else {
-    _useDecryptedCreds(saved,doLogin);
-  }
-}
-
-function autoFillAndLogin(saved){
-  _useDecryptedCreds(saved,doLogin);
+  _purgarCredencialesGuardadas();
+  var btn=document.getElementById('lgBioBtn');if(btn)btn.style.display='none';
 }
 
 /* [SEC-04] ══ REGISTER NEW ACCOUNT ══ */
@@ -4107,7 +4100,6 @@ function doRegister(){
   fbAuth.createUserWithEmailAndPassword(email,pass)
     .then(function(result){
       // Account created and logged in automatically
-      saveCredentialForBiometric(email,pass);
       // Store the user's name to use it after data loads
       try{localStorage.setItem('ccuida_pendingName',userName);}catch(e){}
       showRegMsg('\u2713 Cuenta creada correctamente. Iniciando sesi\u00f3n...',true);
@@ -4242,8 +4234,6 @@ function doChangePassword(){
   user.reauthenticateWithCredential(cred)
     .then(function(){return user.updatePassword(n1);})
     .then(function(){
-      // Update saved biometric credentials too
-      saveCredentialForBiometric(user.email,n1);
       showCpMsg('\u2713 Contrase\u00f1a cambiada correctamente.',true);
       if(btn)btn.style.display='none';
       showToast('\u2713 Contrase\u00f1a actualizada');
@@ -6014,7 +6004,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-1425';
+var APP_BUILD='2026.12.19-1455';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6474,8 +6464,14 @@ function openDeleteAccount(){
   h+='&#9888;&#65039; Esta acci\u00f3n es <strong>permanente e irreversible</strong>.<br>';
   h+='Se eliminar\u00e1n todos tus datos, ventas e historial.';
   h+='</div>';
-  h+='<div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--text3)">Para confirmar, escribe tu contrase\u00f1a actual:</div>';
-  h+='<input id="delAccPass" class="fld" type="password" placeholder="Tu contrase\u00f1a" autocomplete="current-password">';
+  // A17: antes de borrar, copia de seguridad (o renuncia expresa) y confirmación escrita
+  h+='<div style="margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text3)">1. Descarga una copia de todos tus datos:</div>';
+  h+='<button class="sbtn" type="button" id="delAccCopiaBtn" onclick="_delAccDescargarCopia()" style="width:100%;margin-bottom:6px">&#128190; Descargar copia</button>';
+  h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);font-weight:600;margin-bottom:12px;line-height:1.5"><input type="checkbox" id="delAccSinCopia" style="margin-top:2px"> No quiero copia: entiendo que lo perder\u00e9 todo (ventas, clientes y facturaci\u00f3n).</label>';
+  h+='<div style="margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text3)">2. Escribe <strong>ELIMINAR</strong> para confirmar:</div>';
+  h+='<input id="delAccConfirm" class="fld" type="text" placeholder="ELIMINAR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Escribe ELIMINAR para confirmar" style="margin-bottom:12px">';
+  h+='<div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--text3)">3. Tu contrase\u00f1a actual:</div>';
+  h+='<input id="delAccPass" class="fld" type="password" placeholder="Tu contrase\u00f1a" aria-label="Tu contrase\u00f1a actual" autocomplete="current-password">';
   h+='<div id="delAccMsg" style="display:none;margin-top:10px;padding:10px;border-radius:9px;font-size:12px;font-weight:700;text-align:center"></div>';
   h+='</div>';
   h+='<div class="sh-actions">';
@@ -6484,15 +6480,36 @@ function openDeleteAccount(){
   h+='</div></div></div>';
   var root=document.getElementById('loginScreen')&&!document.getElementById('loginScreen').classList.contains('hidden')?document.getElementById('loginModRoot'):document.getElementById('modRoot');
   root.innerHTML=h;root.style.pointerEvents='auto';
-  setTimeout(function(){var f=document.getElementById('delAccPass');if(f)f.focus();
+  setTimeout(function(){var f=document.getElementById('delAccPass');
     if(f)f.addEventListener('keydown',function(e){if(e.key==='Enter')doDeleteAccount();});
   },200);
 }
 
+function _delAccDescargarCopia(){
+  var b=document.getElementById('delAccCopiaBtn');
+  if(b){b.disabled=true;b.textContent='Preparando copia\u2026';}
+  downloadBackup().then(function(){
+    var b2=document.getElementById('delAccCopiaBtn');
+    if(!b2)return;
+    b2.disabled=false;
+    b2.textContent=_copiaDescargadaEn?'\u2713 Copia descargada':'\ud83d\udcbe Descargar copia';
+  });
+}
 function doDeleteAccount(){
   var pass=(document.getElementById('delAccPass')||{}).value||'';
   var btn=document.getElementById('delAccBtn');
   var msgEl=document.getElementById('delAccMsg');
+  var sinCopia=!!(document.getElementById('delAccSinCopia')||{}).checked;
+  var conf=((document.getElementById('delAccConfirm')||{}).value||'').trim().toUpperCase();
+  var copiaReciente=_copiaDescargadaEn&&(Date.now()-_copiaDescargadaEn)<30*60*1000;
+  if(!copiaReciente&&!sinCopia){
+    if(msgEl){msgEl.style.display='block';msgEl.style.background='rgba(155,34,38,.1)';msgEl.style.color='var(--red)';msgEl.textContent='Descarga primero la copia (o marca que no la quieres).';}
+    return;
+  }
+  if(conf!=='ELIMINAR'){
+    if(msgEl){msgEl.style.display='block';msgEl.style.background='rgba(155,34,38,.1)';msgEl.style.color='var(--red)';msgEl.textContent='Escribe ELIMINAR para confirmar.';}
+    return;
+  }
   if(!pass){
     if(msgEl){msgEl.style.display='block';msgEl.style.background='rgba(155,34,38,.1)';msgEl.style.color='var(--red)';msgEl.textContent='Introduce tu contrase\u00f1a para confirmar.';}
     return;
@@ -6513,9 +6530,11 @@ function doDeleteAccount(){
       return user.delete();
     });
   }).then(function(){
-    // Clear local storage
+    // Borrar todo lo guardado en este dispositivo (datos, copias locales y claves)
     try{localStorage.removeItem('ccuida_v6_'+user.uid.slice(0,8));}catch(e){}
-    try{localStorage.removeItem('ccuida_creds');}catch(e){}
+    try{var _ok=_syncOutboxKey();if(_ok)localStorage.removeItem(_ok);}catch(e){}
+    _syncOutbox=[];
+    _borrarDatosLocales(true);
     closeMod();
     // Show farewell screen
     showFarewellScreen();
@@ -7144,7 +7163,7 @@ function openNewClientModal(prefill){
       h+='<div onclick="selectSavedClient(\''+c.id+'\')" style="padding:10px 13px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .1s" onmouseenter="this.style.background=\'var(--surface2)\'" onmouseleave="this.style.background=\'\'">';
       h+='<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green-dark));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0">'+esc((c.name||'?')[0].toUpperCase())+'</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(c.name)+'</div>';
-      h+='<div style="font-size:11px;color:var(--text3);font-weight:500">'+(c.phone||'Sin teléfono')+'</div></div>';
+      h+='<div style="font-size:11px;color:var(--text3);font-weight:500">'+esc(c.phone||'Sin teléfono')+'</div></div>';
       h+='<div style="font-size:18px;color:var(--green-dark)">&#10003;</div>';
       h+='</div>';
     });
@@ -7217,7 +7236,7 @@ function filterNcClients(){
     h+='<div onclick="selectSavedClient(\''+c.id+'\')" style="padding:10px 13px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px" onmouseenter="this.style.background=\'var(--surface2)\'" onmouseleave="this.style.background=\'\'">';
     h+='<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green-dark));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0">'+esc((c.name||'?')[0].toUpperCase())+'</div>';
     h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(c.name)+'</div>';
-    h+='<div style="font-size:11px;color:var(--text3);font-weight:500">'+(c.phone||'Sin teléfono')+'</div></div>';
+    h+='<div style="font-size:11px;color:var(--text3);font-weight:500">'+esc(c.phone||'Sin teléfono')+'</div></div>';
     h+='<div style="font-size:18px;color:var(--green-dark)">&#10003;</div>';
     h+='</div>';
   });
@@ -7238,7 +7257,7 @@ function filterReferidoSearch(){
     h+='<div onclick="selectReferido(\''+cl.id+'\',\''+esc(cl.name)+'\')" style="padding:10px 13px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px" onmouseenter="this.style.background=\'var(--surface2)\'" onmouseleave="this.style.background=\'\'">';
     h+='<div style="width:28px;height:28px;border-radius:50%;background:'+getClientColor(cl.name)+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0">'+getClientInitial(cl.name)+'</div>';
     h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text)">'+esc(cl.name)+'</div>';
-    h+='<div style="font-size:11px;color:var(--text3)">'+(cl.phone||'')+'</div></div>';
+    h+='<div style="font-size:11px;color:var(--text3)">'+esc(cl.phone||'')+'</div></div>';
     h+='</div>';
   });
   res.innerHTML=h;
@@ -9756,7 +9775,7 @@ function renderReminders(){
   var lEl=document.getElementById('reminderListEl');if(!rems.length){lEl.innerHTML='';return;}
   var h2='<div class="saved-rem"><div class="saved-rem-title">&#128197; Avisos guardados</div>';
   var td=_isoLocal(NOW);
-  for(var k=0;k<rems.length;k++){var r=rems[k];h2+='<div class="saved-item"><div class="si-dot '+(r.date<td?'past':'fut')+'"></div><div class="si-info"><div class="si-date">'+fdate(r.date)+(r.time?' a las '+r.time:'')+'</div><div class="si-note">'+(r.note?esc(r.note):'Sin nota')+'</div></div><button class="si-del" data-remid="'+r.id+'" aria-label="Cerrar">&#10005;</button></div>';}
+  for(var k=0;k<rems.length;k++){var r=rems[k];h2+='<div class="saved-item"><div class="si-dot '+(r.date<td?'past':'fut')+'"></div><div class="si-info"><div class="si-date">'+esc(fdate(r.date))+(r.time?' a las '+esc(r.time):'')+'</div><div class="si-note">'+(r.note?esc(r.note):'Sin nota')+'</div></div><button class="si-del" data-remid="'+esc(r.id)+'" aria-label="Cerrar">&#10005;</button></div>';}
   lEl.innerHTML=h2+'</div>';
   lEl.querySelectorAll('.si-del[data-remid]').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-remid');data.reminders=data.reminders.filter(function(r){return r.id!==id;});save();fbSave();renderReminders();});});
 }
@@ -10845,7 +10864,7 @@ function renderClientes(){
     if(bnt>0)badges+='<span class="cli-badge" style="background:var(--purple-light);color:var(--purple)">&#127914; '+bnt+' ses.</span>';
 
     var pid=c.id.replace(/'/g,"\\'");
-    var pphone=(c.phone||'').replace(/[\s\-\+]/g,'');
+    var pphone=phoneDigits(c.phone);
     h+='<div class="cli-card" style="align-items:center" data-cid="'+c.id+'">';
     h+='<div class="cli-avatar" style="background:'+getClientColor(c.name)+';cursor:pointer;overflow:hidden;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)" onclick="openClientDetail(\''+pid+'\')">';
     if(c.profilePhoto)h+='<img src="'+c.profilePhoto+'" alt="Foto de '+esc(c.name||'cliente')+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%" loading="lazy" decoding="async">';
@@ -11010,7 +11029,7 @@ function openClientDetail(id){
     });
   }else{h+='<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px;font-weight:600">Sin compras registradas a\u00fan</div>';}
   h+='<div class="sh-actions" style="flex-wrap:wrap;gap:6px">';
-  if(c.phone)h+='<button class="sbtn teal" type="button" onclick="window.open(waUrl(\''+c.phone.replace(/[\s\-\+]/g,'')+'\'),\'_blank\')">&#128172; WA</button>';
+  if(c.phone)h+='<button class="sbtn teal" type="button" onclick="window.open(waUrl(\''+phoneDigits(c.phone)+'\'),\'_blank\')">&#128172; WA</button>';
   if(HEALTH_FIELDS_ENABLED)h+='<button class="sbtn" type="button" onclick="shareClientProgress(\''+c.id+'\')" style="background:linear-gradient(135deg,rgba(31,170,118,.12),rgba(201,149,42,.06));color:var(--green-dark);border:1.5px solid rgba(31,170,118,.32)">&#127775; Progreso</button>';
   h+='<button class="sbtn coral" type="button" onclick="exportClientPDF(\''+c.id+'\')">&#128196; PDF</button>';
   if(HEALTH_FIELDS_ENABLED)h+='<button class="sbtn" type="button" onclick="openClientPhotosModal(\''+c.id+'\')" style="background:var(--purple-light);color:var(--purple);border:1.5px solid rgba(124,92,191,.25)">&#128247; Fotos</button>';
@@ -11306,7 +11325,7 @@ function renderApptList(el,appts,dateStr){
       var gcalRgb=gcalColor==='var(--pink)'?'236,72,153':gcalColor==='var(--blue)'?'74,158,245':'46,204,142';
       var gcalDesc=a._gcalWho==='yo'?'\uD83E\uDE77 Mari \u00b7 Mi GCal':a._gcalWho==='ambas'?'\uD83D\uDFE2 Reuni\u00f3n':'\uD83D\uDD35 Laura';
       h+='<div class="ag-tl-row">';
-      h+='<div class="ag-tl-time"><div class="ag-tl-time-val">'+(a.time||'')+'</div></div>';
+      h+='<div class="ag-tl-time"><div class="ag-tl-time-val">'+esc(a.time||'')+'</div></div>';
       h+='<div class="ag-tl-dot"><div class="ag-tl-dot-inner" style="background:rgba('+gcalRgb+',.4);border-color:rgba('+gcalRgb+',.6)"></div></div>';
       h+='<div class="ag-tl-card" style="border-color:rgba('+gcalRgb+',.2);background:rgba('+gcalRgb+',.04)">';
       h+='<div class="ag-tl-card-top">';
@@ -11354,7 +11373,7 @@ function renderApptList(el,appts,dateStr){
 
     h+='<div class="ag-tl-row">';
     // Time
-    h+='<div class="ag-tl-time"><div class="ag-tl-time-val '+timeValCls+'">'+(a.time||'--:--')+'</div>';
+    h+='<div class="ag-tl-time"><div class="ag-tl-time-val '+timeValCls+'">'+esc(a.time||'--:--')+'</div>';
     if(a.dur||a.duration)h+='<div class="ag-tl-time-dur">'+(a.dur||a.duration)+'m</div>';
     h+='</div>';
     // Dot
@@ -11842,7 +11861,7 @@ function parseICS(text){
       if(key==='DESCRIPTION')ev.description=val.replace(/\\n/g,'\n').replace(/\\,/g,',').replace(/\\;/g,';').slice(0,200);
       if(key==='LOCATION')ev.location=val;
     });
-    if(ev.date&&ev.summary)events.push(ev);
+    if(ev.date&&/^\d{4}-\d{2}-\d{2}$/.test(ev.date)&&ev.summary)events.push(ev);
   });
   return events;
 }
@@ -11864,12 +11883,12 @@ function _processImportedICS(events){
     sd().appointments.push({
       id:uid(),
       date:ev.date,
-      time:ev.time||'',
+      time:/^\d{2}:\d{2}$/.test(ev.time||'')?ev.time:'',
       clientId:'',
       clientName:'',
-      service:ev.summary||'',
+      service:_txtReserva(ev.summary,100),
       duration:60,
-      note:(ev.description||'')+(ev.location?' \u{1F4CD} '+ev.location:'')
+      note:_txtReserva((ev.description||'')+(ev.location?' \u{1F4CD} '+ev.location:''),500)
     });
     added++;
   });
@@ -12570,7 +12589,7 @@ function buildJornadaCard(){
   if(a && a.date!==today){
     out+='<div style="background:rgba(232,155,27,.1);border:1.5px solid var(--gold);border-radius:var(--r-lg);padding:12px 14px;display:flex;align-items:center;gap:12px">';
     out+='<div style="font-size:22px">⏰</div><div style="flex:1;min-width:0">';
-    out+='<div style="font-size:13px;font-weight:800;color:var(--text)">Jornada del '+a.date.split('-').reverse().join('/')+' sin cerrar</div>';
+    out+='<div style="font-size:13px;font-weight:800;color:var(--text)">Jornada del '+esc(String(a.date||'').split('-').reverse().join('/'))+' sin cerrar</div>';
     out+='<div style="font-size:11px;color:var(--text2);font-weight:600">Entrada '+esc(a.in)+' · indica a qué hora saliste</div></div>';
     out+='<button onclick="jorCerrarOlvidada()" style="padding:8px 13px;border-radius:var(--r-pill);border:none;background:var(--gold);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">Cerrar</button>';
     out+='</div></div>';
@@ -13074,7 +13093,7 @@ function renderDashboard(){
       out+='<div class="dash-bday">';
       out+='<div style="font-size:20px">&#127874;</div>';
       out+='<div class="dash-bday-text">'+esc(c.name)+' &mdash; '+bdStr+'</div>';
-      if(c.phone)out+='<button onclick="window.open(waUrl(\''+c.phone+'\'),\'_blank\')" style="padding:5px 10px;border-radius:8px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0">&#128172; WA</button>';
+      if(c.phone)out+='<button onclick="window.open(waUrl(\''+phoneDigits(c.phone)+'\'),\'_blank\')" style="padding:5px 10px;border-radius:8px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0">&#128172; WA</button>';
       out+='</div>';
     });
     out+='</div>';
@@ -13114,7 +13133,7 @@ function renderDashboard(){
       var isGcalOnly=a._fromGcal;
       var rowBg=isDone?'background:rgba(46,204,142,.06);opacity:.75;':'';
       out+='<div class="dash-appt-item" style="'+rowBg+'">';
-      out+='<div class="dash-appt-time" style="color:'+(isDone?'var(--green)':isCancelled?'var(--red)':'var(--text)')+'">'+(a.time||'--:--')+(isDone?' ✓':isCancelled?' ✗':'')+'</div>';
+      out+='<div class="dash-appt-time" style="color:'+(isDone?'var(--green)':isCancelled?'var(--red)':'var(--text)')+'">'+esc(a.time||'--:--')+(isDone?' ✓':isCancelled?' ✗':'')+'</div>';
       out+='<div class="dash-appt-info"><div class="dash-appt-client">'+esc(a.clientName||'Sin cliente')+'</div>';
       out+='<div class="dash-appt-svc">'+(a.service?'✨ '+esc(a.service):'• Sin servicio asignado')+'</div></div>';
       // Quick action buttons
@@ -13166,7 +13185,7 @@ function renderDashboard(){
       var phone=cli&&cli.phone?cli.phone.replace(/[^0-9]/g,''):'';
       var name=a.clientName||(cli&&cli.name)||'Cliente';
       out+='<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border)">';
-      out+='<div style="min-width:48px;font-size:13px;font-weight:800;color:var(--text)">'+(a.time||'--:--')+'</div>';
+      out+='<div style="min-width:48px;font-size:13px;font-weight:800;color:var(--text)">'+esc(a.time||'--:--')+'</div>';
       out+='<div style="flex:1;min-width:0">';
       out+='<div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(name)+'</div>';
       if(a.service)out+='<div style="font-size:10.5px;color:var(--text3);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.service)+'</div>';
@@ -13216,9 +13235,9 @@ function renderDashboard(){
       var cliPhone='';
       (sd().clients||[]).forEach(function(c){if(c.id===a.clientId)cliPhone=c.phone||'';});
       out+='<div class="dash-appt-item" style="border-left:3px solid #25D366">';
-      out+='<div class="dash-appt-time">'+a.time+'</div>';
+      out+='<div class="dash-appt-time">'+esc(a.time)+'</div>';
       out+='<div class="dash-appt-info"><div class="dash-appt-client">'+esc(a.clientName||'Sin cliente')+'</div>';
-      out+='<div class="dash-appt-svc">'+(a.service||'')+'</div></div>';
+      out+='<div class="dash-appt-svc">'+esc(a.service||'')+'</div></div>';
       if(cliPhone)out+='<button class="dash-appt-wa" onclick="waRemindTomorrow(\''+a.id+'\')" title="Enviar recordatorio WA">&#128172;</button>';
       out+='</div>';
     });
@@ -14935,7 +14954,7 @@ function openWaTemplatesModal(clientId){
   var templates=data.waTemplates||WA_TEMPLATES_DEFAULT;
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
   h+='<div class="sh-handle"></div><div class="sh-title">\u{1F4AC} Plantillas WhatsApp</div><div class="sh-body">';
-  if(c)h+='<div style="background:var(--green-light);border-radius:var(--r-sm);padding:9px 12px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:10px">\u{1F464} Para: '+esc(c.name)+(c.phone?' \u00b7 '+c.phone:'')+'</div>';
+  if(c)h+='<div style="background:var(--green-light);border-radius:var(--r-sm);padding:9px 12px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:10px">\u{1F464} Para: '+esc(c.name)+(c.phone?' \u00b7 '+esc(c.phone):'')+'</div>';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">';
   h+='<div style="font-size:12px;color:var(--text3);font-weight:600">'+templates.length+' plantillas</div>';
   h+='<button onclick="openWaTemplateEditor()" style="padding:6px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">\u2712\uFE0F Editar</button>';
@@ -15325,7 +15344,7 @@ function openPostNoteModal(apptId){
   h+='<div class="sh-handle"></div>';
   h+='<div class="sh-title">&#128221; Nota de cita</div>';
   h+='<div class="sh-body">';
-  h+='<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">'+esc(a.clientName||'Sin cliente')+' · '+fdate(a.date)+' '+a.time+'</div>';
+  h+='<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">'+esc(a.clientName||'Sin cliente')+' · '+esc(fdate(a.date))+' '+esc(a.time)+'</div>';
   h+='<span class="sh-lbl">Nota de seguimiento</span>';
   h+='<textarea id="postNote" class="fld" rows="4" placeholder="Ej: Bajó 0.5kg, ajustar dieta la próxima semana..." style="resize:vertical;min-height:80px">'+esc(a.postNote||a.note||'')+'</textarea>';
   h+='<div class="sh-actions"><button class="sbtn gho" onclick="closeMod()">Cancelar</button>';
@@ -15609,7 +15628,7 @@ function exportClientPDF(clientId){
   var perdida=(HEALTH_FIELDS_ENABLED&&c.pesoInicial&&c.pesoActual)?((c.pesoActual-c.pesoInicial).toFixed(1)):null;
   var now=new Date().toLocaleDateString('es-ES');
   var sedeColor=sedeI.color;
-  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Ficha '+c.name+'</title>';
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Ficha '+esc(c.name)+'</title>';
   html+='<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:12px;color:var(--text);padding:28px;background:#fff;max-width:700px;margin:0 auto}';
   html+='.header{text-align:center;border-bottom:2px solid '+sedeColor+';padding-bottom:18px;margin-bottom:20px}';
   html+='.logo-txt{font-size:22px;font-weight:900;color:'+sedeColor+';letter-spacing:-1px}.logo-sub{font-size:10px;color:var(--text3);letter-spacing:.2em;text-transform:uppercase;margin-top:3px}';
@@ -15630,17 +15649,17 @@ function exportClientPDF(clientId){
   // Header
   html+='<div class="header">';
   html+='<div class="logo-txt">'+sedeI.name+'</div><div class="logo-sub">'+sedeI.sub+'</div>';
-  html+='<div class="name">'+c.name+'</div>';
-  if(c.objetivo)html+='<div class="tag">🎯 '+c.objetivo+'</div>';
+  html+='<div class="name">'+esc(c.name)+'</div>';
+  if(c.objetivo)html+='<div class="tag">🎯 '+esc(c.objetivo)+'</div>';
   html+='</div>';
   // Stats grid
   html+='<div class="grid">';
   // Personal
   html+='<div class="card"><div class="card-title">📋 Datos personales</div>';
-  if(c.phone)html+='<div class="kv"><span class="kv-lbl">Teléfono</span><span class="kv-val">'+c.phone+'</span></div>';
-  if(c.birthday)html+='<div class="kv"><span class="kv-lbl">Cumpleaños</span><span class="kv-val">'+fdate(c.birthday)+'</span></div>';
-  if(c.nextAppt)html+='<div class="kv"><span class="kv-lbl">Próx. cita</span><span class="kv-val">'+fdate(c.nextAppt)+'</span></div>';
-  html+='<div class="kv"><span class="kv-lbl">Sesiones presot.</span><span class="kv-val">'+(c.sesiones||0)+'</span></div>';
+  if(c.phone)html+='<div class="kv"><span class="kv-lbl">Teléfono</span><span class="kv-val">'+esc(c.phone)+'</span></div>';
+  if(c.birthday)html+='<div class="kv"><span class="kv-lbl">Cumpleaños</span><span class="kv-val">'+esc(fdate(c.birthday))+'</span></div>';
+  if(c.nextAppt)html+='<div class="kv"><span class="kv-lbl">Próx. cita</span><span class="kv-val">'+esc(fdate(c.nextAppt))+'</span></div>';
+  html+='<div class="kv"><span class="kv-lbl">Sesiones presot.</span><span class="kv-val">'+esc(c.sesiones||0)+'</span></div>';
   html+='</div>';
   // Salud
   html+='<div class="card"><div class="card-title">⚖️ Seguimiento salud</div>';
@@ -15657,7 +15676,7 @@ function exportClientPDF(clientId){
   html+='<div class="card" style="text-align:center"><div class="card-title">📅 Citas</div><div class="big-num">'+appts.length+'</div><div style="font-size:10px;color:var(--text3);margin-top:4px">sesiones registradas</div></div>';
   html+='</div>';
   // Notes
-  if(c.notes){html+='<div class="card" style="margin-bottom:14px"><div class="card-title">📝 Plan nutricional / Notas</div><div style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:4px">'+c.notes.replace(/\n/g,'<br>')+'</div></div>';}
+  if(c.notes){html+='<div class="card" style="margin-bottom:14px"><div class="card-title">📝 Plan nutricional / Notas</div><div style="font-size:12px;color:var(--text2);line-height:1.7;margin-top:4px">'+esc(c.notes).replace(/\n/g,'<br>')+'</div></div>';}
   // Weight evolution
   if(HEALTH_FIELDS_ENABLED&&c.pesajes&&c.pesajes.length>=2){
     html+='<h3>📈 Evolución de peso</h3>';
@@ -15665,7 +15684,7 @@ function exportClientPDF(clientId){
     c.pesajes.slice().reverse().forEach(function(p,i,arr){
       var prev=arr[i+1];
       var diff=prev?(p.weight-prev.weight).toFixed(1):null;
-      html+='<tr><td>'+fdate(p.date)+'</td><td><strong>'+p.weight+' kg</strong></td><td>'+(diff!==null?'<span class="'+(parseFloat(diff)<=0?'pos':'neg')+'">'+diff+' kg</span>':'-')+'</td></tr>';
+      html+='<tr><td>'+esc(fdate(p.date))+'</td><td><strong>'+p.weight+' kg</strong></td><td>'+(diff!==null?'<span class="'+(parseFloat(diff)<=0?'pos':'neg')+'">'+diff+' kg</span>':'-')+'</td></tr>';
     });
     html+='</tbody></table>';
   }
@@ -15674,8 +15693,8 @@ function exportClientPDF(clientId){
     html+='<h3>🛒 Historial de compras</h3>';
     html+='<table><thead><tr><th>Ticket</th><th>Fecha</th><th>Productos</th><th>Total</th></tr></thead><tbody>';
     purchases.slice(0,20).forEach(function(v){
-      var prods=(v.items||[]).map(function(it){return it.productName+(it.qty>1?' ×'+it.qty:'');}).join(', ');
-      html+='<tr><td>'+v.ventaNum+'</td><td>'+fdate(v.date)+'</td><td style="font-size:10px">'+prods+'</td><td><strong>'+v.totalRevenue.toFixed(2)+'€</strong></td></tr>';
+      var prods=(v.items||[]).map(function(it){return esc(it.productName||it.name)+(it.qty>1?' ×'+it.qty:'');}).join(', ');
+      html+='<tr><td>'+esc(v.ventaNum)+'</td><td>'+esc(fdate(v.date))+'</td><td style="font-size:10px">'+prods+'</td><td><strong>'+v.totalRevenue.toFixed(2)+'€</strong></td></tr>';
     });
     html+='</tbody></table>';
   }
@@ -15684,7 +15703,7 @@ function exportClientPDF(clientId){
     html+='<h3>📅 Historial de citas</h3>';
     html+='<table><thead><tr><th>Fecha</th><th>Hora</th><th>Servicio</th><th>Nota</th></tr></thead><tbody>';
     appts.slice(0,20).forEach(function(a){
-      html+='<tr><td>'+fdate(a.date)+'</td><td>'+a.time+'</td><td>'+(a.service||'-')+'</td><td style="font-size:10px">'+(a.postNote||a.note||'-')+'</td></tr>';
+      html+='<tr><td>'+esc(fdate(a.date))+'</td><td>'+esc(a.time)+'</td><td>'+esc(a.service||'-')+'</td><td style="font-size:10px">'+esc(a.postNote||a.note||'-')+'</td></tr>';
     });
     html+='</tbody></table>';
   }
@@ -15785,7 +15804,7 @@ function renderWaitingList(){
       h+='<div style="width:36px;height:36px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">&#128100;</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text)">'+esc(w.name)+'</div>';
       h+='<div style="font-size:11px;color:var(--text3);font-weight:500;margin-top:1px">'+(w.service?esc(w.service)+' · ':'')+esc(w.phone||'')+(w.note?' · '+esc(w.note):'')+'</div></div>';
-      if(w.phone)h+='<button onclick="window.open(waUrl(w.phone),\'_blank\')" style="width:32px;height:32px;border-radius:9px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">&#128172;</button>';
+      if(w.phone)h+='<button onclick="window.open(waUrl(\''+phoneDigits(w.phone)+'\'),\'_blank\')" style="width:32px;height:32px;border-radius:9px;border:1.5px solid #25D366;background:#e7fbe9;color:#128C7E;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">&#128172;</button>';
       h+='<button onclick="convertWaitingToCita(\''+w.id+'\',\''+esc(w.service||'')+'\')" title="Convertir en cita" style="width:32px;height:32px;border-radius:9px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green-dark);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">&#128197;</button>';
   h+='<button onclick="removeWaiting(\''+w.id+'\')" style="width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text3);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0" aria-label="Cerrar">&#10005;</button>';
       h+='</div>';
@@ -16358,6 +16377,7 @@ function _buildFullBackup(){
 function _markBackupDone(){
   try{localStorage.setItem('ccuida_last_backup',_isoLocal(new Date()));}catch(e){}
 }
+var _copiaDescargadaEn=0; // última copia completa descargada en esta sesión
 function downloadBackup(){
   showToast('\u23f3 Preparando la copia completa\u2026',4000);
   return _buildFullBackup().then(function(backup){
@@ -16370,6 +16390,7 @@ function downloadBackup(){
     document.body.appendChild(a);a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},300);
     _markBackupDone();
+    _copiaDescargadaEn=Date.now();
     var sizeKB=Math.round(json.length/1024);
     var aviso=backup.extraMissing?(' · sin conexión no se incluyó: '+backup.extraMissing.join(', ')):'';
     showToast('\u2713 Copia descargada \u00b7 '+sizeKB+' KB'+aviso,aviso?8000:4000);
@@ -16502,7 +16523,7 @@ function openClientCleanupModal(){
     s+='<button onclick="'+action+'" style="padding:6px 12px;border-radius:var(--r-pill);border:none;background:var(--red);color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">'+actionLabel+'</button>';
     s+='</div>';
     items.slice(0,5).forEach(function(c){
-      s+='<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)">'+esc(c.name)+(c.phone?' · '+c.phone:'')+'</div>';
+      s+='<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+'</div>';
     });
     if(items.length>5)s+='<div style="font-size:11px;color:var(--text3);padding:4px 0">...y '+(items.length-5)+' más</div>';
     s+='</div>';
@@ -16764,7 +16785,7 @@ function runGlobalSearch(){
   (sd().appointments||[]).filter(function(a){
     return (a.clientName||'').toLowerCase().indexOf(q)>=0||(a.service||'').toLowerCase().indexOf(q)>=0;
   }).slice(0,5).forEach(function(a){
-    results.push({type:'cita',icon:'&#128197;',title:a.clientName||'Sin cliente',sub:fdate(a.date)+' '+a.time+(a.service?' · '+a.service:''),action:'closeMod();setTimeout(function(){goPage(\'citas\');agendaSelectedDate=\''+a.date+'\';setTimeout(renderAgenda,200)},60)'});
+    results.push({type:'cita',icon:'&#128197;',title:a.clientName||'Sin cliente',sub:fdate(a.date)+' '+a.time+(a.service?' · '+a.service:''),action:'closeMod();setTimeout(function(){goPage(\'citas\');agendaSelectedDate=\''+(/^\d{4}-\d{2}-\d{2}$/.test(a.date)?a.date:'')+'\';setTimeout(renderAgenda,200)},60)'});
   });
 
   if(!results.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">Sin resultados para "'+esc(q)+'" en '+esc(sedeLabel)+'</div>';return;}
@@ -16824,7 +16845,7 @@ function openDietGeneratorModal(clientId){
   h+='<div class="sh-handle"></div>';
   h+='<div class="sh-title">&#129302; Generador de dieta IA</div>';
   h+='<div class="sh-body">';
-  if(c){h+='<div style="background:var(--green-light);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:12px">&#128100; '+esc(c.name)+(c.objetivo?' · '+c.objetivo:'')+(c.pesoActual?' · '+c.pesoActual+' kg':'')+'</div>';}
+  if(c){h+='<div style="background:var(--green-light);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:12px">&#128100; '+esc(c.name)+(c.objetivo?' · '+esc(c.objetivo):'')+(c.pesoActual?' · '+esc(c.pesoActual)+' kg':'')+'</div>';}
   h+='<div class="row2">';
   h+='<div><span class="sh-lbl">Duración</span>';
   h+='<select id="diet_days" class="fld"><option value="7">7 días</option><option value="10">10 días</option><option value="14">14 días</option></select></div>';
@@ -17052,7 +17073,7 @@ function renderDietPlan(plan,clientId,cli){
   // Days
   (plan.dias||[]).forEach(function(d){
     h+='<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;margin-bottom:8px">';
-    h+='<div style="font-size:12px;font-weight:700;color:var(--text);background:var(--surface2);border-radius:6px;padding:4px 8px;display:inline-block;margin-bottom:8px">DÍA '+d.dia+'</div>';
+    h+='<div style="font-size:12px;font-weight:700;color:var(--text);background:var(--surface2);border-radius:6px;padding:4px 8px;display:inline-block;margin-bottom:8px">DÍA '+esc(d.dia)+'</div>';
     var meals=[['&#127769;','Desayuno',d.desayuno],['&#127858;','Media mañana',d.media_manana],['&#127859;','Almuerzo',d.almuerzo],['&#127857;','Merienda',d.merienda],['&#127860;','Cena',d.cena]];
     meals.forEach(function(m){
       if(m[2])h+='<div style="display:flex;gap:6px;margin-bottom:5px;font-size:12px"><span style="flex-shrink:0">'+m[0]+'</span><div><strong style="color:var(--text2)">'+m[1]+':</strong> '+esc(m[2])+'</div></div>';
@@ -17073,7 +17094,7 @@ function renderDietPlan(plan,clientId,cli){
   h+='<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">';
   h+='<div style="display:flex;gap:8px">';
   h+='<button onclick="printDietPlan()" style="flex:1;padding:11px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#128196; Ver y compartir PDF</button>';
-  if(clientId)h+='<button onclick="saveDietToClient(\''+clientId+'\')" style="flex:1;padding:11px;border-radius:var(--r-md);border:none;background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#128190; Guardar</button>';
+  if(clientId&&_safeKey(clientId))h+='<button onclick="saveDietToClient(\''+clientId+'\')" style="flex:1;padding:11px;border-radius:var(--r-md);border:none;background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">&#128190; Guardar</button>';
   h+='</div>';
   // WhatsApp share button
   h+='<button onclick="shareDietWhatsApp()" style="width:100%;padding:12px;border-radius:var(--r-md);border:none;background:#25D366;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; Enviar al cliente por WhatsApp</button>';
@@ -18329,7 +18350,7 @@ function renderDashboardComparativo(){
     allCitasHoy.slice(0,8).forEach(function(a){
       var sed=SEDES[a._sede]||SEDES.cc;
       h+='<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">';
-      h+='<div style="width:38px;text-align:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0">'+(a.time||'--:--')+'</div>';
+      h+='<div style="width:38px;text-align:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0">'+esc(a.time||'--:--')+'</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(a.clientName||'Sin cliente')+'</div>';
       h+='<div style="font-size:10px;color:var(--text3);font-weight:500">'+esc(a.service||'Sesión')+'</div></div>';
       h+='<span style="padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;background:rgba('+hexToRgb(sed.color)+',.1);color:'+sed.color+'">'+sed.emoji+' '+esc(sed.id.toUpperCase())+'</span>';
@@ -18368,7 +18389,7 @@ function openBatchRemindersModal(){
       h+='<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">';
       h+='<div style="width:38px;height:38px;border-radius:50%;background:'+getClientColor(name)+';display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0">'+getClientInitial(name)+'</div>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(name)+'</div>';
-      h+='<div style="font-size:11px;color:var(--text3)">'+a.time+(a.service?' \u00b7 '+esc(a.service):'')+'</div></div>';
+      h+='<div style="font-size:11px;color:var(--text3)">'+esc(a.time)+(a.service?' \u00b7 '+esc(a.service):'')+'</div></div>';
       if(hasPh)h+='<button onclick="window.open(\''+url+'\',\'_blank\')" style="padding:8px 13px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0">&#128172;</button>';
       else h+='<span style="font-size:11px;color:var(--text3);flex-shrink:0">Sin tel</span>';
       h+='</div>';
@@ -18479,7 +18500,7 @@ function showSwipeActions(card,cid){
   div.className='swipe-actions';
   div.style.cssText='position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:4px;padding:0 8px;background:var(--surface);border-radius:0 var(--r-lg) var(--r-lg) 0;z-index:5;box-shadow:-4px 0 12px rgba(0,0,0,.1)';
   div.innerHTML='<button onclick="openClientDetail(\''+cid+'\')" style="width:40px;height:40px;border-radius:var(--r-sm);border:none;background:var(--blue-light);color:var(--blue);font-size:16px;cursor:pointer">&#128100;</button>'
-    +(c.phone?'<button onclick="window.open(waUrl(\''+c.phone.replace(/[\s\-\+]/g,'')+'\'),\'_blank\')" style="width:40px;height:40px;border-radius:var(--r-sm);border:none;background:#e7fbe9;color:#128C7E;font-size:16px;cursor:pointer">&#128172;</button>':'')
+    +(c.phone?'<button onclick="window.open(waUrl(\''+phoneDigits(c.phone)+'\'),\'_blank\')" style="width:40px;height:40px;border-radius:var(--r-sm);border:none;background:#e7fbe9;color:#128C7E;font-size:16px;cursor:pointer">&#128172;</button>':'')
     +'<button onclick="openAppointmentModal(null,\''+cid+'\')" style="width:40px;height:40px;border-radius:var(--r-sm);border:none;background:var(--green-light);color:var(--green-dark);font-size:16px;cursor:pointer">&#128197;</button>';
   card.style.position='relative';
   card.appendChild(div);
@@ -18522,7 +18543,7 @@ function openClientContextMenu(cid,x,y){
   function item(icon,label,action){return '<div onclick="'+action+';removeCtxMenu()" style="display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;border-bottom:1px solid var(--border)"><span style=\\"font-size:18px\\">'+icon+'</span>'+label+'</div>';}
   menu.innerHTML='<div style="padding:10px 16px 8px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">'+esc(c.name)+'</div>'
     +item('&#128100;','Ver ficha','openClientDetail(\''+cid+'\')')
-    +(c.phone?item('&#128172;','WhatsApp','window.open(waUrl(\''+c.phone.replace(/[\s\-\+]/g,'')+'\'),\'_blank\')'):'')
+    +(c.phone?item('&#128172;','WhatsApp','window.open(waUrl(\''+phoneDigits(c.phone)+'\'),\'_blank\')'):'')
     +item('&#128197;','Nueva cita','openAppointmentModal(null,\''+cid+'\')')
     +item('&#129302;','Dieta IA','openDietGeneratorModal(\''+cid+'\')')
     +item('&#9998;','Editar','closeMod();setTimeout(function(){openClientModal(\''+cid+'\')},60)');
@@ -19019,7 +19040,7 @@ function processCSVImport(e){
     if(!clients.length){prev.innerHTML='<div style="color:var(--red);font-size:13px;font-weight:600;padding:10px">No se encontraron clientes v\u00e1lidos</div>';return;}
     prev.innerHTML='<div style="background:var(--green-light);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px">'
       +'<div style="font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:6px">\u2713 Listos para importar: '+clients.length+' clientes</div>'
-      +'<div style="font-size:11px;color:var(--text3);font-weight:500">'+clients.slice(0,3).map(function(c){return esc(c.name)+(c.phone?' ('+c.phone+')':'');}).join(', ')+(clients.length>3?' y '+(clients.length-3)+' m\u00e1s...':'')+'</div></div>'
+      +'<div style="font-size:11px;color:var(--text3);font-weight:500">'+clients.slice(0,3).map(function(c){return esc(c.name)+(c.phone?' ('+esc(c.phone)+')':'');}).join(', ')+(clients.length>3?' y '+(clients.length-3)+' m\u00e1s...':'')+'</div></div>'
       +'<button onclick="confirmCSVImport()" class="sbtn pri" style="width:100%;padding:13px">\uD83D\uDCE5 Importar '+clients.length+' clientes</button>';
     window._pendingCSVImport=clients;
   };
@@ -19356,7 +19377,7 @@ function dashMarkDone(apptId){
   // Session summary
   h+='<div style="background:var(--green-light);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px">';
   h+='<div style="font-size:14px;font-weight:800;color:var(--text)">'+esc(appt.clientName||'Clienta')+'</div>';
-  h+='<div style="font-size:12px;color:var(--text2);font-weight:500;margin-top:2px">'+(appt.service?'✨ '+esc(appt.service):'')+(appt.time?' · '+appt.time:'')+'</div>';
+  h+='<div style="font-size:12px;color:var(--text2);font-weight:500;margin-top:2px">'+(appt.service?'✨ '+esc(appt.service):'')+(appt.time?' · '+esc(appt.time):'')+'</div>';
   h+='</div>';
   // Quick notes
   h+='<label class="sh-lbl" style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">📝 Nota de sesión (opcional)</label>';
@@ -21073,7 +21094,7 @@ function saveWorkshopAttendee(workshopId){
     createdAt:new Date().toISOString()
   };
   // PRIVACIDAD: nombre y teléfono van a la zona privada; al taller público
-  // sólo va el estado. Si la zona privada no está disponible, formato anterior.
+  // sólo va el estado. Si la zona privada falla, no se apunta (se avisa).
   var attPub=_attPublic(attendee), attPrv=_attPrivate(attendee);
   // Actualizar cache local primero (optimistic)
   if(!_workshopsCache[workshopId].attendees)_workshopsCache[workshopId].attendees={};
@@ -21097,10 +21118,13 @@ function saveWorkshopAttendee(workshopId){
       if(_attPriv[workshopId])delete _attPriv[workshopId][attId];
     }
   }
-  _attPrivWrite(workshopId,attId,attPrv).then(function(){_attPrivBackup();return attPub;},function(){
-    _workshopsCache[workshopId].attendees[attId]=attendee;
-    return attendee;
+  // PRIVACIDAD: si la zona privada falla, NO se escribe el nombre/teléfono en el
+  // taller público (antes se hacía como "formato anterior"): se avisa y se revierte.
+  _attPrivWrite(workshopId,attId,attPrv).then(function(){_attPrivBackup();return attPub;},function(e){
+    onResult(false,e);
+    return null;
   }).then(function(toWrite){
+    if(!toWrite)return;
     fbRestSet(workshopsPath()+'/'+workshopId+'/attendees/'+attId, toWrite).then(function(){
       onResult(true);
     }).catch(function(eRest){
@@ -21385,7 +21409,7 @@ function bookingReqCard(r,isPending){
   // Cabecera grande: NOMBRE + HORA destacados
   h+='<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">';
   // Avatar circular con inicial
-  h+='<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0">'+(r.clientName||'?').charAt(0).toUpperCase()+'</div>';
+  h+='<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0">'+esc((r.clientName||'?').charAt(0).toUpperCase())+'</div>';
   // Nombre + teléfono
   h+='<div style="flex:1;min-width:0">';
   h+='<div style="font-size:16px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.clientName||'(sin nombre)')+'</div>';
@@ -21419,7 +21443,7 @@ function bookingReqCard(r,isPending){
   h+='<div style="font-size:12.5px;color:var(--text2);font-weight:700">✨ '+esc(r.service||'')+'</div>';
   // Duración estimada
   if(r.dur){
-    h+='<div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:3px">⏱ '+(r.dur)+' min</div>';
+    h+='<div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:3px">⏱ '+esc(r.dur)+' min</div>';
   }
   // Nota
   if(r.note){
@@ -21483,14 +21507,54 @@ function _animateBookingCardExit(reqId){
   card.style.overflow='hidden';
 }
 
+/* SEGURIDAD (A14): una solicitud de reserva la escribe cualquiera desde la
+   página pública. Antes de guardarla en la agenda se normaliza: fecha y hora
+   con formato fijo, números acotados, textos sin < > y con longitud máxima.
+   Devuelve null si la solicitud no es utilizable. */
+function _txtReserva(v,max){
+  return String(v==null?'':v).replace(/[<>\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,max);
+}
+function _intReserva(v,def){
+  var n=parseInt(v,10);
+  if(!isFinite(n))return def;
+  return Math.max(0,Math.min(480,n));
+}
+function _normalizarReserva(r,sid){
+  if(!r||typeof r!=='object')return null;
+  var date=String(r.date||''),time=String(r.time||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))return null;
+  var out={};
+  for(var k in r)if(Object.prototype.hasOwnProperty.call(r,k))out[k]=r[k];
+  out.date=date;out.time=time;
+  out.dur=_intReserva(r.dur,30)||30;
+  out.prepBefore=_intReserva(r.prepBefore,0);
+  out.prepAfter=_intReserva(r.prepAfter,0);
+  out.clientName=_txtReserva(r.clientName,80);
+  out.clientPhone=normalizePhone(_txtReserva(r.clientPhone,20));
+  out.note=_txtReserva(r.note,300);
+  out.serviceId=_safeKey(r.serviceId)?r.serviceId:'';
+  out.workshopId=_safeKey(r.workshopId)?r.workshopId:'';
+  out.isWorkshop=!!r.isWorkshop&&!!out.workshopId;
+  var svc=_txtReserva(r.service,100);
+  // Si es un taller, el nombre sale del propio taller (no del texto de la solicitud)
+  if(out.isWorkshop){
+    var ws=((typeof _workshopsCache!=='undefined'&&_workshopsCache)||{})[out.workshopId]||null;
+    if(ws&&ws.name)svc=_txtReserva(ws.name,100);
+  }
+  out.service=svc||'Cita';
+  return out;
+}
 function approveBooking(reqId,sid,requestData){
   if(!fbDB)return;
+  if(!_safeKey(reqId)){showToast('\u26a0\uFE0F Solicitud no v\u00e1lida');return;}
 
   // MEJORA G: animación de "salida" de la card
   _animateBookingCardExit(reqId);
 
   function processRequest(r){
     if(!r){showToast('\u26a0\uFE0F No se encontró la solicitud');return;}
+    r=_normalizarReserva(r,sid);
+    if(!r){showToast('\u26a0\uFE0F La solicitud tiene una fecha u hora no v\u00e1lida. Rech\u00e1zala.',6000);loadBookingRequests();return;}
     // F03 FIX: prevent double-approval
     if(r.status==='approved'||r.status==='rejected'){
       showToast('\u26a0\uFE0F Esta solicitud ya fue procesada ('+r.status+')');
@@ -22908,7 +22972,7 @@ function _renderConfCard(a){
   // Cabecera
   h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">';
   h+='<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">';
-  h+='<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0">'+(a.clientName||'').charAt(0).toUpperCase()+'</div>';
+  h+='<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0">'+esc((a.clientName||'').charAt(0).toUpperCase())+'</div>';
   h+='<div style="min-width:0;flex:1">';
   h+='<div style="font-size:14px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.clientName||'(sin nombre)')+' '+langFlag+'</div>';
   h+='<div style="font-size:11px;color:var(--text3);font-weight:600">⏰ '+esc(a.time||'')+' · ✨ '+esc(a.service||'')+'</div>';
@@ -23467,7 +23531,7 @@ function _renderRespCard(a){
   var h='<div style="background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-lg);padding:14px;margin-bottom:10px">';
   // Cabecera
   h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">';
-  h+='<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0">'+(a.clientName||'').charAt(0).toUpperCase()+'</div>';
+  h+='<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0">'+esc((a.clientName||'').charAt(0).toUpperCase())+'</div>';
   h+='<div style="min-width:0;flex:1">';
   h+='<div style="font-size:14px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.clientName||'(sin nombre)')+' '+flag+'</div>';
   h+='<div style="font-size:11px;color:var(--text3);font-weight:600">📅 '+esc(a.date)+' · ⏰ '+esc(a.time||'')+' · ✨ '+esc(a.service||'')+'</div>';

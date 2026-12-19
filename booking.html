@@ -23,25 +23,28 @@
      sin consentimiento (motivo de sanciones RGPD en la UE). Usamos fuentes del sistema. -->
 <style>
 :root{
-  --green:#1FAA76; --green-light:#2ECC8E; --green-dark:#0F7D52; --green-deep:#075339;
+  --green:#1FAA76; --green-light:#2ECC8E; --green-dark:#0B6B45; --green-deep:#075339;
   --gold:#C9952A; --gold-light:#D4A24A; --gold-dark:#8A6010;
   --bg:#F4FBF7; --bg-2:#EAF5EE; --surface:#FFFFFF; --surface-2:#F7FBF8; --surface-3:#EBF5EF;
   --border:rgba(15,77,52,.08); --border-2:rgba(15,77,52,.15); --border-accent:rgba(31,170,118,.32);
-  --text:#0E2419; --text-2:rgba(14,36,25,.72); --text-3:rgba(14,36,25,.48); --text-muted:rgba(14,36,25,.28);
+  --text:#0E2419; --text-2:rgba(14,36,25,.72); --text-3:rgba(14,36,25,.66); --text-muted:rgba(14,36,25,.28);
   --red:#D84A3F; --amber:#E89B1B; --blue:#2B7DD1; --wa:#25D366;
   --r-sm:10px; --r:14px; --r-md:18px; --r-lg:24px; --r-xl:32px; --r-pill:999px;
   --sh-sm:0 2px 8px rgba(15,77,52,.06);
   --sh:0 8px 26px rgba(15,77,52,.10);
   --sh-lg:0 18px 50px rgba(15,77,52,.16);
-  --grad:linear-gradient(135deg,var(--green-light),var(--green-dark));
-  --grad-gold:linear-gradient(135deg,var(--gold-light),var(--gold-dark));
+  --grad:linear-gradient(135deg,#17805A,#0E6343); /* fijo: el texto blanco se lee en claro y en oscuro */
+  --wa-text:#0B6E61;
+  --grad-gold:linear-gradient(135deg,#D4A24A,#8A6010);
 }
 /* Modo oscuro automático según el sistema del cliente */
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#0F1713; --bg-2:#131D17; --surface:#1A2620; --surface-2:#16211B; --surface-3:#223129;
     --border:rgba(122,220,178,.09); --border-2:rgba(122,220,178,.17); --border-accent:rgba(46,204,142,.35);
-    --text:#E8F5EE; --text-2:rgba(232,245,238,.75); --text-3:rgba(232,245,238,.5); --text-muted:rgba(232,245,238,.3);
+    /* verdes y dorados de texto, claros para que se lean sobre fondo oscuro */
+    --green-dark:#5FD9A6; --gold-dark:#E0B65A; --wa-text:#5FD9A6;
+    --text:#E8F5EE; --text-2:rgba(232,245,238,.75); --text-3:rgba(232,245,238,.66); --text-muted:rgba(232,245,238,.3);
     --sh-sm:0 2px 8px rgba(0,0,0,.3);
     --sh:0 8px 26px rgba(0,0,0,.38);
     --sh-lg:0 18px 50px rgba(0,0,0,.5);
@@ -119,9 +122,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   box-shadow:var(--sh-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;
   flex-shrink:0;overflow:hidden;border:1px solid var(--border);
 }
-.ws-date-cal .m{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--green-dark);width:100%;text-align:center;padding:3px 0}
+.ws-date-cal .m{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#0F7D52;width:100%;text-align:center;padding:3px 0}
 .ws-date-cal .d{font-size:26px;font-weight:900;line-height:1;margin-top:6px;color:var(--text)}
-.ws-date-cal .w{font-size:9px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.ws-date-cal .w{font-size:10px;font-weight:800;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
 .ws-date-info{flex:1;min-width:0}
 .ws-name{font-size:17px;font-weight:900;letter-spacing:-.01em;line-height:1.2}
 .ws-time{margin-top:5px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--green-dark)}
@@ -184,7 +187,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   border:1px solid var(--border-accent);border-radius:var(--r-md);padding:14px 16px;margin-bottom:18px;
 }
 .book-summary .cal{width:52px;height:58px;border-radius:14px;background:var(--surface);box-shadow:var(--sh-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
-.book-summary .cal .m{font-size:9px;font-weight:900;text-transform:uppercase;color:#fff;background:var(--green-dark);width:100%;text-align:center;padding:2px 0}
+.book-summary .cal .m{font-size:9px;font-weight:900;text-transform:uppercase;color:#fff;background:#0F7D52;width:100%;text-align:center;padding:2px 0}
 .book-summary .cal .d{font-size:22px;font-weight:900;margin-top:4px}
 .book-summary .info{flex:1;min-width:0}
 .book-summary .info .n{font-size:15px;font-weight:900}
@@ -201,6 +204,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   transition:border-color .15s, background .15s;
 }
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--green-light);background:var(--surface)}
+/* Foco visible con teclado en toda la página */
+:focus-visible{outline:3px solid #0F7D52;outline-offset:2px}
+.field input:focus-visible,.field textarea:focus-visible{outline:3px solid #0F7D52;outline-offset:1px}
+@media (prefers-color-scheme: dark){:focus-visible,.field input:focus-visible,.field textarea:focus-visible{outline-color:#5FD9A6}}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--red)}
+.sheet-title:focus,.success-wrap h2:focus{outline:none}
 .field textarea{resize:none;min-height:66px}
 .gdpr{display:flex;align-items:flex-start;gap:10px;margin:6px 0 16px;font-size:12px;font-weight:600;color:var(--text-2);line-height:1.5}
 .gdpr input{width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:var(--green)}
@@ -235,7 +244,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .foot{text-align:center;margin-top:36px;padding-top:20px;border-top:1px solid var(--border)}
 .foot .addr{font-size:12.5px;font-weight:700;color:var(--text-2);line-height:1.7}
 .foot .addr a{color:var(--green-dark);font-weight:800;text-decoration:none}
-.foot .brand{margin-top:14px;font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:.04em}
+.foot .brand{margin-top:14px;font-size:11px;font-weight:800;color:var(--text-3);letter-spacing:.04em}
 
 .processing{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
 .spinner{width:52px;height:52px;border:5px solid var(--surface-3);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite}
@@ -298,6 +307,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
     <div class="hero-center" id="heroCenter">🌿 Centro Cuídate · Coín</div>
   </header>
 
+  <main id="contenido">
   <div class="sec-label">
     <h2>Próximos talleres</h2>
     <span class="count" id="wsCount" style="display:none"></span>
@@ -313,6 +323,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
        puede ser publicidad engañosa. Edita el array TESTIMONIOS más abajo. -->
   <div class="sec-label" id="testiLabel" style="display:none"><h2>Lo que dicen nuestras clientas</h2></div>
   <div id="testiGrid" class="ws-grid" style="display:none"></div>
+  </main>
 
   <footer class="foot">
     <div class="addr" id="footAddr"></div>
@@ -328,7 +339,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 </div>
 
 <div class="ovl" id="ovl" style="display:none">
-  <div class="sheet" id="sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" onerror="console.log('FB app offline')"></script>
@@ -505,7 +516,7 @@ function renderWorkshops(){
     html+='<div class="ws-meta">';
     if(w.price>0)html+='<span class="ws-chip price">💳 '+w.price.toFixed(2).replace('.',',')+' € <span style="opacity:.8;font-weight:700;font-size:10px">IVA incl.</span></span>';
     html+='<span class="ws-chip spots'+(few?' few':'')+'">👥 '+(left>0?(left+' plaza'+(left!==1?'s':'')+' libre'+(left!==1?'s':'')):'Completo')+'</span>';
-    html+='<button type="button" class="ws-chip" style="border:none;cursor:pointer;background:rgba(37,211,102,.13);color:#128C7E" onclick="event.stopPropagation();shareWorkshop(\''+w.id+'\')">📤 Compartir</button>';
+    html+='<button type="button" class="ws-chip" style="border:none;cursor:pointer;background:rgba(37,211,102,.13);color:var(--wa-text)" onclick="event.stopPropagation();shareWorkshop(\''+w.id+'\')">📤 Compartir</button>';
     html+='</div>';
     html+='<div class="ws-spots-bar"><div class="ws-spots-fill'+(few?' few':'')+'" style="width:'+pctFull+'%"></div></div>';
     if(left>0)html+='<button class="ws-cta" type="button" onclick="event.stopPropagation();openBooking(\''+w.id+'\')">✨ Reservar mi plaza</button>';
@@ -541,7 +552,7 @@ function openBooking(wsId){
   h+='<div class="info"><div class="n">'+esc(selectedWorkshop.name)+'</div><div class="t">🕐 '+esc(w.time)+' h · '+fmtFullDate(w.date)+'</div></div>';
   if(selectedWorkshop.price>0)h+='<div class="price"><div class="amt">'+priceStr+' €</div><div class="lbl">IVA incluido</div></div>';
   h+='</div>';
-  h+='<div class="err-msg" id="bkErr"></div>';
+  h+='<div class="err-msg" id="bkErr" role="alert"></div>';
   h+='<div class="field"><label for="bkName">Tu nombre completo</label><input id="bkName" type="text" autocomplete="name" placeholder="Nombre y apellidos" maxlength="60"></div>';
   h+='<div class="field"><label for="bkPhone">Teléfono móvil</label><input id="bkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" maxlength="20"></div>';
   h+='<div class="field"><label for="bkNote">Nota (opcional)</label><textarea id="bkNote" placeholder="¿Alguna duda o preferencia?" maxlength="300"></textarea></div>';
@@ -562,19 +573,55 @@ function openBooking(wsId){
 }
 
 var _closeTimer=null;
-function openOvl(){ var o=$('ovl'); if(_closeTimer){clearTimeout(_closeTimer);_closeTimer=null;} o.style.display='flex'; requestAnimationFrame(function(){o.classList.add('on');}); document.body.style.overflow='hidden'; }
-function closeSheet(){ var o=$('ovl'); o.classList.remove('on'); document.body.style.overflow=''; if(_closeTimer)clearTimeout(_closeTimer); _closeTimer=setTimeout(function(){o.style.display='none';_closeTimer=null;},300); }
+/* La hoja es un diálogo: se anuncia, recibe el foco, el tabulador no sale de ella,
+   Escape la cierra y al cerrar el foco vuelve a donde estaba. */
+var _dlgOrigen=null;
+function openOvl(){
+  var o=$('ovl'), sh=$('sheet');
+  if(_closeTimer){clearTimeout(_closeTimer);_closeTimer=null;}
+  var ae=document.activeElement;
+  if(ae&&ae!==document.body&&!sh.contains(ae))_dlgOrigen=ae;
+  o.style.display='flex'; requestAnimationFrame(function(){o.classList.add('on');}); document.body.style.overflow='hidden';
+  var w=document.querySelector('.wrap'); if(w){w.setAttribute('inert','');w.setAttribute('aria-hidden','true');}
+  var t=sh.querySelector('.sheet-title,h2');
+  if(t){ if(!t.id)t.id='dlgTitulo'; t.setAttribute('tabindex','-1'); sh.setAttribute('aria-labelledby',t.id); sh.removeAttribute('aria-label'); }
+  else { sh.removeAttribute('aria-labelledby'); sh.setAttribute('aria-label','Ventana'); }
+  setTimeout(function(){ if(t&&!sh.contains(document.activeElement)){try{t.focus({preventScroll:true});}catch(e){}} },60);
+}
+function closeSheet(){
+  var o=$('ovl'); o.classList.remove('on'); document.body.style.overflow='';
+  var w=document.querySelector('.wrap'); if(w){w.removeAttribute('inert');w.removeAttribute('aria-hidden');}
+  var vuelta=_dlgOrigen; _dlgOrigen=null;
+  if(vuelta&&document.contains(vuelta)){try{vuelta.focus({preventScroll:true});}catch(e){}}
+  if(_closeTimer)clearTimeout(_closeTimer); _closeTimer=setTimeout(function(){o.style.display='none';_closeTimer=null;},300);
+}
+document.addEventListener('keydown',function(e){
+  var o=$('ovl'); if(!o||!o.classList.contains('on'))return;
+  if(e.key==='Escape'||e.key==='Esc'){ e.preventDefault(); if(_bkDraft)volverAReserva(); else closeSheet(); return; }
+  if(e.key!=='Tab')return;
+  var f=[].filter.call($('sheet').querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea,select,[tabindex]:not([tabindex="-1"])'),function(x){return x.offsetParent!==null;});
+  if(!f.length)return;
+  var pri=f[0], ult=f[f.length-1], ae=document.activeElement;
+  if(e.shiftKey&&(ae===pri||!$('sheet').contains(ae))){e.preventDefault();ult.focus();}
+  else if(!e.shiftKey&&(ae===ult||!$('sheet').contains(ae))){e.preventDefault();pri.focus();}
+});
 $('ovl').addEventListener('click',function(e){ if(e.target===this)closeSheet(); });
 
-function bkErr(msg){ var e=$('bkErr'); if(e){e.textContent=msg;e.classList.add('on');} }
+function bkErr(msg,campo){
+  var e=$('bkErr'); if(e){e.textContent='';e.classList.add('on');setTimeout(function(){e.textContent=msg;},30);}
+  ['bkName','bkPhone','bkGdpr'].forEach(function(id){var x=$(id);if(x){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');}});
+  var c=campo&&$(campo);
+  if(c){ c.setAttribute('aria-invalid','true'); c.setAttribute('aria-describedby','bkErr'); try{c.focus();}catch(_){} }
+  else if(e&&e.scrollIntoView){ try{e.scrollIntoView({block:'center'});}catch(_){} }
+}
 
 function startBooking(){
   var name=($('bkName').value||'').trim();
   var phoneRaw=($('bkPhone').value||'').trim();
   var note=($('bkNote').value||'').trim().slice(0,300);
-  if(name.length<2){ bkErr('Escribe tu nombre completo.'); $('bkName').focus(); return; }
-  if(!validPhone(phoneRaw)){ bkErr('Introduce un teléfono válido (solo números).'); $('bkPhone').focus(); return; }
-  if(!$('bkGdpr').checked){ bkErr('Debes aceptar el tratamiento de tus datos para reservar.'); return; }
+  if(name.length<2){ bkErr('Escribe tu nombre completo.','bkName'); return; }
+  if(!validPhone(phoneRaw)){ bkErr('Introduce un teléfono válido (solo números).','bkPhone'); return; }
+  if(!$('bkGdpr').checked){ bkErr('Debes aceptar el tratamiento de tus datos para reservar.','bkGdpr'); return; }
   var phone=normPhone(phoneRaw);
 
   var w=workshops[selectedWorkshop.id];

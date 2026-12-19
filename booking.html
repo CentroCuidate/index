@@ -370,20 +370,21 @@ function fmtFullDate(iso){
 }
 function normPhone(s){s=(s||'').trim();var plus=s.charAt(0)==='+';var d=s.replace(/[^0-9]/g,'');return (plus?'+':'')+d;}
 function validPhone(s){var d=(s||'').replace(/[^0-9]/g,'');return d.length>=9&&d.length<=15;}
-/* FALLO A: una reserva "pend. de pago" caduca a las 48h y deja de ocupar plaza */
-var EXPIRY_MS=48*3600*1000;
-function _isExpired(a){
-  if(!a)return true;
-  var paid=(a.paid===true)||(a.status==='confirmed');
-  if(paid)return false;
-  if(a.status!=='pending_payment')return false; // 'pending' manual no caduca
-  var t=new Date(a.createdAt||0).getTime();
-  return (Date.now()-t)>EXPIRY_MS;
-}
+/* Plazas ocupadas. Una reserva pendiente de pago ocupa su plaza hasta que el
+   centro la cobra o la libera (antes caducaba sola a las 48 h y se borraba,
+   aunque la clienta hubiera pagado). Las canceladas no cuentan. */
+var PLAZO_PAGO_H=48;
 function _countActive(att){
   if(!att)return 0;
   var arr=Array.isArray(att)?att:Object.keys(att).map(function(k){return att[k];});
-  return arr.filter(function(a){return a && !_isExpired(a);}).length;
+  return arr.filter(function(a){return a && a.status!=='cancelled';}).length;
+}
+/* Contador atómico de plazas (lo mantiene el centro y lo sube cada reserva). */
+var ocupadas={};
+function _ocupadas(id,w){
+  var n=_countActive(w&&w.attendees);
+  var c=ocupadas[id];
+  return (typeof c==='number'&&c>n)?c:n;
 }
 /* Cuenta atrás humana hasta el taller */
 function _countdown(dateIso,timeStr){
@@ -412,6 +413,11 @@ function _countdown(dateIso,timeStr){
       workshops=s.val()||{};
       renderWorkshops();
     },function(){ renderWorkshops(); });
+    // Puede no estar permitido con reglas antiguas: entonces se ignora
+    fbDB.ref('centrocuidate/booking/'+sede+'/ocupadas').on('value',function(s){
+      ocupadas=s.val()||{};
+      renderWorkshops();
+    },function(){});
   }catch(e){ fbDB=null; renderWorkshops(); }
 })();
 
@@ -430,8 +436,7 @@ function renderWorkshops(){
       if(wm<=nowMins)return;
     }
     var maxAt=w.maxAttendees||8;
-    // FALLO A: no contar como ocupadas las reservas sin pagar de hace >48h (caducadas)
-    var occupied=_countActive(w.attendees);
+    var occupied=_ocupadas(id,w);
     list.push({id:id,date:w.date,time:w.time,max:maxAt,occupied:occupied,
       note:w.note||'',price:(typeof w.price==='number'?w.price:parseFloat(w.price)||0),
       sumupLink:w.sumupLink||'', name:w.name||'Taller Skin Care'});
@@ -496,7 +501,7 @@ function updateChrome(){
 function openBooking(wsId){
   var w=workshops[wsId]; if(!w)return;
   var maxAt=w.maxAttendees||8;
-  var occupied=_countActive(w.attendees);
+  var occupied=_ocupadas(wsId,w);
   if(occupied>=maxAt){ toast('Este taller está completo'); return; }
   selectedWorkshop={id:wsId,date:w.date,time:w.time,price:(typeof w.price==='number'?w.price:parseFloat(w.price)||0),
     sumupLink:w.sumupLink||'', name:w.name||'Taller Skin Care', max:maxAt, dur:(w.dur||90)};
@@ -549,10 +554,12 @@ function startBooking(){
   var phone=normPhone(phoneRaw);
 
   var w=workshops[selectedWorkshop.id];
-  var occupied=w?_countActive(w.attendees):0;
-  if(w&&occupied>=(w.maxAttendees||8)){ bkErr('Lo sentimos, este taller se acaba de completar.'); return; }
+  var maxAt=w?(w.maxAttendees||8):8;
+  var occupied=w?_ocupadas(selectedWorkshop.id,w):0;
+  if(w&&occupied>=maxAt){ bkErr('Lo sentimos, este taller se acaba de completar.'); return; }
+  if(!fbDB){ bkErr('No hay conexión con el sistema de reservas. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.'); return; }
 
-  var btn=$('payBtn'); if(btn){btn.disabled=true;btn.textContent='Preparando…';}
+  var btn=$('payBtn'); var btnTxt=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='Guardando tu reserva…';}
   var reqId='req_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
   var paid=!!(selectedWorkshop.price>0 && selectedWorkshop.sumupLink);
   var req={
@@ -573,25 +580,57 @@ function startBooking(){
     else{ finalizeBooking(req, false); }
   }
 
-  if(fbDB){
-    var writes=[];
-    writes.push(fbDB.ref('centrocuidate/booking/'+sede+'/requests/'+reqId).set(req));
-    /* PRIVACIDAD: el taller es de lectura pública, así que ahí sólo se guarda
-       el estado de la plaza. Nombre, teléfono y nota van a una zona privada
-       que sólo puede leer el centro. */
+  function fallo(msg){
+    if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+    bkErr(msg||'No se ha podido guardar tu reserva. No se ha hecho ningún cargo. Inténtalo de nuevo o escríbenos por WhatsApp.');
+  }
+  var base='centrocuidate/booking/'+sede;
+  var wid=selectedWorkshop.id;
+  /* A11: primero se aparta la plaza con una operación atómica sobre el
+     contador (dos reservas a la vez no pueden coger la última plaza). */
+  function apartarPlaza(){
+    return fbDB.ref(base+'/ocupadas/'+wid).transaction(function(cur){
+      var n=(typeof cur==='number')?cur:_countActive(w&&w.attendees);
+      if(n>=maxAt)return; // completo: no se escribe
+      return n+1;
+    }).then(function(res){
+      return res&&res.committed?'ok':'completo';
+    },function(){
+      // Si no se puede ni leer el contador, son las reglas antiguas: seguimos
+      return fbDB.ref(base+'/ocupadas/'+wid).once('value').then(function(sn){
+        var v=sn.val();
+        return (typeof v==='number'&&v>=maxAt)?'completo':'error';
+      },function(){ return 'antiguas'; });
+    });
+  }
+  /* Nunca se escriben nombre, teléfono ni nota en el taller público. */
+  function guardar(){
     var attPub={ status: paid ? 'pending_payment' : 'pending',
       requestId:reqId, createdAt:new Date().toISOString() };
     var attPrv={ name:name, phone:phone, note:note };
-    var attRef=fbDB.ref('centrocuidate/booking/'+sede+'/workshops/'+selectedWorkshop.id+'/attendees/'+reqId);
-    /* Nunca se escriben nombre, teléfono ni nota en el taller público, ni
-       siquiera si falla la zona privada: los datos ya van en la solicitud. */
-    writes.push(
-      fbDB.ref('centrocuidate/booking/'+sede+'/attendeesPrivate/'+selectedWorkshop.id+'/'+reqId).set(attPrv)
-        .catch(function(){})
-        .then(function(){ return attRef.set(attPub); })
-    );
-    Promise.all(writes).then(afterWrite).catch(function(){ afterWrite(); });
-  }else{ afterWrite(); }
+    return fbDB.ref(base+'/requests/'+reqId).set(req).then(function(){
+      return fbDB.ref(base+'/attendeesPrivate/'+wid+'/'+reqId).set(attPrv).catch(function(){});
+    }).then(function(){
+      return fbDB.ref(base+'/workshops/'+wid+'/attendees/'+reqId).set(attPub);
+    });
+  }
+  var terminado=false;
+  var reloj=setTimeout(function(){
+    if(terminado)return; terminado=true;
+    fallo('La conexión va muy lenta y no hemos podido confirmar tu reserva. No se ha hecho ningún cargo. Inténtalo de nuevo en un momento.');
+  },20000);
+  apartarPlaza().then(function(r){
+    if(terminado)return;
+    if(r==='completo'){ terminado=true; clearTimeout(reloj); fallo('Lo sentimos, este taller se acaba de completar.'); return; }
+    if(r==='error'){ terminado=true; clearTimeout(reloj); fallo(); return; }
+    return guardar().then(function(){
+      if(terminado)return; terminado=true; clearTimeout(reloj);
+      afterWrite();
+    });
+  }).catch(function(){
+    if(terminado)return; terminado=true; clearTimeout(reloj);
+    fallo();
+  });
 }
 
 /* OPCIÓN A · Tras crear la reserva, mostramos una pantalla que confirma
@@ -615,7 +654,9 @@ function showPayScreen(req){
   if(priceStr)h+='<div class="success-row"><span class="k">Importe</span><span class="v">'+priceStr+' €</span></div>';
   h+='</div>';
   h+='<a class="pay-btn" style="text-decoration:none;margin:0 6px" href="'+esc(selectedWorkshop.sumupLink)+'" target="_blank" rel="noopener" onclick="_paid=true">💳 Pagar '+(priceStr?priceStr+' € ':'')+'ahora</a>';
-  h+='<div class="pay-note"><span class="pay-secure">🔒 Pago seguro con SumUp</span><br>En cuanto recibamos el pago, el centro te confirmará la plaza por WhatsApp.</div>';
+  h+='<div class="pay-note"><span class="pay-secure">🔒 Pago seguro con SumUp</span><br>'
+    +'<strong>Al pagar, escribe tu nombre ('+esc(req.clientName)+')</strong> en el concepto o la nota del pago, para que el centro sepa que es tuyo.<br>'
+    +'Tu plaza queda guardada <strong>'+PLAZO_PAGO_H+' horas</strong> para completar el pago. En cuanto lo recibamos, el centro te confirmará la plaza por WhatsApp.</div>';
   h+='<button class="pay-btn" style="background:var(--surface-3);color:var(--text-2);box-shadow:none;margin:12px 6px 0;width:calc(100% - 12px)" onclick="location.href=\'booking.html?sede='+sede+'\'">Volver a los talleres</button>';
   h+='</div>';
   $('sheet').innerHTML=h;

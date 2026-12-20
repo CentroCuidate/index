@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://*.firebasedatabase.app https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#F4FBF7">
-<title>Talleres · Centro Cuídate</title>
-<meta name="description" content="Reserva tu plaza en los talleres de Centro Cuídate. Plazas limitadas. Reserva online en segundos.">
+<title>Centro Cuídate · Tratamientos y talleres en Coín</title>
+<meta name="description" content="Centro de bienestar en Coín (Málaga): cuidado facial, nutrición, presoterapia y talleres. Pide tu cita online y te confirmamos por WhatsApp.">
+<link rel="canonical" href="https://centrocuidate.github.io/index/booking.html">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="Talleres · Centro Cuídate">
-<meta property="og:description" content="Reserva tu plaza en nuestros talleres. Plazas limitadas.">
+<meta property="og:title" content="Centro Cuídate · Tratamientos y talleres en Coín">
+<meta property="og:description" content="Cuidado facial, nutrición, presoterapia y talleres en Coín. Pide tu cita online.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://centrocuidate.github.io/index/booking.html">
 <meta property="og:image" content="https://centrocuidate.github.io/index/og-talleres.png">
@@ -189,7 +190,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .empty p{font-size:14px;font-weight:600;color:var(--text-2);line-height:1.6;max-width:340px;margin:0 auto}
 .empty .wa-btn{
   display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:12px 22px;
-  background:var(--wa);color:#fff;border-radius:var(--r-pill);font-size:14px;font-weight:800;text-decoration:none;
+  background:#0B6E61;color:#fff;border-radius:var(--r-pill);font-size:14px;font-weight:800;text-decoration:none; /* verde WhatsApp oscuro: el texto blanco se lee (contraste AA) */
   box-shadow:0 6px 16px rgba(37,211,102,.28);
 }
 .skel{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;height:150px;position:relative;border:1px solid var(--border)}
@@ -317,6 +318,31 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .ws-card:nth-child(1) .ws-date-cal{animation-delay:.60s}
 .ws-card:nth-child(2) .ws-date-cal{animation-delay:.70s}
 .ws-card:nth-child(3) .ws-date-cal{animation-delay:.80s}
+
+/* Bloque 10 · web que consigue reservas */
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.hero-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r-pill);font-size:15px;font-weight:800;text-decoration:none}
+.hero-cta .cta-pri{background:var(--grad);color:#fff;box-shadow:var(--sh)}
+.hero-cta .cta-wa{background:var(--surface);color:var(--wa-text);border:1.5px solid var(--border-2)}
+.hero-cta a:focus-visible,.info-acc a:focus-visible,.gal-track:focus-visible{outline:2px solid var(--green-dark);outline-offset:3px}
+.galeria{margin:6px -16px 4px}
+.gal-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 10px;scrollbar-width:none}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track figure{margin:0;flex:0 0 78%;max-width:420px;scroll-snap-align:center}
+.gal-track img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--sh-sm);background:var(--surface-3)}
+.gal-track figcaption{font-size:13px;font-weight:600;color:var(--text-2);margin:6px 4px 0}
+.galeria.una .gal-track figure{flex-basis:100%}
+.tr-precio{font-weight:800;color:var(--green-dark)}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:18px}
+.info-about{font-size:15px;line-height:1.6;color:var(--text);margin:0 0 14px;white-space:pre-line}
+.info-row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.info-row:first-child{border-top:none;padding-top:0}
+.info-ico{font-size:18px;line-height:1.4;flex-shrink:0}
+.info-row h3{font-size:13px;font-weight:800;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 3px}
+.info-row p{margin:0;font-size:15px;line-height:1.5;color:var(--text);white-space:pre-line}
+.info-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.info-acc a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r-pill);border:1.5px solid var(--border-2);background:var(--surface-2);color:var(--green-dark);font-size:14px;font-weight:800;text-decoration:none}
+@media (min-width:700px){.gal-track figure{flex-basis:48%}}
 </style>
 </head>
 <body>
@@ -334,13 +360,18 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
     <h1 class="hero-title">Reserva tu <span class="accent">plaza</span></h1>
     <p class="hero-sub">Elige tu taller y reserva tu plaza en segundos. Te confirmamos por WhatsApp en cuanto recibamos el pago.</p>
     <div class="hero-center" id="heroCenter">🌿 Centro Cuídate · Coín</div>
+    <div class="hero-cta" id="heroCta" hidden></div>
   </header>
+
+  <section class="galeria" id="galeria" aria-label="Fotos del centro" hidden>
+    <div class="gal-track" id="galTrack" tabindex="0" role="region" aria-label="Fotos del centro: desliza para ver más"></div>
+  </section>
 
   <main id="contenido">
   <div class="sec-label" id="trLabel" hidden><h2>Tratamientos</h2></div>
   <p class="tr-intro" id="trIntro" hidden>Elige el tratamiento, el día y la hora que te vengan bien. El centro revisa cada solicitud y te confirma la cita por WhatsApp.</p>
   <div id="trGrid" class="ws-grid" hidden></div>
-  <div class="sec-label">
+  <div class="sec-label" id="wsLabel">
     <h2>Próximos talleres</h2>
     <span class="count" id="wsCount" style="display:none"></span>
   </div>
@@ -349,6 +380,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
     <div class="skel"></div>
   </div>
 
+
+  <section id="infoSec" hidden aria-labelledby="infoTit">
+    <div class="sec-label"><h2 id="infoTit">El centro</h2></div>
+    <div class="info-card" id="infoCard"></div>
+  </section>
 
   <!-- TESTIMONIOS
        ⚠️ IMPORTANTE: sustituye estas frases de EJEMPLO por opiniones REALES
@@ -474,9 +510,10 @@ function renderWorkshopsError(){
     fbDB.ref('centrocuidate/booking/'+sede+'/config').once('value').then(function(s){
       var cfg=s.val()||{};
       ownerPhone=(cfg.ownerPhone||'').replace(/[\s\-\+]/g,'');
+      webCfg=(cfg.web&&typeof cfg.web==='object')?cfg.web:null;
       if(wsCargado)renderWorkshops(); // para que salga el botón de WhatsApp
       trCfg=(cfg.treatments&&cfg.treatments.enabled&&Array.isArray(cfg.treatments.services)&&cfg.treatments.services.length)?cfg.treatments:null;
-      renderTratamientos();
+      renderWeb(); // también pinta tratamientos y los botones de la portada
       if(trCfg){
         fbDB.ref('centrocuidate/booking/'+sede+'/takenSlots').on('value',function(s2){
           takenSlots=s2.val()||{};
@@ -484,10 +521,13 @@ function renderWorkshopsError(){
         },function(){});
       }
     }).catch(function(){});
+    // Bloque 10: fotos del centro (si las reglas aún no lo permiten, no se muestran)
+    fbDB.ref('centrocuidate/booking/'+sede+'/fotos').once('value').then(function(s){ renderGaleria(s.val()); }).catch(function(){});
     fbDB.ref('centrocuidate/booking/'+sede+'/workshops').on('value',function(s){
       workshops=s.val()||{};
       wsCargado=true;
       renderWorkshops();
+      renderCta();
     },function(){ renderWorkshopsError(); });
     // Puede no estar permitido con reglas antiguas: entonces se ignora
     fbDB.ref('centrocuidate/booking/'+sede+'/ocupadas').on('value',function(s){
@@ -571,7 +611,7 @@ function renderWorkshops(){
 
 function updateChrome(){
   var fa=$('footAddr');
-  if(fa)fa.innerHTML='📍 <a href="'+center.mapsUrl+'" target="_blank" rel="noopener">'+esc(center.address)+', '+esc(center.city)+'</a>';
+  if(fa)fa.innerHTML='📍 <a href="'+esc(_mapsUrl())+'" target="_blank" rel="noopener">'+esc(_direccion())+'</a>';
   var hc=$('heroCenter'); if(hc)hc.innerHTML=center.emoji+' '+esc(center.name)+' · Coín';
 }
 
@@ -581,21 +621,96 @@ var trCfg=null, takenSlots={}, selectedTreatment=null, trSel={date:'',time:''};
 function _min(t){var p=String(t||'').split(':');return (+p[0]||0)*60+(+p[1]||0);}
 function _hhmm(m){var h=Math.floor(m/60),mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;}
 function _isoDia(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _waNum(){return ownerPhone?(ownerPhone.indexOf('34')===0?ownerPhone:'34'+ownerPhone):'';}
+function _precioDe(id){
+  var l=webCfg&&Array.isArray(webCfg.servicios)?webCfg.servicios:[];
+  for(var i=0;i<l.length;i++){ if(l[i]&&l[i].id===id&&+l[i].price>0)return +l[i].price; }
+  return 0;
+}
+function _fmtPrecio(p){return (Math.round(p*100)%100?p.toFixed(2).replace('.',','):String(Math.round(p)))+' €';}
 function renderTratamientos(){
-  var on=!!trCfg;
+  var conCitas=!!trCfg;
+  var soloLista=!conCitas&&webCfg&&Array.isArray(webCfg.servicios)&&webCfg.servicios.length;
+  var on=conCitas||!!soloLista;
   ['trLabel','trIntro','trGrid'].forEach(function(id){var x=$(id);if(x)x.hidden=!on;});
   if(!on)return;
-  var t=document.querySelector('.hero-title'); if(t)t.innerHTML='Reserva tu <span class="accent">cita</span>';
-  var ey=document.querySelector('.hero-eyebrow'); if(ey)ey.textContent='Tratamientos · Talleres';
-  var sub=document.querySelector('.hero-sub'); if(sub)sub.textContent='Pide cita para tu tratamiento o reserva plaza en un taller. Te confirmamos por WhatsApp.';
+  var lbl=document.querySelector('#trLabel h2'); if(lbl)lbl.textContent=conCitas?'Tratamientos':'Servicios';
+  var intro=$('trIntro');
+  if(conCitas){
+    var t=document.querySelector('.hero-title'); if(t)t.innerHTML='Reserva tu <span class="accent">cita</span>';
+    var ey=document.querySelector('.hero-eyebrow'); if(ey)ey.textContent='Tratamientos · Talleres';
+    var sub=document.querySelector('.hero-sub'); if(sub)sub.textContent='Pide cita para tu tratamiento o reserva plaza en un taller. Te confirmamos por WhatsApp.';
+    if(intro)intro.textContent='Elige el tratamiento, el día y la hora que te vengan bien. El centro revisa cada solicitud y te confirma la cita por WhatsApp.';
+  }else{
+    var t2=document.querySelector('.hero-title'); if(t2)t2.innerHTML='Tu momento de <span class="accent">cuidarte</span>';
+    var ey2=document.querySelector('.hero-eyebrow'); if(ey2)ey2.textContent='Tratamientos · Talleres';
+    var sub2=document.querySelector('.hero-sub'); if(sub2)sub2.textContent='Cuidado facial, nutrición y talleres en Coín. Escríbenos y te buscamos hueco.';
+    if(intro)intro.textContent=ownerPhone?'Escríbenos por WhatsApp y te buscamos hueco.':'Pregúntanos en el centro y te buscamos hueco.';
+  }
+  var lista=conCitas?trCfg.services:webCfg.servicios;
   var h='';
-  trCfg.services.forEach(function(sv){
+  lista.forEach(function(sv){
     if(!sv||!_safeKey(sv.id))return;
+    var pr=_precioDe(sv.id);
     h+='<div class="tr-card"><div class="tr-ico" aria-hidden="true">'+esc(sv.icon||'✨')+'</div>';
-    h+='<div class="tr-info"><h3 class="tr-name">'+esc(sv.name)+'</h3><div class="tr-dur">'+(+sv.dur||30)+' minutos</div></div>';
-    h+='<button type="button" class="tr-btn" onclick="openTreatment(\''+sv.id+'\')" aria-label="Pedir cita: '+esc(sv.name)+'">Pedir cita</button></div>';
+    h+='<div class="tr-info"><h3 class="tr-name">'+esc(sv.name)+'</h3><div class="tr-dur">'+(+sv.dur||30)+' minutos'+(pr?' · <span class="tr-precio">'+_fmtPrecio(pr)+'</span>':'')+'</div></div>';
+    if(conCitas)h+='<button type="button" class="tr-btn" onclick="openTreatment(\''+sv.id+'\')" aria-label="Pedir cita: '+esc(sv.name)+'">Pedir cita</button>';
+    else if(_waNum())h+='<a class="tr-btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+_waNum()+'?text='+encodeURIComponent('Hola, me gustaría pedir cita para '+sv.name)+'" aria-label="Pedir cita por WhatsApp: '+esc(sv.name)+'">WhatsApp</a>';
+    h+='</div>';
   });
   $('trGrid').innerHTML=h;
+  renderCta();
+}
+/* ── Bloque 10 · Portada, galería, «El centro» y datos para Google ── */
+var webCfg=null;
+function renderCta(){
+  var el=$('heroCta'); if(!el)return;
+  var h='';
+  if(trCfg)h+='<a class="cta-pri" href="#trLabel">Pedir cita</a>';
+  else if(webCfg&&Array.isArray(webCfg.servicios)&&webCfg.servicios.length)h+='<a class="cta-pri" href="#trLabel">Ver servicios</a>';
+  else if(Object.keys(workshops||{}).length)h+='<a class="cta-pri" href="#wsLabel">Ver talleres</a>';
+  if(_waNum())h+='<a class="cta-wa" target="_blank" rel="noopener" href="https://wa.me/'+_waNum()+'?text='+encodeURIComponent('Hola, quería información sobre el centro')+'">WhatsApp</a>';
+  el.innerHTML=h; el.hidden=!h;
+}
+function _direccion(){ return (webCfg&&webCfg.direccion)||(center.address+', '+center.city); }
+function _mapsUrl(){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(center.name+', '+_direccion()); }
+function renderWeb(){
+  var w=webCfg||{};
+  var h='';
+  if(w.about)h+='<p class="info-about">'+esc(w.about)+'</p>';
+  if(w.horario)h+='<div class="info-row"><div class="info-ico" aria-hidden="true">🕒</div><div><h3>Horario</h3><p>'+esc(w.horario)+'</p></div></div>';
+  h+='<div class="info-row"><div class="info-ico" aria-hidden="true">📍</div><div><h3>Dirección</h3><p>'+esc(_direccion())+'</p></div></div>';
+  h+='<div class="info-acc">';
+  h+='<a target="_blank" rel="noopener" href="'+esc(_mapsUrl())+'">Cómo llegar</a>';
+  if(_waNum())h+='<a target="_blank" rel="noopener" href="https://wa.me/'+_waNum()+'">WhatsApp</a>';
+  if(w.instagram&&/^[A-Za-z0-9._]{1,30}$/.test(w.instagram))h+='<a target="_blank" rel="noopener" href="https://www.instagram.com/'+esc(w.instagram)+'/">Instagram</a>';
+  if(w.resenasUrl&&/^https:\/\/[^\s"'<>]+$/.test(w.resenasUrl))h+='<a target="_blank" rel="noopener" href="'+esc(w.resenasUrl)+'">Reseñas en Google</a>';
+  h+='</div>';
+  $('infoCard').innerHTML=h; $('infoSec').hidden=false;
+  updateChrome(); renderCta(); renderTratamientos(); _datosGoogle();
+}
+function renderGaleria(v){
+  var l=(v&&Array.isArray(v.lista))?v.lista.filter(function(f){return f&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f.src||'');}).slice(0,6):[];
+  var g=$('galeria'); if(!g)return;
+  if(!l.length){g.hidden=true;return;}
+  var h='';
+  l.forEach(function(f,i){
+    var alt=String(f.alt||'').slice(0,100);
+    h+='<figure><img src="'+f.src+'" alt="'+esc(alt||('Foto '+(i+1)+' de '+center.name))+'"'+(i>0?' loading="lazy"':'')+' decoding="async">'+(alt?'<figcaption>'+esc(alt)+'</figcaption>':'')+'</figure>';
+  });
+  $('galTrack').innerHTML=h; g.classList.toggle('una',l.length===1); g.hidden=false;
+}
+/* Datos estructurados (LocalBusiness) para que Google muestre dirección y horario */
+function _datosGoogle(){
+  try{
+    var o={'@context':'https://schema.org','@type':'HealthAndBeautyBusiness',name:center.name,url:location.origin+location.pathname,
+      address:{'@type':'PostalAddress',streetAddress:center.address,addressLocality:'Coín',addressRegion:'Málaga',postalCode:'29100',addressCountry:'ES'}};
+    if(webCfg&&webCfg.about)o.description=webCfg.about;
+    if(_waNum())o.telephone='+'+_waNum();
+    if(webCfg&&webCfg.instagram)o.sameAs=['https://www.instagram.com/'+webCfg.instagram+'/'];
+    var el=$('ldjson'); if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ldjson';document.head.appendChild(el);}
+    el.textContent=JSON.stringify(o).replace(/</g,'\\u003c');
+  }catch(e){}
 }
 /* Ocupados: citas de la agenda (takenSlots) y talleres publicados */
 function _ocupado(fecha,minIni,minFin){
@@ -987,7 +1102,7 @@ function finalizeBooking(req, paid){
   if(paid&&req.price>0)h+='<div class="success-row"><span class="k">Pagado</span><span class="v">'+req.price.toFixed(2).replace('.',',')+' €</span></div>';
   h+='</div>';
   var num=ownerPhone?(ownerPhone.indexOf('34')===0?ownerPhone:'34'+ownerPhone):'';
-  if(num)h+='<a class="empty" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--wa);color:#fff;padding:14px;font-weight:800;font-size:14px;margin:0 6px" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent('Hola, acabo de reservar plaza en el taller del '+fmtFullDate(req.date)+' a las '+req.time+'. ¡Gracias!')+'">💬 Escribir al centro</a>';
+  if(num)h+='<a class="empty" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#0B6E61;color:#fff;padding:14px;font-weight:800;font-size:14px;margin:0 6px" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent('Hola, acabo de reservar plaza en el taller del '+fmtFullDate(req.date)+' a las '+req.time+'. ¡Gracias!')+'">💬 Escribir al centro</a>';
   h+='<button class="pay-btn" style="background:var(--grad);margin:16px 6px 0;width:calc(100% - 12px)" onclick="location.href=\'booking.html?sede='+sede+'\'">'+(esTr?'Volver al inicio':'Ver más talleres')+'</button>';
   h+='</div>';
   $('sheet').innerHTML=h;

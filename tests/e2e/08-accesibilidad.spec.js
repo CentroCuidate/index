@@ -68,6 +68,8 @@ test('con teclado se elige una clienta guardada en «Nueva venta»', async ({ br
   const fila = page.locator('#ncClientList div[onclick^="selectSavedClient"]', { hasText: 'Clienta 1' }).first();
   await expect(fila).toHaveAttribute('tabindex', '0');
   await expect(fila).toHaveAttribute('role', 'button');
+  // Como una usuaria de teclado: la ventana abre con el foco en el buscador y luego va a la fila
+  await expect(page.locator('#ncSearch')).toBeFocused();
   await fila.focus();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => !!activeClient && activeClient.name)).toBe('Clienta 1');

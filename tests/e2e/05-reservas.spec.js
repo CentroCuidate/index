@@ -99,6 +99,14 @@ test('reserva sin pagar de hace 3 días: no se borra, avisa y se puede cobrar', 
   const ctx = await browser.newContext();
   const page = await abrir(ctx, db);
   await expect(page.locator('text=/más de 48 h sin pagar/').first()).toBeVisible({ timeout: 15000 });
+  // Otro aviso que llegue a la vez no lo tapa, y «Ver» lleva a Talleres
+  await page.evaluate(() => showToast('Otro aviso'));
+  const aviso48 = page.locator('.mdc-toast', { hasText: 'más de 48 h sin pagar' });
+  await expect(aviso48).toBeVisible();
+  await page.screenshot({ path: `${CAPTURAS}/31-aviso-48h-con-ver.png` });
+  await aviso48.getByRole('button', { name: 'Ver' }).click();
+  await expect(page.locator('#modRoot')).toContainText('Taller Piel');
+  await page.evaluate(() => closeMod());
   await page.waitForTimeout(1500);
   // No se ha borrado nada
   expect(db.get(`${WS}/w1/attendees/${att}`)).not.toBeNull();

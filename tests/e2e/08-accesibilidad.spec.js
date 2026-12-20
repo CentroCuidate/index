@@ -11,6 +11,10 @@ function nuevaBD() { const db = new FakeRTDB(); db.set(RUTA, semilla()); return 
 
 async function axe(page) {
   await page.addScriptTag({ path: AXE });
+  // Medir el estado final: esperar a que acaben las animaciones/transiciones con fin (no las infinitas)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => {}))));
   return page.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
     return r.violations.filter((v) => v.impact !== 'minor')

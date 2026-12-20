@@ -24,3 +24,12 @@ App de gestión de un centro de bienestar (un único `index.html`) y web públic
 ## Pruebas
 - No hay entorno de pruebas ni tests automáticos. Lo que no puedas verificar (todo lo que requiere sesión iniciada o la base de datos real), dilo claramente al usuario y pídele que lo pruebe.
 - Se puede probar HTML/JS aislado en Chrome sin interfaz con la misma política CSP de la app.
+
+## Sistema de diseño (Bloque 12)
+- Letras propias en `vendor/fonts/` (Nunito y Playfair Display, licencia OFL): nunca volver a Google Fonts (la CSP no lo permite).
+- Tokens en `:root` (app y web): `--brand`, `--brand-strong`, `--brand-soft`, `--accent`, `--font`, `--font-display`, `--fs-xs…--fs-3xl` (12–34 px), `--s1…--s6` (4–32 px), `--z-nav/--z-sheet/--z-toast/--z-max`. Usa estos en vez de valores sueltos.
+- Letra mínima 12 px en todo (la prueba 12 lo comprueba en las pantallas principales).
+- Iconos: sprite Lucide al principio del `<body>` (`<symbol id="i-…">`). Uso: `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-nombre"/></svg>`. Para añadir uno, copia su SVG de lucide-static (ISC). Mosaicos: `.ic-tile.tone-brand|blue|gold|coral|teal|purple`.
+- Clases comunes: `.btn` (`.btn-primary`, `.btn-ghost`, `.btn-danger`), `.chip` (`aria-pressed`), `.card`, `.eyebrow`, `.kpi-grid`. El foco visible y los estados hover/active/disabled son comunes.
+- Modo oscuro de la app: `[data-theme="dark"]` (nunca `html.dark`). La web usa `prefers-color-scheme`.
+- Avisos: `showToast` deja un solo aviso sin acción a la vez; los de «Deshacer» llevan `data-accion` y se mantienen.

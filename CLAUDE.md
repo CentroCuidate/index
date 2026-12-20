@@ -22,7 +22,7 @@ App de gestión de un centro de bienestar (un único `index.html`) y web públic
 - El generador de dietas llama a la API de Anthropic desde el navegador con la clave de la usuaria. No envíes nombre ni teléfono de clientes en el prompt.
 
 ## Pruebas
-- No hay entorno de pruebas ni tests automáticos. Lo que no puedas verificar (todo lo que requiere sesión iniciada o la base de datos real), dilo claramente al usuario y pídele que lo pruebe.
+- Pruebas automáticas: `npm run verificar` (sintaxis, unitarias y Playwright con Firebase falsa). Lo que no se pueda verificar con ellas (sesión real, base de datos real), dilo claramente al usuario y pídele que lo pruebe.
 - Se puede probar HTML/JS aislado en Chrome sin interfaz con la misma política CSP de la app.
 
 ## Sistema de diseño (Bloque 12)
@@ -38,3 +38,12 @@ App de gestión de un centro de bienestar (un único `index.html`) y web públic
 - «Mi página web» (Reservas online → Editar): textos en `data.bookingConfig.web`; se publican en `booking/{sede}/config/web` con `_cfgWebPublica()` (nunca datos de clientas).
 - Fotos aparte en `booking/{sede}/fotos` (`{lista:[{src,alt}],v}`), reducidas a 1200 px / JPEG; solo se escriben al pulsar «Guardar y publicar», no en cada sincronización. Necesita la regla `fotos` (lectura pública, escritura de la dueña).
 - La web: portada con botones, galería, servicios con precio, «El centro» (horario, dirección, Cómo llegar, WhatsApp, Instagram, reseñas) y datos LocalBusiness (JSON-LD). Todo lo que viene de la config pasa por `esc()` y los enlaces se validan.
+
+## Facturas en Facturalia (integración)
+- Cada venta cobrada con Tarjeta, Transferencia o Bizum se envía a Facturalia (`/api/integraciones/centro-cuidate/ventas`), que emite la factura serie `CC2026-0001` y guarda el PDF en el Drive de la dueña. El efectivo no se factura.
+- Configuración privada en `users/{uid}/config/facturalia` (dirección, clave, métodos, «desde», IVA de productos). La clave **nunca** va en `data` ni en `booking`.
+- La cola sale de las ventas (`_facCola`): sin `venta.factura`, o en ensayo cuando Facturalia ya está en real. Facturalia no duplica: el id de la venta es la clave.
+- Una venta con `factura.estado==='emitida'` no se edita: se rectifica en Facturalia. Los fallos de red no escriben en la venta (solo el aviso «N facturas sin enviar»).
+- Líneas: tratamientos y bonos = servicio con IVA 21 %; productos = IVA del producto o el de Ajustes (recargo de equivalencia en Facturalia).
+- Datos fiscales opcionales en la caja («Factura con NIF»); sin ellos la factura es simplificada. Se guardan en la ficha (`nombreFiscal`, `nif`, `direccionFiscal`).
+- Pruebas: `tests/e2e/14-facturalia.spec.js` simula Facturalia.

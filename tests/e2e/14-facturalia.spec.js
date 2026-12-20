@@ -112,6 +112,9 @@ test('ventas con tarjeta, transferencia o Bizum se facturan en Facturalia; el ef
   await cerrarTicket(page);
   const aviso = page.locator('#facAvisoVentas .fac-aviso');
   await expect(aviso).toContainText('1 factura sin enviar a Facturalia');
+  // Esperar a que el envío automático (1,2 s después de la venta) haya fallado de verdad
+  await expect.poll(() => page.evaluate(() => !_facEnviando && !!_facError)).toBe(true);
+  await expect(aviso).toContainText('1 factura sin enviar a Facturalia');
   await page.screenshot({ path: `${CAPTURAS}/14-aviso-pendientes.png` });
   fac.caida = false;
   await aviso.getByRole('button', { name: 'Reintentar' }).click();

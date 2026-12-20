@@ -11,6 +11,10 @@ function nuevaBD() { const db = new FakeRTDB(); db.set(RUTA, semilla()); return 
 
 async function axe(page) {
   await page.addScriptTag({ path: AXE });
+  // Medir el estado final: esperar a que acaben las animaciones/transiciones con fin (no las infinitas)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => {}))));
   return page.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
     return r.violations.filter((v) => v.impact !== 'minor')
@@ -68,6 +72,8 @@ test('con teclado se elige una clienta guardada en «Nueva venta»', async ({ br
   const fila = page.locator('#ncClientList div[onclick^="selectSavedClient"]', { hasText: 'Clienta 1' }).first();
   await expect(fila).toHaveAttribute('tabindex', '0');
   await expect(fila).toHaveAttribute('role', 'button');
+  // Como una usuaria de teclado: la ventana abre con el foco en el buscador y luego va a la fila
+  await expect(page.locator('#ncSearch')).toBeFocused();
   await fila.focus();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => !!activeClient && activeClient.name)).toBe('Clienta 1');

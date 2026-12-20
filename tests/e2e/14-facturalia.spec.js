@@ -80,6 +80,10 @@ test('ventas con tarjeta, transferencia o Bizum se facturan en Facturalia; el ef
   await expect.poll(() => (db.get(`centrocuidate/users/${UID}/config/facturalia`) || {}).clave).toBe(CLAVE);
   expect(JSON.stringify(db.get(RUTA))).not.toContain(CLAVE);
   await page.addScriptTag({ path: AXE });
+  // Medir el estado final: esperar a que acaben las animaciones/transiciones con fin (no las infinitas)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => {}))));
   const fallos = await page.evaluate(async () => (await window.axe.run(document.getElementById('facturaliaSection'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } })).violations.filter((v) => v.impact !== 'minor').map((v) => v.id));
   expect(fallos).toEqual([]);
 

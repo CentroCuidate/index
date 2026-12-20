@@ -10,6 +10,10 @@ const { readFileSync } = require('node:fs');
 const AXE = require.resolve('axe-core/axe.min.js');
 async function axe(page, selector = 'body') {
   await page.addScriptTag({ path: AXE });
+  // Medir el estado final: esperar a que acaben las animaciones/transiciones con fin (no las infinitas)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => {}))));
   return page.evaluate(async (sel) => {
     const r = await window.axe.run(document.querySelector(sel), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
     return r.violations.filter((v) => v.impact !== 'minor').map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);

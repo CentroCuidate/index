@@ -1263,6 +1263,49 @@ a.wa-direct{-webkit-touch-callout:none}
 .guia-txt{flex:1;min-width:150px;font-size:13px;font-weight:600;color:var(--text)}
 .guia-btn{min-height:44px;padding:8px 14px;border-radius:var(--r-pill);border:1.5px solid var(--btn-g1);background:transparent;color:var(--green-text);font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
 .set-grupo-tit{margin:4px 4px 10px}
+/* Bloque 11 */
+.regalo-chk{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:600;color:var(--text);margin:6px 0 10px;cursor:pointer;line-height:1.4}
+.regalo-chk input{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--green)}
+.regalo-link{background:none;border:none;padding:4px 0;font:inherit;font-size:11px;font-weight:700;color:var(--purple);text-decoration:underline;cursor:pointer;min-height:24px}
+.regalo-tarjeta{border-radius:18px;padding:24px 20px;text-align:center;background:linear-gradient(135deg,#0B5E52,#1E8C77);color:#fff;box-shadow:0 10px 30px rgba(11,94,82,.3);margin-bottom:14px}
+.regalo-centro{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.regalo-para{font-size:22px;font-weight:800;margin:12px 0 6px}
+.regalo-que{font-size:16px;font-weight:700}
+.regalo-de{font-size:13px;margin-top:8px;font-style:italic}
+.regalo-cod{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border-radius:20px;padding:6px 12px}
+.seg-card{margin:12px 18px 0;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-md);padding:12px 14px}
+.seg-tit{font-size:14px;font-weight:800;color:var(--text);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.seg-num{font-size:11px;background:var(--green);color:#fff;border-radius:20px;padding:2px 8px}
+.seg-lista{list-style:none;margin:0;padding:0}
+.seg-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2)}
+.seg-item:first-child{border-top:none}
+.seg-txt{flex:1;min-width:0}
+.seg-nom{font-size:13px;font-weight:700;color:var(--text)}
+.seg-det{font-size:12px;color:var(--text2);margin-top:2px}
+.seg-wa,.seg-ok{min-height:40px;padding:0 12px;border-radius:var(--r-sm);font:inherit;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.seg-wa{background:#0B7A6B;color:#fff;border:none}
+.seg-ok{background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2)}
+.tr-cfg{border:1.5px solid var(--border2);border-radius:var(--r-md);padding:10px 14px 12px;margin:0 0 14px}
+.tr-cfg-tit{font-size:13px;font-weight:800;color:var(--text);padding:0 6px}
+.tr-dias{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tr-dia{position:relative;cursor:pointer}
+.tr-dia input{position:absolute;opacity:0;width:1px;height:1px}
+.tr-dia span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:700}
+.tr-dia input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.tr-dia input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.tkt-btn.resena{background:#FFF4D6;color:#7A5300;border:1.5px solid #E0B94A}
+[data-theme="dark"] .tkt-btn.resena{background:#3A2F12;color:#FFD98A;border-color:#8A6D22}
+.consent-ficha{display:flex;align-items:center;gap:10px;background:var(--red-light);color:var(--text);border-radius:var(--r-md);padding:10px 13px;margin-bottom:12px;font-size:12px;font-weight:700}
+.consent-ficha.ok{background:var(--green-light)}
+.consent-ficha span{flex:1}
+.consent-ver{min-height:36px;padding:0 12px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.consent-texto{font-size:13px;line-height:1.6;color:var(--text);background:var(--surface2);border-radius:var(--r-md);padding:12px 14px;margin-bottom:12px;max-height:34vh;overflow-y:auto;white-space:pre-wrap}
+.consent-pad-wrap{position:relative;margin-bottom:8px}
+.consent-pad{display:block;width:100%;height:auto;aspect-ratio:3/1;background:#fff;border:2px dashed var(--border2);border-radius:var(--r-md);touch-action:none;cursor:crosshair}
+[data-theme="dark"] .consent-pad{background:#1b2422}
+.consent-borrar{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text2);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.consent-firma{display:block;width:100%;height:auto;color:var(--text);background:var(--surface2);border-radius:var(--r-md);margin:8px 0}
+.err-cf{color:var(--red);font-size:12px;font-weight:700;min-height:16px;margin-bottom:6px}
 .set-avanzado{margin-top:8px}
 .set-avanzado-sum{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:12px 16px;margin-bottom:10px;border-radius:var(--r-md);background:var(--surface2);border:1.5px solid var(--border2);color:var(--text);font-size:14px;font-weight:800}
 .set-avanzado-sum::-webkit-details-marker{display:none}
@@ -2079,6 +2122,8 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
       <div class="set-card-title">&#128200; Resumen de alertas</div>
       <div id="settingsAlertSummary"></div>
     </div>
+    <div class="set-card" id="resenasSection"></div>
+    <div class="set-card" id="consentSection"></div>
     <div class="set-card">
       <div class="set-card-title">&#128100; Mi cuenta</div>
       <div class="acc-info-row">
@@ -6096,7 +6141,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.19-2306';
+var APP_BUILD='2026.12.20-0003';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -8630,6 +8675,7 @@ function showVentaTicket(venta){
   h+='<button class="tkt-btn share" onclick="shareTicketWA(\''+venta.id+'\')" style="background:#0B7A6B;color:#fff;box-shadow:0 4px 14px rgba(37,211,102,.3)">&#128172; WhatsApp</button>';
   h+='<button class="tkt-btn" onclick="printTicket(\''+venta.id+'\')" style="background:var(--surface2);color:var(--text2)">&#128424; PDF</button>';
   if(navigator.share){h+='<button class="tkt-btn share" onclick="shareTicket(\''+venta.ventaNum+'\','+venta.totalRevenue+')">&#128279; Compartir</button>';}
+  if(_puedePedirResena(venta))h+='<button class="tkt-btn resena" id="btnResena" type="button" onclick="pedirResena(\''+venta.id+'\')">⭐ Pedir reseña</button>';
   h+='</div>';
   h+='</div></div>';
   document.getElementById('modRoot').innerHTML=h;
@@ -9752,6 +9798,8 @@ function renderSettings(){
       +'<div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px">Recibe avisos de citas y cumplea\u00f1os aunque la app est\u00e9 en segundo plano (Android/Chrome).</div>'
       +'<button onclick="requestPushPermission()" style="width:100%;padding:11px;border-radius:var(--r-sm);border:1.5px solid var(--blue);background:var(--blue-light);color:var(--blue);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">'+('Notification' in window&&Notification.permission==='granted'?'\u2713 Notificaciones activadas':'\uD83D\uDD14 Activar notificaciones')+'</button>';
   }
+  var _rs=document.getElementById('resenasSection');if(_rs)_rs.innerHTML=_htmlResenasAjustes();
+  var _cs=document.getElementById('consentSection');if(_cs)_cs.innerHTML=_htmlConsentAjustes();
   // Theme switcher
   var dm=document.getElementById('darkModeSection');
   if(dm){
@@ -10185,6 +10233,7 @@ function openProdModal(id,preserveData){
   h+='</select></div>';
   if(!isS)h+='<div><span class="sh-lbl">Stock</span><input id="fS" class="fld" type="number" min="0" inputmode="numeric" value="'+(p?p.stock:0)+'"></div></div>';
   else h+='</div>';
+  if(!isS){h+='<div><span class="sh-lbl">Le dura a la clienta (d\u00edas por unidad)</span><input id="fDur" class="fld" type="number" min="0" max="365" inputmode="numeric" placeholder="'+((p&&p.cat==='nutricion')||(!p)?'30 (nutrici\u00f3n)':'Sin aviso de recompra')+'" value="'+(p&&p.diasDura?p.diasDura:'')+'"><div class="set-desc" style="margin:-6px 0 10px">Para avisarte cuando a una clienta se le est\u00e9 acabando. D\u00e9jalo vac\u00edo para usar 30 d\u00edas en nutrici\u00f3n; 0 = no avisar.</div></div>';}
   if(!isS){h+='<div class="row2"><div><span class="sh-lbl">M\u00ednimo</span><input id="fM" class="fld" type="number" min="0" inputmode="numeric" value="'+(p?p.minStock:data.globalMin)+'"></div><div><span class="sh-lbl">Repos.</span><input id="fD" class="fld" type="date" value="'+(p&&p.repDate?p.repDate:'')+'"></div></div>';}
   h+='<div class="sh-div"></div>';
   if(!isS){
@@ -10279,7 +10328,8 @@ function saveProd(){
     minStock:isS?0:Math.max(0,parseInt((document.getElementById('fM')||{}).value,10)||data.globalMin),
     repDate:(!isS&&document.getElementById('fD'))?(document.getElementById('fD').value||''):'',
     costPrice:isS?0:(parseFloat(((document.getElementById('fCo')||{}).value||'').replace(',','.'))||0),
-    sellPrice:parseFloat(((document.getElementById('fSe')||{}).value||'').replace(',','.'))||0
+    sellPrice:parseFloat(((document.getElementById('fSe')||{}).value||'').replace(',','.'))||0,
+    diasDura:(function(){var el=document.getElementById('fDur');if(isS||!el)return undefined;var v=(el.value||'').trim();if(v==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,Math.min(365,n));})()
   };
 
   // ── Recoger componentes del pack (solo para servicios) ──
@@ -10309,6 +10359,7 @@ function saveProd(){
         }
         p.name=name;p.cat=obj.cat;p.isService=obj.isService;p.stock=obj.stock;
         p.minStock=obj.minStock;p.repDate=obj.repDate;p.costPrice=obj.costPrice;p.sellPrice=obj.sellPrice;
+        if(obj.diasDura!==undefined){if(obj.diasDura===null)delete p.diasDura;else p.diasDura=obj.diasDura;}
         // Si el nombre cambió, migrar la definición del pack
         if(old!==name&&sd().packBundles){
           if(sd().packBundles[old]){
@@ -10329,6 +10380,7 @@ function saveProd(){
   }else{
     data.products.push({id:uid(),name:name,sales:[],cat:obj.cat,isService:obj.isService,
       stock:obj.stock,minStock:obj.minStock,repDate:obj.repDate,costPrice:obj.costPrice,sellPrice:obj.sellPrice});
+    if(obj.diasDura!=null)data.products[data.products.length-1].diasDura=obj.diasDura;
   }
   save();fbSave();closeMod();renderStock();
   if(isS&&document.querySelectorAll('[id^="pack_chk_"]:checked').length===0&&document.querySelectorAll('[id^="pack_chk_"]').length>0){
@@ -11181,6 +11233,7 @@ function openClientDetail(id){
     h+='</div>';
   }
   if(c.notes){h+='<div style="background:var(--surface2);border-radius:var(--r-md);padding:10px 14px;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:12px;line-height:1.6">&#128221; '+esc(c.notes)+'</div>';}
+  h+=_htmlConsentFicha(c);
   // Bonos del cliente
   var clientBonos=(sd().bonos||[]).filter(function(b){return b.clientId===c.id;});
   if(clientBonos.length){
@@ -11188,7 +11241,8 @@ function openClientDetail(id){
     clientBonos.forEach(function(b){
       var pct=b.total>0?Math.round((b.total-b.remaining)/b.total*100):100;
       h+='<div style="background:var(--purple-light);border-radius:var(--r-md);padding:10px 13px;display:flex;align-items:center;gap:10px;margin-bottom:6px">';
-      h+='<div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--purple)">'+esc(b.service||'Sesión general')+'</div>';
+      h+='<div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--purple)">'+(b.regalo?'🎁 ':'')+esc(b.service||'Sesión general')+'</div>';
+      if(b.regalo)h+='<button type="button" class="regalo-link" onclick="abrirTarjetaRegalo(\''+b.id+'\')">Ver tarjeta regalo</button>';
       h+='<div style="height:5px;border-radius:10px;background:rgba(124,92,191,.2);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:var(--purple);border-radius:10px"></div></div></div>';
       h+='<div style="text-align:center;flex-shrink:0"><div style="font-size:18px;font-weight:700;color:var(--purple)">'+b.remaining+'</div><div style="font-size:9px;color:var(--text3);font-weight:600">restantes</div></div>';
       if(b.remaining>0)h+='<button onclick="usarBono(\''+b.id+'\');closeMod();setTimeout(function(){openClientDetail(\''+c.id+'\')},300)" style="padding:7px 10px;border-radius:var(--r-sm);border:none;background:#6A4BAE;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer">Usar</button>';
@@ -13205,6 +13259,355 @@ function buildWorkshopsDashSection(){
   return out;
 }
 
+/* ══════════════════════════════════════════
+   Bloque 11 · Funciones nuevas
+   - Tratamientos online (la dueña aprueba): configuración pública
+   - Seguimiento: recompras de producto, bonos por renovar, reseñas
+   - Tarjeta regalo
+   - Consentimiento informado con firma en pantalla
+   ══════════════════════════════════════════ */
+var _DIAS_CORTOS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function _cfgTratamientos(){
+  if(!data.bookingConfig)data.bookingConfig={services:{}};
+  var t=data.bookingConfig.treatments;
+  if(!t)t=data.bookingConfig.treatments={enabled:false,days:[1,2,3,4,5],start:'10:00',end:'19:00',notice:12,maxDays:30,off:{}};
+  if(!t.off)t.off={};
+  return t;
+}
+/* Lo que se publica en booking/{sede}/config: sin datos personales */
+function _cfgTratamientosPublica(){
+  var t=_cfgTratamientos();
+  if(!t.enabled)return {enabled:false};
+  var svcs=[];
+  BOOKING_SERVICES_CC.forEach(function(s){
+    if(t.off&&t.off[s.id])return;
+    var custom=data.bookingConfig.services&&data.bookingConfig.services[s.id];
+    svcs.push({id:s.id,name:s.name,icon:s.icon,dur:(custom&&custom.dur)||s.dur,prepBefore:s.prepBefore||0,prepAfter:s.prepAfter||0});
+  });
+  return {enabled:true,days:(t.days||[]).slice(),start:t.start,end:t.end,notice:t.notice||0,maxDays:t.maxDays||30,services:svcs};
+}
+function _htmlConfigTratamientos(){
+  var t=_cfgTratamientos();
+  var h='<fieldset class="tr-cfg"><legend class="tr-cfg-tit">💆 Tratamientos online</legend>';
+  h+='<label class="regalo-chk"><input type="checkbox" id="trOn"'+(t.enabled?' checked':'')+'> Las clientas pueden pedir cita para un tratamiento desde la web</label>';
+  h+='<div class="set-desc" style="margin:-4px 0 10px">Cada petición te llega como solicitud: tú la apruebas o la rechazas. Solo se ofrecen horas libres de tu agenda.</div>';
+  h+='<span class="sh-lbl">Días</span><div class="tr-dias" role="group" aria-label="Días con citas online">';
+  [1,2,3,4,5,6,0].forEach(function(d){
+    var on=(t.days||[]).indexOf(d)>=0;
+    h+='<label class="tr-dia"><input type="checkbox" id="trDia'+d+'"'+(on?' checked':'')+'><span>'+_DIAS_CORTOS[d]+'</span></label>';
+  });
+  h+='</div>';
+  h+='<div class="row2"><div><span class="sh-lbl">Desde</span><input id="trIni" class="fld" type="time" step="1800" value="'+esc(t.start||'10:00')+'"></div><div><span class="sh-lbl">Hasta</span><input id="trFin" class="fld" type="time" step="1800" value="'+esc(t.end||'19:00')+'"></div></div>';
+  h+='<div class="row2"><div><span class="sh-lbl">Antelación mínima</span><select id="trAntel" class="fld">';
+  [[2,'2 horas'],[12,'12 horas'],[24,'1 día'],[48,'2 días']].forEach(function(o){h+='<option value="'+o[0]+'"'+((t.notice||12)===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+  h+='</select></div><div><span class="sh-lbl">Hasta dentro de</span><select id="trMax" class="fld">';
+  [[14,'2 semanas'],[30,'1 mes'],[60,'2 meses']].forEach(function(o){h+='<option value="'+o[0]+'"'+((t.maxDays||30)===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+  h+='</select></div></div>';
+  h+='<span class="sh-lbl">Tratamientos que se pueden pedir</span>';
+  BOOKING_SERVICES_CC.forEach(function(sv){
+    h+='<label class="regalo-chk"><input type="checkbox" id="trSvc_'+sv.id+'"'+(t.off&&t.off[sv.id]?'':' checked')+'> '+sv.icon+' '+esc(sv.name)+'</label>';
+  });
+  h+='</fieldset>';
+  return h;
+}
+function _leerConfigTratamientos(){
+  var t=_cfgTratamientos();
+  var g=function(id){return document.getElementById(id);};
+  var days=[];for(var d=0;d<7;d++){var c=g('trDia'+d);if(c&&c.checked)days.push(d);}
+  var ini=(g('trIni')||{}).value||'10:00',fin=(g('trFin')||{}).value||'19:00';
+  var on=!!(g('trOn')&&g('trOn').checked);
+  if(on){
+    if(!days.length)return 'Elige al menos un día para las citas online';
+    if(!(ini<fin))return 'La hora de fin debe ser posterior a la de inicio';
+  }
+  var off={};
+  BOOKING_SERVICES_CC.forEach(function(sv){var c=g('trSvc_'+sv.id);if(c&&!c.checked)off[sv.id]=true;});
+  if(on&&Object.keys(off).length===BOOKING_SERVICES_CC.length)return 'Deja al menos un tratamiento disponible';
+  t.enabled=on;t.days=days;t.start=ini;t.end=fin;
+  t.notice=parseInt((g('trAntel')||{}).value,10)||12;
+  t.maxDays=parseInt((g('trMax')||{}).value,10)||30;
+  t.off=off;
+  return '';
+}
+
+/* ── Seguimiento: recompras ── */
+function _diasDuraProducto(p){
+  if(!p||p.isService||p.cat==='servicios')return 0;
+  if(p.diasDura===0)return 0;
+  if(p.diasDura>0)return p.diasDura;
+  return p.cat==='nutricion'?30:0;
+}
+function _sumarDias(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return _isoLocal(d);}
+function _diasEntre(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);}
+/* Para cada clienta y producto, la última compra: si se le acaba en ≤ 7 días (o se le
+   acabó hace ≤ 30) y no ha vuelto a comprarlo, se propone escribirle. */
+function _recomprasPendientes(){
+  var hoy=_isoLocal(new Date());
+  var prods={};(data.products||[]).forEach(function(p){prods[p.id]=p;});
+  var ultima={};
+  ventasActivas().forEach(function(v){
+    if(!v||!v.date||(!v.clientId&&!v.clientPhone&&!v.clientName))return;
+    var cKey=v.clientId||('t:'+(v.clientPhone||'').replace(/\D/g,''))||('n:'+(v.clientName||'').toLowerCase());
+    (v.items||[]).forEach(function(it){
+      var p=prods[it.productId];if(!p)return;
+      var dias=_diasDuraProducto(p);if(!dias)return;
+      var k=cKey+'|'+p.id;
+      var prev=ultima[k];
+      if(!prev||v.date>prev.date)ultima[k]={date:v.date,qty:it.qty||1,venta:v,prod:p};
+      else if(v.date===prev.date)prev.qty+=it.qty||1;
+    });
+  });
+  var out=[];
+  Object.keys(ultima).forEach(function(k){
+    var u=ultima[k],dias=_diasDuraProducto(u.prod)*Math.max(1,u.qty);
+    var fin=_sumarDias(u.date,dias);
+    var falta=_diasEntre(hoy,fin);
+    if(falta>7||falta<-30)return;
+    var cli=_clientaDeVenta(u.venta);
+    var avisos=(cli&&cli.recompraAvisada)||{};
+    if(avisos[u.prod.id]&&avisos[u.prod.id]>=u.date)return; // ya se le escribió tras esta compra
+    out.push({tipo:'recompra',cli:cli,nombre:(cli&&cli.name)||u.venta.clientName||'Clienta',tel:(cli&&cli.phone)||u.venta.clientPhone||'',prod:u.prod,falta:falta,fecha:u.date});
+  });
+  out.sort(function(a,b){return a.falta-b.falta;});
+  return out;
+}
+function _clientaDeVenta(v){
+  var cs=sd().clients||[];
+  if(v.clientId){for(var i=0;i<cs.length;i++)if(cs[i].id===v.clientId)return cs[i];}
+  var t=(v.clientPhone||'').replace(/\D/g,'');
+  if(t){for(var j=0;j<cs.length;j++)if((cs[j].phone||'').replace(/\D/g,'')===t)return cs[j];}
+  var n=(v.clientName||'').toLowerCase();
+  if(n){for(var k=0;k<cs.length;k++)if((cs[k].name||'').toLowerCase()===n)return cs[k];}
+  return null;
+}
+/* ── Seguimiento: bonos por renovar (1 sesión o caducan en 14 días) ── */
+function _bonosPorRenovar(){
+  var hoy=_isoLocal(new Date()),lim=_sumarDias(hoy,14);
+  return (sd().bonos||[]).filter(function(b){
+    if(!b||(b.remaining||0)<=0||b.renovacionAvisada)return false;
+    if(b.expiresAt&&b.expiresAt<hoy)return false;
+    return (b.remaining||0)===1||(b.expiresAt&&b.expiresAt<=lim);
+  }).map(function(b){
+    var cli=(sd().clients||[]).find(function(c){return c.id===b.clientId;});
+    return {tipo:'bono',bono:b,cli:cli,nombre:(cli&&cli.name)||b.clientName||'Clienta',tel:(cli&&cli.phone)||''};
+  });
+}
+function _nombrePila(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+function _msgSeguimiento(x){
+  var centro=(SEDES[activeSede]||SEDES.cc).name;
+  var nom=_nombrePila(x.nombre);
+  if(x.tipo==='recompra')return '¡Hola'+(nom?' '+nom:'')+'! 😊 Soy de '+centro+'. Por las fechas, puede que se te esté acabando '+x.prod.name+'. ¿Quieres que te lo prepare? Me dices y te lo dejo listo.';
+  var b=x.bono;
+  var cad=b.expiresAt?' Caduca el '+fdate(b.expiresAt)+'.':'';
+  return '¡Hola'+(nom?' '+nom:'')+'! 😊 Te escribo de '+centro+'. Te '+(b.remaining===1?'queda 1 sesión':'quedan '+b.remaining+' sesiones')+' de tu bono'+(b.service?' de '+b.service:'')+'.'+cad+' ¿Te reservo la próxima cita o te preparo un bono nuevo?';
+}
+function _tarjetaSeguimiento(){
+  var lista=_recomprasPendientes().concat(_bonosPorRenovar());
+  if(!lista.length)return '';
+  window._segLista=lista;
+  var h='<section class="seg-card" aria-labelledby="segTit"><h2 id="segTit" class="seg-tit">💬 Para escribir hoy <span class="seg-num">'+lista.length+'</span></h2><ul class="seg-lista">';
+  lista.slice(0,8).forEach(function(x,i){
+    var det=x.tipo==='recompra'
+      ?('Se le '+(x.falta<0?'acabó hace '+(-x.falta)+' d':x.falta===0?'acaba hoy':'acaba en '+x.falta+' d')+': '+esc(x.prod.name))
+      :('Bono'+(x.bono.service?' '+esc(x.bono.service):'')+': '+(x.bono.remaining===1?'le queda 1 sesión':'caduca el '+fdate(x.bono.expiresAt)));
+    h+='<li class="seg-item"><div class="seg-txt"><div class="seg-nom">'+(x.tipo==='recompra'?'🛍️ ':'🎟️ ')+esc(x.nombre)+'</div><div class="seg-det">'+det+'</div></div>';
+    if(x.tel)h+='<button type="button" class="seg-wa" onclick="segEscribir('+i+')" aria-label="WhatsApp a '+esc(x.nombre)+'">WhatsApp</button>';
+    h+='<button type="button" class="seg-ok" onclick="segHecho('+i+')" aria-label="Hecho: quitar de la lista a '+esc(x.nombre)+'">Hecho</button></li>';
+  });
+  h+='</ul></section>';
+  return h;
+}
+function segEscribir(i){
+  var x=(window._segLista||[])[i];if(!x)return;
+  var msg=_msgSeguimiento(x);
+  window.open(waUrl(x.tel,msg),'_blank');
+  if(x.cli&&typeof logCommunication==='function'){try{logCommunication(x.cli.id,x.tipo==='recompra'?'recompra':'bono',msg.slice(0,120));}catch(e){}}
+  segHecho(i,true);
+}
+function segHecho(i,silencio){
+  var x=(window._segLista||[])[i];if(!x)return;
+  if(x.tipo==='recompra'){
+    if(x.cli){if(!x.cli.recompraAvisada)x.cli.recompraAvisada={};x.cli.recompraAvisada[x.prod.id]=_isoLocal(new Date());}
+    else{showToast('Esta venta no tiene clienta guardada',3000);return;}
+  }else{x.bono.renovacionAvisada=_isoLocal(new Date());}
+  save();fbSave();
+  if(!silencio)showToast('✓ Quitado de la lista',1800);
+  renderDashboard();
+}
+
+/* ── Reseñas de Google ── */
+function _urlResenas(){var u=String(sd().resenasUrl||'').trim();return /^https:\/\/[^\s"'<>]+$/.test(u)?u:'';}
+function pedirResena(ventaId){
+  if(!_safeKey(ventaId))return;
+  var url=_urlResenas();if(!url){showToast('Añade el enlace de reseñas en Ajustes',3500);return;}
+  var v=(sd().ventas||[]).find(function(x){return x.id===ventaId;});if(!v)return;
+  var cli=_clientaDeVenta(v);
+  var tel=(cli&&cli.phone)||v.clientPhone||'';
+  if(!tel){showToast('Esta clienta no tiene teléfono',3000);return;}
+  var nom=_nombrePila((cli&&cli.name)||v.clientName);
+  var msg='¡Gracias por venir'+(nom?', '+nom:'')+'! 💚 Si te ha gustado, nos ayudaría muchísimo una reseña en Google (es un minuto): '+url;
+  window.open(waUrl(tel,msg),'_blank');
+  if(cli){cli.resenaPedida=_isoLocal(new Date());save();fbSave();}
+  showToast('✓ Reseña pedida',2000);
+  var b=document.getElementById('btnResena');if(b){b.disabled=true;b.textContent='⭐ Reseña pedida';}
+}
+function _puedePedirResena(v){
+  if(!_urlResenas()||!v||v.anulada)return false;
+  var cli=_clientaDeVenta(v);
+  if(!((cli&&cli.phone)||v.clientPhone))return false;
+  if(cli&&cli.resenaPedida&&_diasEntre(cli.resenaPedida,_isoLocal(new Date()))<180)return false;
+  return true;
+}
+function guardarResenasUrl(){
+  var el=document.getElementById('resenasUrlInp');if(!el)return;
+  var u=el.value.trim();
+  if(u&&!/^https:\/\/[^\s"'<>]+$/.test(u)){showToast('⚠️ El enlace debe empezar por https://',3500);el.focus();return;}
+  sd().resenasUrl=u;save();fbSave();
+  showToast(u?'✓ Enlace de reseñas guardado':'Enlace de reseñas borrado',2000);
+}
+function _htmlResenasAjustes(){
+  var h='<div class="set-card-title">⭐ Reseñas de Google</div>';
+  h+='<div style="padding:0 18px 14px"><div class="set-desc" style="margin-bottom:8px">Pega el enlace para escribir una reseña de tu centro (en Google Business: «Pedir reseñas»). Al cobrar, el ticket te ofrecerá pedirla por WhatsApp; a cada clienta como mucho una vez cada 6 meses.</div>';
+  h+='<input id="resenasUrlInp" class="fld" type="url" inputmode="url" placeholder="https://g.page/r/..." value="'+esc(sd().resenasUrl||'')+'" aria-label="Enlace de reseñas de Google">';
+  h+='<button type="button" class="apply-btn" style="margin:8px 0 0" onclick="guardarResenasUrl()">Guardar enlace</button></div>';
+  return h;
+}
+
+/* ── Tarjeta regalo ── */
+function _codigoRegalo(){
+  var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='';
+  for(var i=0;i<6;i++)r+=c.charAt(Math.floor(Math.random()*c.length));
+  return 'R-'+r;
+}
+function abrirTarjetaRegalo(bonoId){
+  if(!_safeKey(bonoId))return;
+  var b=(sd().bonos||[]).find(function(x){return x.id===bonoId;});
+  if(!b||!b.regalo)return;
+  var cli=(sd().clients||[]).find(function(c){return c.id===b.clientId;});
+  var centro=(SEDES[activeSede]||SEDES.cc).name;
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()">';
+  h+='<div class="sh-handle"></div><div class="sh-title">🎁 Tarjeta regalo</div><div class="sh-body">';
+  h+='<div class="regalo-tarjeta"><div class="regalo-centro">'+esc(centro)+'</div>';
+  h+='<div class="regalo-para">Para '+esc(b.clientName||'')+'</div>';
+  h+='<div class="regalo-que">'+b.total+' sesi'+(b.total===1?'ón':'ones')+(b.service?' de '+esc(b.service):'')+'</div>';
+  if(b.regalo.de)h+='<div class="regalo-de">De parte de '+esc(b.regalo.de)+'</div>';
+  h+='<div class="regalo-cod">Código '+esc(b.regalo.codigo||'')+(b.expiresAt?' · válido hasta el '+fdate(b.expiresAt):'')+'</div></div>';
+  h+='<div class="sh-actions" style="flex-wrap:wrap">';
+  h+='<button class="sbtn gho" type="button" onclick="closeMod()">Cerrar</button>';
+  if(cli&&cli.phone)h+='<button class="sbtn pri" type="button" onclick="enviarTarjetaRegalo(\''+b.id+'\')">💬 Enviar por WhatsApp</button>';
+  h+='</div>';
+  if(!(cli&&cli.phone))h+='<div class="set-desc" style="text-align:center;margin-top:8px">Esta clienta no tiene teléfono: haz una captura de la tarjeta para enviársela.</div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+}
+function enviarTarjetaRegalo(bonoId){
+  if(!_safeKey(bonoId))return;
+  var b=(sd().bonos||[]).find(function(x){return x.id===bonoId;});if(!b||!b.regalo)return;
+  var cli=(sd().clients||[]).find(function(c){return c.id===b.clientId;});if(!cli||!cli.phone)return;
+  var centro=(SEDES[activeSede]||SEDES.cc).name;
+  var msg='🎁 ¡Hola '+_nombrePila(cli.name)+'! '+(b.regalo.de?b.regalo.de+' te regala':'Tienes de regalo')+' '+b.total+' sesi'+(b.total===1?'ón':'ones')+(b.service?' de '+b.service:'')+' en '+centro+'. Tu código es '+b.regalo.codigo+(b.expiresAt?' (válido hasta el '+fdate(b.expiresAt)+')':'')+'. Escríbeme por aquí y te reservo cita. 💚';
+  window.open(waUrl(cli.phone,msg),'_blank');
+  b.regalo.enviado=_isoLocal(new Date());save();fbSave();
+}
+
+/* ── Consentimiento informado con firma ── */
+var CONSENT_TEXTO_DEF='Declaro que he sido informada del tratamiento que voy a recibir, de sus posibles efectos y de los cuidados posteriores, y que he podido hacer las preguntas que he querido. He informado al centro de mis alergias, medicación, embarazo o problemas de salud que puedan afectar al tratamiento. Autorizo al centro a realizarlo y a guardar esta información en mi ficha de clienta, que solo se usará para atenderme. Puedo retirar este consentimiento cuando quiera.';
+function _textoConsentimiento(){return String(sd().consentTexto||'').trim()||CONSENT_TEXTO_DEF;}
+function _ultimoConsentimiento(c){var l=(c&&c.consentimientos)||[];return l.length?l[l.length-1]:null;}
+function abrirConsentimiento(clientId){
+  if(!_safeKey(clientId))return;
+  var c=(sd().clients||[]).find(function(x){return x.id===clientId;});if(!c)return;
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
+  h+='<div class="sh-handle"></div><div class="sh-title">📝 Consentimiento informado</div><div class="sh-body">';
+  h+='<div class="consent-texto">'+esc(_textoConsentimiento())+'</div>';
+  h+='<span class="sh-lbl">Nombre de quien firma</span><input id="cfNombre" class="fld" type="text" maxlength="80" autocomplete="off" value="'+esc(c.name||'')+'">';
+  h+='<span class="sh-lbl" id="cfFirmaLbl">Firma</span>';
+  h+='<div class="consent-pad-wrap"><canvas id="cfPad" class="consent-pad" width="600" height="200" role="img" aria-labelledby="cfFirmaLbl"></canvas>';
+  h+='<button type="button" class="consent-borrar" onclick="_padBorrar()">Borrar firma</button></div>';
+  h+='<label class="regalo-chk"><input type="checkbox" id="cfSinFirma"> No puede firmar en pantalla: acepta y queda constancia con su nombre</label>';
+  h+='<div class="err-cf" id="cfErr" role="alert"></div>';
+  h+='<div class="sh-actions"><button class="sbtn gho" type="button" onclick="closeMod()">Cancelar</button>';
+  h+='<button class="sbtn pri" type="button" onclick="guardarConsentimiento(\''+c.id+'\')">Firmar y guardar</button></div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+  _padIniciar(document.getElementById('cfPad'));
+}
+var _pad=null;
+function _padIniciar(cv){
+  _pad={cv:cv,trazos:[],actual:null};
+  if(!cv)return;
+  var ctx=cv.getContext('2d');
+  ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#123';
+  function pos(e){var r=cv.getBoundingClientRect();var x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height);return [Math.max(0,Math.min(cv.width,x)),Math.max(0,Math.min(cv.height,y))];}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}var p=pos(e);_pad.actual=[p];ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.1,p[1]+.1);ctx.stroke();});
+  cv.addEventListener('pointermove',function(e){if(!_pad.actual)return;e.preventDefault();var p=pos(e);var u=_pad.actual[_pad.actual.length-1];if(Math.abs(p[0]-u[0])+Math.abs(p[1]-u[1])<2)return;_pad.actual.push(p);ctx.lineTo(p[0],p[1]);ctx.stroke();});
+  function fin(){if(_pad.actual){_pad.trazos.push(_pad.actual);_pad.actual=null;}}
+  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);cv.addEventListener('pointerleave',fin);
+}
+function _padBorrar(){if(!_pad||!_pad.cv)return;_pad.trazos=[];_pad.actual=null;_pad.cv.getContext('2d').clearRect(0,0,_pad.cv.width,_pad.cv.height);}
+/* La firma se guarda como trazado SVG (texto corto), no como imagen */
+function _padTrazado(){
+  if(!_pad)return '';
+  return _pad.trazos.map(function(t){return 'M'+t.map(function(p){return p[0]+' '+p[1];}).join('L');}).join('').slice(0,20000);
+}
+function guardarConsentimiento(clientId){
+  if(!_safeKey(clientId))return;
+  var c=(sd().clients||[]).find(function(x){return x.id===clientId;});if(!c)return;
+  var nombre=String(((document.getElementById('cfNombre')||{}).value||'')).trim().slice(0,80);
+  var sin=!!((document.getElementById('cfSinFirma')||{}).checked);
+  var firma=_padTrazado();
+  var err=document.getElementById('cfErr');
+  if(nombre.length<2){if(err)err.textContent='Escribe el nombre de quien firma.';var n=document.getElementById('cfNombre');if(n)n.focus();return;}
+  if(!firma&&!sin){if(err)err.textContent='Falta la firma (o marca que no puede firmar en pantalla).';return;}
+  if(!c.consentimientos)c.consentimientos=[];
+  var ahora=new Date();
+  c.consentimientos.push({id:uid(),fecha:_isoLocal(ahora),hora:(ahora.getHours()<10?'0':'')+ahora.getHours()+':'+(ahora.getMinutes()<10?'0':'')+ahora.getMinutes(),nombre:nombre,texto:_textoConsentimiento(),firma:firma||'',sinFirma:!firma});
+  save();fbSave();haptic('confirm');
+  showToast('✓ Consentimiento guardado',2500);
+  closeModInstant();
+  var vuelta=window._consentVuelta;window._consentVuelta=null;
+  if(vuelta&&_safeKey(vuelta))dashMarkDone(vuelta);else openClientDetail(clientId);
+}
+function verConsentimiento(clientId){
+  if(!_safeKey(clientId))return;
+  var c=(sd().clients||[]).find(function(x){return x.id===clientId;});var k=_ultimoConsentimiento(c);if(!k)return;
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
+  h+='<div class="sh-handle"></div><div class="sh-title">📝 Consentimiento firmado</div><div class="sh-body">';
+  h+='<div class="consent-texto">'+esc(k.texto||'')+'</div>';
+  h+='<div class="set-desc">Firmado por <strong>'+esc(k.nombre||'')+'</strong> el '+fdate(k.fecha)+(k.hora?' a las '+esc(k.hora):'')+'</div>';
+  if(k.firma&&/^[ML0-9 ]+$/.test(k.firma))h+='<svg class="consent-firma" viewBox="0 0 600 200" role="img" aria-label="Firma de '+esc(k.nombre||'')+'"><path d="'+k.firma+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  else if(k.sinFirma)h+='<div class="set-desc">Aceptado sin firma en pantalla.</div>';
+  h+='<div class="sh-actions"><button class="sbtn gho" type="button" onclick="closeMod();setTimeout(function(){openClientDetail(\''+c.id+'\')},300)">Volver</button>';
+  h+='<button class="sbtn pri" type="button" onclick="abrirConsentimiento(\''+c.id+'\')">Firmar de nuevo</button></div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+}
+function _htmlConsentFicha(c){
+  var k=_ultimoConsentimiento(c);
+  var h='<div class="consent-ficha'+(k?' ok':'')+'">';
+  if(k)h+='<span>📝 Consentimiento firmado el '+fdate(k.fecha)+'</span><button type="button" class="consent-ver" onclick="verConsentimiento(\''+c.id+'\')">Ver</button>';
+  else h+='<span>📝 Sin consentimiento firmado</span><button type="button" class="consent-ver" onclick="abrirConsentimiento(\''+c.id+'\')">Firmar ahora</button>';
+  h+='</div>';
+  return h;
+}
+function guardarConsentTexto(){
+  var el=document.getElementById('consentTextoInp');if(!el)return;
+  var t=el.value.trim().slice(0,3000);
+  sd().consentTexto=(t&&t!==CONSENT_TEXTO_DEF)?t:'';
+  save();fbSave();showToast('✓ Texto del consentimiento guardado',2000);
+}
+function _htmlConsentAjustes(){
+  var h='<div class="set-card-title">📝 Consentimiento informado</div>';
+  h+='<div style="padding:0 18px 14px"><div class="set-desc" style="margin-bottom:8px">Texto que firma la clienta antes de su primer tratamiento. Es un modelo general: revísalo y adáptalo a tus tratamientos.</div>';
+  h+='<textarea id="consentTextoInp" class="fld" rows="6" maxlength="3000" aria-label="Texto del consentimiento">'+esc(_textoConsentimiento())+'</textarea>';
+  h+='<button type="button" class="apply-btn" style="margin:8px 0 0" onclick="guardarConsentTexto()">Guardar texto</button></div>';
+  return h;
+}
+
 /* Bloque 9 · Primer uso: 3 pasos mientras la cuenta está vacía (se puede ocultar) */
 function _guiaPrimerUso(){
   try{if(localStorage.getItem('cc_guia_oculta')==='1')return '';}catch(e){}
@@ -13256,6 +13659,7 @@ function renderDashboard(){
   var out=renderDashboardHero();
   out+=_guiaPrimerUso();
   out+=buildJornadaCard();
+  out+=_tarjetaSeguimiento();
 
   // Cumpleaños próximos 7 días
   var bdayAlerts=[];
@@ -14820,6 +15224,13 @@ function openBonoModal(editId){
   h+='</div>';
   h+='<span class="sh-lbl">Fecha de caducidad (opcional)</span>';
   h+='<input id="bn_expires" class="fld" type="date" value="'+(b&&b.expiresAt?b.expiresAt:'')+'">';
+  // Bloque 11: bono o tarjeta regalo
+  if(!b){
+    h+='<label class="regalo-chk"><input type="checkbox" id="bn_regalo" onchange="var x=document.getElementById(\'bn_regaloBox\');if(x)x.hidden=!this.checked"> &#127873; Es un regalo (tarjeta regalo)</label>';
+    h+='<div id="bn_regaloBox" hidden><span class="sh-lbl">De parte de</span><input id="bn_regaloDe" class="fld" type="text" maxlength="60" placeholder="Nombre de quien lo regala"><div class="set-desc" style="margin:-6px 0 10px">Elige arriba a la persona que lo recibe. Al guardar podr\u00e1s envi\u00e1rselo por WhatsApp.</div></div>';
+  }else if(b.regalo){
+    h+='<div class="set-desc" style="margin-bottom:10px">&#127873; Regalo de '+esc(b.regalo.de||'')+' · c\u00f3digo '+esc(b.regalo.codigo||'')+'</div>';
+  }
   h+='<div class="sh-actions">';
   if(b)h+='<button class="sbtn dan" onclick="delBono(\''+b.id+'\')">Eliminar</button>';
   h+='<button class="sbtn gho" onclick="closeMod()">Cancelar</button>';
@@ -14847,7 +15258,13 @@ function saveBono(editId){
   }else{
     var price=parseFloat(((document.getElementById('bn_price')||{}).value||'0').replace(',','.'))||0;
     var bonoId=uid();
-    sd().bonos.push({id:bonoId,clientId:clientId,clientName:clientName,service:service,total:total,remaining:total,price:price,expiresAt:expiresAt,createdAt:_isoLocal(new Date()),history:[]});
+    var _nuevoBono={id:bonoId,clientId:clientId,clientName:clientName,service:service,total:total,remaining:total,price:price,expiresAt:expiresAt,createdAt:_isoLocal(new Date()),history:[]};
+    var _rg=document.getElementById('bn_regalo');
+    if(_rg&&_rg.checked){
+      _nuevoBono.regalo={de:String(((document.getElementById('bn_regaloDe')||{}).value||'')).trim().slice(0,60),codigo:_codigoRegalo()};
+      window._abrirTarjetaRegalo=bonoId;
+    }
+    sd().bonos.push(_nuevoBono);
     // Contabilizar la venta del bono en contabilidad
     if(price>0){
       if(!sd().ventas)sd().ventas=[];
@@ -14870,6 +15287,7 @@ function saveBono(editId){
     }
   }
   save();fbSaveDebounced();closeMod();renderBonos();
+  if(window._abrirTarjetaRegalo){var _b=window._abrirTarjetaRegalo;window._abrirTarjetaRegalo=null;setTimeout(function(){abrirTarjetaRegalo(_b);},380);}
 }
 
 function usarBono(id){
@@ -19699,6 +20117,8 @@ function dashMarkDone(apptId){
   h+='<div style="font-size:14px;font-weight:800;color:var(--text)">'+esc(appt.clientName||'Clienta')+'</div>';
   h+='<div style="font-size:12px;color:var(--text2);font-weight:500;margin-top:2px">'+(appt.service?'✨ '+esc(appt.service):'')+(appt.time?' · '+esc(appt.time):'')+'</div>';
   h+='</div>';
+  var _cliA=appt.clientId?(sd().clients||[]).find(function(x){return x.id===appt.clientId;}):null;
+  if(_cliA&&!_ultimoConsentimiento(_cliA))h+='<div class="consent-ficha"><span>📝 '+esc(_cliA.name||'La clienta')+' no ha firmado el consentimiento</span><button type="button" class="consent-ver" onclick="window._consentVuelta=\''+apptId+'\';abrirConsentimiento(\''+_cliA.id+'\')">Firmar ahora</button></div>';
   // Quick notes
   h+='<label class="sh-lbl" style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">📝 Nota de sesión (opcional)</label>';
   h+='<textarea id="sessionNoteInput" class="fld" rows="3" placeholder="Ej: Buena tolerancia al tratamiento. Interesada en Pack Básico. Próxima cita en 3 semanas." style="resize:none;min-height:80px;margin-bottom:10px"></textarea>';
@@ -20532,7 +20952,7 @@ function syncBookingSlots(sedeId){
     var svc=svcs.filter(function(s){return s.id===(a.serviceId||'');  })[0]||{dur:30,prepBefore:0,prepAfter:0};
     var prepBefore=a.prepBefore!=null?a.prepBefore:(svc.prepBefore||0);
     var prepAfter=a.prepAfter!=null?a.prepAfter:(svc.prepAfter||0);
-    var dur=a.dur||svc.dur||30;
+    var dur=a.dur||parseInt(a.duration,10)||svc.dur||30;
     var totalMins=prepBefore+dur+prepAfter;
     var startBlock=addMins(a.time,-prepBefore);
     var blocks=Math.ceil(totalMins/30);
@@ -20553,6 +20973,8 @@ function syncBookingSlots(sedeId){
     var custom=data.bookingConfig&&data.bookingConfig.services&&data.bookingConfig.services[s.id];
     cfg.services[s.id]={dur:custom&&custom.dur?custom.dur:s.dur};
   });
+  // Bloque 11: tratamientos que las clientas pueden pedir desde la web (la dueña los aprueba)
+  cfg.treatments=_cfgTratamientosPublica();
   // FIX-6: Include M&C schedule so booking.html knows which days/hours are available
   fbDB.ref(getBookingPath(sedeId)+'/config').set(cfg).catch(function(){});
   // Merge taken slots (approved requests + appointments)
@@ -22071,11 +22493,14 @@ function approveBooking(reqId,sid,requestData){
       dur:r.dur||30,
       prepBefore:r.prepBefore||0,
       prepAfter:r.prepAfter||0,
+      duration:r.dur||30,
       status:'pending',note:r.note||'Reserva online',
       bookingId:reqId
     };
-    // Crear clienta si no existe (compat con código antiguo)
-    var existingInSede=data.sedes[sid].clients.filter(function(cl){return cl.phone&&cl.phone.replace(/\D/g,'')===(r.clientPhone||'').replace(/\D/g,'');})[0];
+    if(!r.isWorkshop)appt.online=true;
+    // Crear clienta si no existe (compat con código antiguo). Bloque 11: si ya se ha
+    // encontrado o creado arriba, no se crea otra (salían clientas duplicadas)
+    var existingInSede=clientId?true:data.sedes[sid].clients.filter(function(cl){return cl.phone&&cl.phone.replace(/\D/g,'')===(r.clientPhone||'').replace(/\D/g,'');})[0];
     if(!existingInSede){
       data.sedes[sid].clients.push({id:uid(),name:r.clientName,phone:r.clientPhone,createdAt:_isoLocal(new Date()),notes:'Clienta desde reserva online'});
     }
@@ -22364,6 +22789,8 @@ function openBookingConfigModal(){
   h+='<button type="button" onclick="closeModInstant();openWorkshopsModal()" style="width:100%;padding:11px;border-radius:var(--r-sm);border:none;background:linear-gradient(135deg,#F472B6,#EC4899);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(236,72,153,.25)">⚙️ Gestionar talleres</button>';
   h+='</div>';
 
+  // Bloque 11: tratamientos que se pueden pedir desde la web
+  h+=_htmlConfigTratamientos();
   // Service durations per center
   h+='<div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">⏱️ Duraciones por servicio</div>';
   h+='<div style="font-size:11px;font-weight:700;color:var(--green-text);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding:6px 0;border-bottom:1px solid var(--border)">Centro Cuídate</div>';
@@ -22401,8 +22828,11 @@ function saveBookingConfig(){
   var phone=((document.getElementById('ownerPhoneInput')||{}).value||'').trim();
   if(phone)data.ownerPhone=phone;
   if(!data.bookingConfig)data.bookingConfig={services:{}};
-  // El antiguo bloque M&C ya no se renderiza; los inputs no existen, así
-  // que no hay nada que leer aquí.
+  // Bloque 11: tratamientos online
+  if(document.getElementById('trOn')){
+    var _err=_leerConfigTratamientos();
+    if(_err){showToast('\u26a0\uFE0F '+_err,4000);return;}
+  }
   save();fbSave();
   syncBookingSlots('cc');
   closeMod();

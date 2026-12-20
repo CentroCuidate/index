@@ -28,7 +28,7 @@
   --bg:#F4FBF7; --bg-2:#EAF5EE; --surface:#FFFFFF; --surface-2:#F7FBF8; --surface-3:#EBF5EF;
   --border:rgba(15,77,52,.08); --border-2:rgba(15,77,52,.15); --border-accent:rgba(31,170,118,.32);
   --text:#0E2419; --text-2:rgba(14,36,25,.72); --text-3:rgba(14,36,25,.66); --text-muted:rgba(14,36,25,.28);
-  --red:#D84A3F; --amber:#E89B1B; --blue:#2B7DD1; --wa:#25D366;
+  --red:#D84A3F; --red-text:#A3291F; --amber:#E89B1B; --blue:#2B7DD1; --wa:#25D366;
   --r-sm:10px; --r:14px; --r-md:18px; --r-lg:24px; --r-xl:32px; --r-pill:999px;
   --sh-sm:0 2px 8px rgba(15,77,52,.06);
   --sh:0 8px 26px rgba(15,77,52,.10);
@@ -40,6 +40,7 @@
 /* Modo oscuro automático según el sistema del cliente */
 @media (prefers-color-scheme: dark){
   :root{
+    --red-text:#FF9A8F;
     --bg:#0F1713; --bg-2:#131D17; --surface:#1A2620; --surface-2:#16211B; --surface-3:#223129;
     --border:rgba(122,220,178,.09); --border-2:rgba(122,220,178,.17); --border-accent:rgba(46,204,142,.35);
     /* verdes y dorados de texto, claros para que se lean sobre fondo oscuro */
@@ -104,6 +105,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 }
 
 .ws-grid{display:flex;flex-direction:column;gap:14px}
+.ws-grid[hidden],.sec-label[hidden],.tr-intro[hidden]{display:none}
+.tr-intro{font-size:13px;font-weight:600;color:var(--text-2);margin:-6px 2px 14px;line-height:1.5}
+.tr-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:16px 18px}
+.tr-ico{font-size:28px;flex-shrink:0}
+.tr-info{flex:1;min-width:0}
+.tr-name{font-size:15px;font-weight:800;color:var(--text)}
+.tr-dur{font-size:12.5px;font-weight:600;color:var(--text-2);margin-top:3px}
+.tr-btn{min-height:44px;padding:0 16px;border:none;border-radius:var(--r-pill);background:var(--grad);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0}
+.tr-lbl{display:block;font-size:12px;font-weight:800;color:var(--text-2);margin:14px 0 8px}
+.tr-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.tr-chips.wrap{flex-wrap:wrap;overflow:visible;margin-bottom:12px}
+.tr-chip{flex-shrink:0;min-width:56px;min-height:44px;padding:6px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.2}
+.tr-chip small{display:block;font-size:10.5px;font-weight:800;color:var(--text-2)}
+.tr-chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
+.tr-chip[aria-pressed="true"] small{color:#fff}
+.tr-chip:focus-visible,.tr-btn:focus-visible{outline:3px solid var(--green-dark);outline-offset:2px}
+.tr-vacio{font-size:13px;font-weight:600;color:var(--text-2);padding:6px 2px}
 .ws-card{
   position:relative;background:var(--surface);border-radius:var(--r-lg);
   box-shadow:var(--sh);overflow:hidden;border:1px solid var(--border);
@@ -214,7 +232,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .gdpr{display:flex;align-items:flex-start;gap:10px;margin:6px 0 16px;font-size:12px;font-weight:600;color:var(--text-2);line-height:1.5}
 .gdpr input{width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:var(--green)}
 .gdpr a{color:var(--green-dark);font-weight:800}
-.err-msg{display:none;background:rgba(216,74,63,.08);border:1px solid rgba(216,74,63,.2);color:var(--red);font-size:12.5px;font-weight:700;padding:10px 14px;border-radius:var(--r);margin-bottom:12px}
+.err-msg{display:none;background:rgba(216,74,63,.08);border:1px solid rgba(216,74,63,.2);color:var(--red-text);font-size:12.5px;font-weight:700;padding:10px 14px;border-radius:var(--r);margin-bottom:12px}
 .err-msg.on{display:block}
 
 .pay-btn{
@@ -308,6 +326,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   </header>
 
   <main id="contenido">
+  <div class="sec-label" id="trLabel" hidden><h2>Tratamientos</h2></div>
+  <p class="tr-intro" id="trIntro" hidden>Elige el tratamiento, el día y la hora que te vengan bien. El centro revisa cada solicitud y te confirma la cita por WhatsApp.</p>
+  <div id="trGrid" class="ws-grid" hidden></div>
   <div class="sec-label">
     <h2>Próximos talleres</h2>
     <span class="count" id="wsCount" style="display:none"></span>
@@ -316,6 +337,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
     <div class="skel"></div>
     <div class="skel"></div>
   </div>
+
 
   <!-- TESTIMONIOS
        ⚠️ IMPORTANTE: sustituye estas frases de EJEMPLO por opiniones REALES
@@ -441,6 +463,14 @@ function renderWorkshopsError(){
       var cfg=s.val()||{};
       ownerPhone=(cfg.ownerPhone||'').replace(/[\s\-\+]/g,'');
       if(wsCargado)renderWorkshops(); // para que salga el botón de WhatsApp
+      trCfg=(cfg.treatments&&cfg.treatments.enabled&&Array.isArray(cfg.treatments.services)&&cfg.treatments.services.length)?cfg.treatments:null;
+      renderTratamientos();
+      if(trCfg){
+        fbDB.ref('centrocuidate/booking/'+sede+'/takenSlots').on('value',function(s2){
+          takenSlots=s2.val()||{};
+          if(selectedTreatment&&$('trDias'))_pintarDias();
+        },function(){});
+      }
     }).catch(function(){});
     fbDB.ref('centrocuidate/booking/'+sede+'/workshops').on('value',function(s){
       workshops=s.val()||{};
@@ -533,8 +563,155 @@ function updateChrome(){
   var hc=$('heroCenter'); if(hc)hc.innerHTML=center.emoji+' '+esc(center.name)+' · Coín';
 }
 
+/* ── Bloque 11 · Tratamientos online: la clienta pide día y hora y la dueña
+   aprueba la solicitud desde su app. Solo se ofrecen huecos libres. ── */
+var trCfg=null, takenSlots={}, selectedTreatment=null, trSel={date:'',time:''};
+function _min(t){var p=String(t||'').split(':');return (+p[0]||0)*60+(+p[1]||0);}
+function _hhmm(m){var h=Math.floor(m/60),mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;}
+function _isoDia(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function renderTratamientos(){
+  var on=!!trCfg;
+  ['trLabel','trIntro','trGrid'].forEach(function(id){var x=$(id);if(x)x.hidden=!on;});
+  if(!on)return;
+  var t=document.querySelector('.hero-title'); if(t)t.innerHTML='Reserva tu <span class="accent">cita</span>';
+  var ey=document.querySelector('.hero-eyebrow'); if(ey)ey.textContent='Tratamientos · Talleres';
+  var sub=document.querySelector('.hero-sub'); if(sub)sub.textContent='Pide cita para tu tratamiento o reserva plaza en un taller. Te confirmamos por WhatsApp.';
+  var h='';
+  trCfg.services.forEach(function(sv){
+    if(!sv||!_safeKey(sv.id))return;
+    h+='<div class="tr-card"><div class="tr-ico" aria-hidden="true">'+esc(sv.icon||'✨')+'</div>';
+    h+='<div class="tr-info"><h3 class="tr-name">'+esc(sv.name)+'</h3><div class="tr-dur">'+(+sv.dur||30)+' minutos</div></div>';
+    h+='<button type="button" class="tr-btn" onclick="openTreatment(\''+sv.id+'\')" aria-label="Pedir cita: '+esc(sv.name)+'">Pedir cita</button></div>';
+  });
+  $('trGrid').innerHTML=h;
+}
+/* Ocupados: citas de la agenda (takenSlots) y talleres publicados */
+function _ocupado(fecha,minIni,minFin){
+  for(var m=minIni-(minIni%30);m<minFin;m+=30){ if(takenSlots[fecha+'_'+_hhmm(m)])return true; }
+  for(var k in workshops){
+    var w=workshops[k]; if(!w||w.date!==fecha||w.cancelled)continue;
+    var a=_min(w.time), b=a+(+w.dur||90);
+    if(a<minFin&&minIni<b)return true;
+  }
+  return false;
+}
+function _horasLibres(sv,fecha){
+  var ini=_min(trCfg.start||'10:00'), fin=_min(trCfg.end||'19:00');
+  var dur=+sv.dur||30, pa=+sv.prepBefore||0, pd=+sv.prepAfter||0;
+  var limite=Date.now()+(+trCfg.notice||0)*3600000;
+  var out=[];
+  for(var m=ini;m+dur<=fin;m+=30){
+    var d=new Date(fecha+'T00:00:00'); d.setHours(Math.floor(m/60),m%60,0,0);
+    if(d.getTime()<limite)continue;
+    if(_ocupado(fecha,m-pa,m+dur+pd))continue;
+    out.push(_hhmm(m));
+  }
+  return out;
+}
+function _diasLibres(sv){
+  var dias=trCfg.days||[], out=[], hoy=new Date(); hoy.setHours(12,0,0,0);
+  for(var i=0;i<=(+trCfg.maxDays||30);i++){
+    var d=new Date(hoy); d.setDate(hoy.getDate()+i);
+    if(dias.indexOf(d.getDay())<0)continue;
+    var f=_isoDia(d);
+    if(_horasLibres(sv,f).length)out.push(f);
+  }
+  return out;
+}
+function _svc(id){return (trCfg&&trCfg.services||[]).filter(function(x){return x&&x.id===id;})[0]||null;}
+function openTreatment(id){
+  var sv=_svc(id); if(!sv)return;
+  selectedTreatment=sv; selectedWorkshop=null; trSel={date:'',time:''};
+  var h='<div class="sheet-handle"></div>';
+  h+='<div class="sheet-head"><div class="sheet-title">'+esc(sv.icon||'✨')+' '+esc(sv.name)+'</div>';
+  h+='<button class="sheet-close" onclick="closeSheet()" aria-label="Cerrar">×</button></div>';
+  h+='<div class="sheet-body">';
+  h+='<div class="err-msg" id="bkErr" role="alert"></div>';
+  h+='<span class="tr-lbl" id="trDiasLbl">1. Elige el día</span><div class="tr-chips" id="trDias" role="group" aria-labelledby="trDiasLbl"></div>';
+  h+='<span class="tr-lbl" id="trHorasLbl">2. Elige la hora</span><div class="tr-chips wrap" id="trHoras" role="group" aria-labelledby="trHorasLbl"><div class="tr-vacio">Primero elige un día.</div></div>';
+  h+='<div class="field"><label for="bkName">Tu nombre completo</label><input id="bkName" type="text" autocomplete="name" placeholder="Nombre y apellidos" maxlength="60"></div>';
+  h+='<div class="field"><label for="bkPhone">Teléfono móvil</label><input id="bkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" maxlength="20"></div>';
+  h+='<div class="field"><label for="bkNote">Nota (opcional)</label><textarea id="bkNote" placeholder="¿Algo que debamos saber?" maxlength="300"></textarea></div>';
+  h+='<label class="gdpr"><input type="checkbox" id="bkGdpr"><span>He leído y acepto la <a href="#" onclick="openLegal(\'privacidad\');return false">política de privacidad</a> y las <a href="#" onclick="openLegal(\'condiciones\');return false">condiciones</a>.</span></label>';
+  h+='<button class="pay-btn" id="payBtn" style="background:var(--grad)" onclick="startTreatment()">✨ Enviar solicitud</button>';
+  h+='<div class="pay-note">No se cobra nada ahora. El centro revisa tu solicitud y te confirma la cita por WhatsApp.</div>';
+  h+='</div>';
+  $('sheet').innerHTML=h;
+  _pintarDias();
+  openOvl();
+}
+function _pintarDias(){
+  var sv=selectedTreatment, cont=$('trDias'); if(!sv||!cont)return;
+  var dias=_diasLibres(sv);
+  if(trSel.date&&dias.indexOf(trSel.date)<0){trSel.date='';trSel.time='';}
+  if(!dias.length){cont.innerHTML='<div class="tr-vacio">Ahora mismo no quedan huecos libres. Escríbenos por WhatsApp y te buscamos uno.</div>';_pintarHoras();return;}
+  var h='';
+  dias.forEach(function(f){
+    var d=new Date(f+'T00:00:00');
+    h+='<button type="button" class="tr-chip" aria-pressed="'+(trSel.date===f)+'" onclick="elegirDia(\''+f+'\')"><small>'+DIAS_LARGO[d.getDay()]+'</small>'+d.getDate()+' '+MESES_LARGO[d.getMonth()].slice(0,3)+'</button>';
+  });
+  cont.innerHTML=h;
+  _pintarHoras();
+}
+function _limpiarErr(){var e=$('bkErr');if(e&&/Elige (el día|la hora)/.test(e.textContent)){e.classList.remove('on');e.textContent='';}}
+function elegirDia(f){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f))return;
+  trSel.date=f; trSel.time=''; _limpiarErr();
+  [].forEach.call(document.querySelectorAll('#trDias .tr-chip'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('onclick').indexOf(f)>=0));});
+  _pintarHoras();
+}
+function _pintarHoras(){
+  var cont=$('trHoras'); if(!cont)return;
+  if(!trSel.date){cont.innerHTML='<div class="tr-vacio">Primero elige un día.</div>';return;}
+  var horas=_horasLibres(selectedTreatment,trSel.date);
+  if(trSel.time&&horas.indexOf(trSel.time)<0)trSel.time='';
+  if(!horas.length){cont.innerHTML='<div class="tr-vacio">Este día ya no quedan horas libres.</div>';return;}
+  cont.innerHTML=horas.map(function(t){return '<button type="button" class="tr-chip" aria-pressed="'+(trSel.time===t)+'" onclick="elegirHora(\''+t+'\')">'+t+'</button>';}).join('');
+}
+function elegirHora(t){
+  if(!/^\d{2}:\d{2}$/.test(t))return;
+  trSel.time=t; _limpiarErr();
+  [].forEach.call(document.querySelectorAll('#trHoras .tr-chip'),function(b){b.setAttribute('aria-pressed',String(b.textContent===t));});
+}
+function startTreatment(){
+  var sv=selectedTreatment; if(!sv)return;
+  if(!trSel.date){ bkErr('Elige el día que te viene bien.'); var b1=document.querySelector('#trDias .tr-chip'); if(b1)b1.focus(); return; }
+  if(!trSel.time){ bkErr('Elige la hora que te viene bien.'); var b2=document.querySelector('#trHoras .tr-chip'); if(b2)b2.focus(); return; }
+  var name=($('bkName').value||'').trim();
+  var phoneRaw=($('bkPhone').value||'').trim();
+  var note=($('bkNote').value||'').trim().slice(0,300);
+  if(name.length<2){ bkErr('Escribe tu nombre completo.','bkName'); return; }
+  if(!validPhone(phoneRaw)){ bkErr('Introduce un teléfono válido (solo números).','bkPhone'); return; }
+  if(!$('bkGdpr').checked){ bkErr('Debes aceptar el tratamiento de tus datos para pedir la cita.','bkGdpr'); return; }
+  if(_horasLibres(sv,trSel.date).indexOf(trSel.time)<0){ trSel.time=''; _pintarDias(); bkErr('Esa hora se acaba de ocupar. Elige otra, por favor.'); return; }
+  if(!fbDB){ bkErr('No hay conexión con el sistema de reservas. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.'); return; }
+  var btn=$('payBtn'); var btnTxt=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='Enviando tu solicitud…';}
+  var reqId='req_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  var req={
+    id:reqId, center:sede, centerName:center.name,
+    service:String(sv.name||'Tratamiento').slice(0,100), serviceId:String(sv.id).slice(0,80),
+    isWorkshop:false, date:trSel.date, time:trSel.time,
+    dur:Math.min(480,Math.max(0,parseInt(sv.dur,10)||30)), price:0,
+    clientName:name, clientPhone:normPhone(phoneRaw), note:note,
+    status:'pending', paid:false, createdAt:new Date().toISOString()
+  };
+  var terminado=false;
+  function fallo(){
+    if(terminado)return; terminado=true;
+    if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+    bkErr('No se ha podido enviar tu solicitud. Inténtalo de nuevo o escríbenos por WhatsApp.');
+  }
+  var reloj=setTimeout(fallo,20000);
+  fbDB.ref('centrocuidate/booking/'+sede+'/requests/'+reqId).set(req).then(function(){
+    if(terminado)return; terminado=true; clearTimeout(reloj);
+    selectedTreatment=null;
+    finalizeBooking(req,false);
+  }).catch(function(){ clearTimeout(reloj); fallo(); });
+}
+
 function openBooking(wsId){
   var w=workshops[wsId]; if(!w)return;
+  selectedTreatment=null;
   var maxAt=w.maxAttendees||8;
   var occupied=_ocupadas(wsId,w);
   if(occupied>=maxAt){ toast('Este taller está completo'); return; }
@@ -785,12 +962,13 @@ function finalizeBooking(req, paid){
   var h='<div class="sheet-handle"></div>';
   h+='<div class="success-wrap">';
   h+='<div class="success-ring">✓</div>';
-  h+='<h2>'+(paid?'¡Plaza confirmada!':'¡Reserva enviada!')+'</h2>';
-  h+='<p>'+(paid
+  var esTr=req.isWorkshop===false;
+  h+='<h2>'+(paid?'¡Plaza confirmada!':esTr?'¡Solicitud enviada!':'¡Reserva enviada!')+'</h2>';
+  h+='<p>'+(esTr?'Hemos recibido tu solicitud. El centro la revisará y te <strong>confirmará la cita por WhatsApp</strong>. Hasta entonces la hora no está reservada.':paid
     ? 'Tu pago se ha completado y tu plaza queda <strong>reservada</strong>. Recibirás la confirmación por WhatsApp.'
     : 'Hemos recibido tu solicitud. El centro te confirmará la plaza por WhatsApp lo antes posible.')+'</p>';
   h+='<div class="success-card">';
-  h+='<div class="success-row"><span class="k">Taller</span><span class="v">'+esc(req.service)+'</span></div>';
+  h+='<div class="success-row"><span class="k">'+(esTr?'Tratamiento':'Taller')+'</span><span class="v">'+esc(req.service)+'</span></div>';
   h+='<div class="success-row"><span class="k">Fecha</span><span class="v">'+fmtFullDate(req.date)+'</span></div>';
   h+='<div class="success-row"><span class="k">Hora</span><span class="v">'+esc(req.time)+' h</span></div>';
   h+='<div class="success-row"><span class="k">A nombre</span><span class="v">'+esc(req.clientName)+'</span></div>';
@@ -798,7 +976,7 @@ function finalizeBooking(req, paid){
   h+='</div>';
   var num=ownerPhone?(ownerPhone.indexOf('34')===0?ownerPhone:'34'+ownerPhone):'';
   if(num)h+='<a class="empty" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--wa);color:#fff;padding:14px;font-weight:800;font-size:14px;margin:0 6px" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent('Hola, acabo de reservar plaza en el taller del '+fmtFullDate(req.date)+' a las '+req.time+'. ¡Gracias!')+'">💬 Escribir al centro</a>';
-  h+='<button class="pay-btn" style="background:var(--grad);margin:16px 6px 0;width:calc(100% - 12px)" onclick="location.href=\'booking.html?sede='+sede+'\'">Ver más talleres</button>';
+  h+='<button class="pay-btn" style="background:var(--grad);margin:16px 6px 0;width:calc(100% - 12px)" onclick="location.href=\'booking.html?sede='+sede+'\'">'+(esTr?'Volver al inicio':'Ver más talleres')+'</button>';
   h+='</div>';
   $('sheet').innerHTML=h;
   openOvl();
@@ -916,7 +1094,10 @@ function openLegal(key){
   var L=LEGAL[key]; if(!L)return;
   // Si se abre desde el formulario de reserva, se guarda lo escrito para volver
   _bkDraft=null;
-  if($('bkName')&&selectedWorkshop){
+  if($('bkName')&&selectedTreatment){
+    _bkDraft={tr:selectedTreatment.id,f:trSel.date,h:trSel.time,n:$('bkName').value,p:($('bkPhone')||{}).value||'',
+      t:($('bkNote')||{}).value||'',g:!!($('bkGdpr')||{}).checked};
+  }else if($('bkName')&&selectedWorkshop){
     _bkDraft={id:selectedWorkshop.id,n:$('bkName').value,p:($('bkPhone')||{}).value||'',
       t:($('bkNote')||{}).value||'',g:!!($('bkGdpr')||{}).checked};
   }
@@ -932,8 +1113,13 @@ function openLegal(key){
 }
 function volverAReserva(){
   var d=_bkDraft; _bkDraft=null;
-  if(!d||!workshops[d.id]){closeSheet();return;}
-  openBooking(d.id);
+  if(d&&d.tr&&_svc(d.tr)){
+    openTreatment(d.tr);
+    if(d.f){elegirDia(d.f); if(d.h&&_horasLibres(selectedTreatment,d.f).indexOf(d.h)>=0)elegirHora(d.h);}
+  }else{
+    if(!d||!workshops[d.id]){closeSheet();return;}
+    openBooking(d.id);
+  }
   if($('bkName')){
     $('bkName').value=d.n; if($('bkPhone'))$('bkPhone').value=d.p;
     if($('bkNote'))$('bkNote').value=d.t; if($('bkGdpr'))$('bkGdpr').checked=d.g;

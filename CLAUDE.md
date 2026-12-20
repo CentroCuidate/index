@@ -33,3 +33,8 @@ App de gestión de un centro de bienestar (un único `index.html`) y web públic
 - Clases comunes: `.btn` (`.btn-primary`, `.btn-ghost`, `.btn-danger`), `.chip` (`aria-pressed`), `.card`, `.eyebrow`, `.kpi-grid`. El foco visible y los estados hover/active/disabled son comunes.
 - Modo oscuro de la app: `[data-theme="dark"]` (nunca `html.dark`). La web usa `prefers-color-scheme`.
 - Avisos: `showToast` deja un solo aviso sin acción a la vez; los de «Deshacer» llevan `data-accion` y se mantienen.
+
+## Web pública (Bloque 10)
+- «Mi página web» (Reservas online → Editar): textos en `data.bookingConfig.web`; se publican en `booking/{sede}/config/web` con `_cfgWebPublica()` (nunca datos de clientas).
+- Fotos aparte en `booking/{sede}/fotos` (`{lista:[{src,alt}],v}`), reducidas a 1200 px / JPEG; solo se escriben al pulsar «Guardar y publicar», no en cada sincronización. Necesita la regla `fotos` (lectura pública, escritura de la dueña).
+- La web: portada con botones, galería, servicios con precio, «El centro» (horario, dirección, Cómo llegar, WhatsApp, Instagram, reseñas) y datos LocalBusiness (JSON-LD). Todo lo que viene de la config pasa por `esc()` y los enlaces se validan.

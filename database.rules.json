@@ -18,6 +18,10 @@
             ".read": true,
             ".write": "auth != null && (auth.uid == 'UID_ADMIN_1' || auth.uid == 'UID_ADMIN_2')"
           },
+          "fotos": {
+            ".read": true,
+            ".write": "auth != null && (auth.uid == 'UID_ADMIN_1' || auth.uid == 'UID_ADMIN_2')"
+          },
           "takenSlots": {
             ".read": true,
             ".write": "auth != null && (auth.uid == 'UID_ADMIN_1' || auth.uid == 'UID_ADMIN_2')"

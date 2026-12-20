@@ -333,7 +333,7 @@ body{
 .kpi.k-blue::after{background:linear-gradient(90deg,var(--blue),#7BBFFF)}
 .kpi.k-red::after{background:linear-gradient(90deg,var(--red),#FF7A6A)}
 .kpi.k-teal::after{background:linear-gradient(90deg,var(--teal),#3ECEBE)}
-.kpi-icon{font-size:22px;line-height:1;margin-bottom:6px}
+.kpi-icon{font-size:22px;line-height:1;margin-bottom:6px;color:var(--text3)}.kpi-icon .ic{width:22px;height:22px}.kpi.k-blue .kpi-icon{color:var(--blue)}.kpi.k-red .kpi-icon{color:var(--red)}.kpi.k-green .kpi-icon{color:var(--green-dark)}.kpi.k-gold .kpi-icon{color:var(--gold)}.kpi.k-teal .kpi-icon{color:var(--teal)}.kpi.k-coral .kpi-icon{color:var(--coral-dark)}
 .kpi-lbl{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
 .kpi-val{font-size:26px;font-weight:700;letter-spacing:-1.2px;line-height:1;color:var(--text)}
 .kpi-sub{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500}
@@ -458,7 +458,7 @@ body{
 .card-zoom-hint{position:absolute;bottom:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:0;transition:opacity var(--dur-fast);pointer-events:none}
 .card-img-wrap:hover .card-zoom-hint{opacity:1}
 .no-img-placeholder{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface2);gap:6px;cursor:pointer;border-bottom:1px solid var(--border)}
-.no-img-placeholder .pi{font-size:26px}.no-img-placeholder .pt{font-size:12px;font-weight:600;color:var(--text3);text-align:center;padding:0 8px}
+.no-img-placeholder .pi{font-size:26px;color:var(--teal)}.no-img-placeholder .pi .ic{width:28px;height:28px}.no-img-placeholder .pi-ini{width:56px;height:56px;border-radius:50%;background:var(--brand-soft);color:var(--brand-strong);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:26px;font-weight:700}[data-theme="dark"] .no-img-placeholder .pi-ini{background:var(--surface3);color:var(--green)}.no-img-placeholder .pt{font-size:12px;font-weight:600;color:var(--text3);text-align:center;padding:0 8px}
 .svc-img-area{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--teal-light),rgba(62,206,190,.12));gap:8px}
 .svc-img-area .svc-icon{font-size:34px}.svc-img-area .svc-lbl{font-size:12px;font-weight:600;color:var(--teal);text-align:center;padding:0 8px}
 .card-stock-badge{position:absolute;top:8px;right:8px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3)}
@@ -794,7 +794,7 @@ select.fld{cursor:pointer}
 .contab-stab.on{background:linear-gradient(145deg,var(--btn-g1),var(--btn-g2));color:#fff;box-shadow:var(--shadow-green)}
 .vd-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px 0}
 .vd-kpi{background:var(--surface);border-radius:var(--r-md);padding:12px;border:1px solid var(--border);text-align:center;box-shadow:var(--shadow-xs)}
-.vd-kpi-icon{font-size:18px;margin-bottom:4px}
+.vd-kpi-icon{font-size:18px;margin-bottom:4px;color:var(--text3)}.vd-kpi-icon .ic{width:18px;height:18px}.vk-gold .vd-kpi-icon{color:var(--gold)}.vk-green .vd-kpi-icon{color:var(--green-dark)}.vk-blue .vd-kpi-icon{color:var(--blue)}
 .vd-kpi-val{font-size:16px;font-weight:700;letter-spacing:-.5px}
 .vd-kpi-lbl{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
 .vk-gold .vd-kpi-val{color:var(--gold)}.vk-green .vd-kpi-val{color:var(--green-dark)}.vk-blue .vd-kpi-val{color:var(--blue)}
@@ -1898,6 +1898,9 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
     scroll-behavior:auto !important;
   }
 }
+
+/* Bloque 10 · Mi página web */
+.web-cta-cfg{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--brand-soft);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;margin-bottom:16px}[data-theme="dark"] .web-cta-cfg{background:var(--surface2)}.web-cta-tit{font-size:15px;font-weight:800;color:var(--text)}.web-cta-cfg .sbtn{flex:0 0 auto;width:auto;padding:10px 18px}h2.sh-title{margin:0}.web-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px}.web-foto{position:relative;display:flex;flex-direction:column;gap:6px}.web-foto img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--border)}.web-foto .fld{margin:0;font-size:13px;padding:8px 10px}.web-foto-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;cursor:pointer}.web-add{display:inline-flex;align-items:center;gap:8px;justify-content:center;width:100%;margin-bottom:14px;cursor:pointer}.web-add .ic{width:18px;height:18px}#webFotoInp:focus-visible + .web-add{outline:2px solid var(--green-dark);outline-offset:2px}.web-precio{display:flex;align-items:center;gap:10px;margin-bottom:8px}.web-precio label{flex:1;font-size:13px;font-weight:700;color:var(--text2)}.web-precio .fld{width:96px;margin:0}
 </style>
 <script>
 /* Restore MC theme before first paint */
@@ -1906,7 +1909,34 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 </head>
 <body aria-busy="true">
 <!-- Bloque 12 · Iconos de línea (Lucide, licencia ISC). Uso: <svg class="ic"><use href="#i-nombre"/></svg> -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-calendar-plus" viewBox="0 0 24 24"><svg class="lucide lucide-calendar-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 18h6"/> <path d="M16 2v3"/> <path d="M19 15v6"/> <path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"/> <path d="M3 9h18"/> <path d="M8 2v3"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><svg class="lucide lucide-shopping-cart" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/></symbol><symbol id="i-message-circle-check" viewBox="0 0 24 24"><svg class="lucide lucide-message-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/> <path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><svg class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><svg class="lucide lucide-package" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/> <path d="M12 22V12"/> <polyline points="3.29 7 12 12 20.71 7"/> <path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 7h6v6"/> <path d="m22 7-8.5 8.5-5-5L2 17"/></symbol><symbol id="i-flower-2" viewBox="0 0 24 24"><svg class="lucide lucide-flower-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/> <circle cx="12" cy="8" r="2"/> <path d="M12 10v12"/> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><svg class="lucide lucide-inbox" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><svg class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/> <rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><svg class="lucide lucide-link" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/> <path d="m9 15 6-6"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><svg class="lucide lucide-calendar-days" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/> <path d="M8 13h.01"/> <path d="M12 13h.01"/> <path d="M16 13h.01"/> <path d="M8 17h.01"/> <path d="M12 17h.01"/> <path d="M16 17h.01"/></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M18 17V9"/> <path d="M13 17V5"/> <path d="M8 17v-3"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><svg class="lucide lucide-wallet" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></symbol><symbol id="i-git-merge" viewBox="0 0 24 24"><svg class="lucide lucide-git-merge" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="18" r="3"/> <circle cx="6" cy="6" r="3"/> <path d="M6 21V9a9 9 0 0 0 9 9"/></symbol><symbol id="i-file-chart-column" viewBox="0 0 24 24"><svg class="lucide lucide-file-chart-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M8 18v-1"/> <path d="M12 18v-6"/> <path d="M16 18v-3"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><svg class="lucide lucide-target" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="6"/> <circle cx="12" cy="12" r="2"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><svg class="lucide lucide-network" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="16" y="16" width="6" height="6" rx="1"/> <rect x="2" y="16" width="6" height="6" rx="1"/> <rect x="9" y="2" width="6" height="6" rx="1"/> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/> <path d="M12 12V8"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><svg class="lucide lucide-bell" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><svg class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><svg class="lucide lucide-gift" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14"/> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/> <rect x="3" y="7" width="18" height="4" rx="1"/></symbol><symbol id="i-pen-line" viewBox="0 0 24 24"><svg class="lucide lucide-pen-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 21h8"/> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><svg class="lucide lucide-star" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-calendar-plus" viewBox="0 0 24 24"><svg class="lucide lucide-calendar-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 18h6"/> <path d="M16 2v3"/> <path d="M19 15v6"/> <path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"/> <path d="M3 9h18"/> <path d="M8 2v3"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><svg class="lucide lucide-shopping-cart" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/></symbol><symbol id="i-message-circle-check" viewBox="0 0 24 24"><svg class="lucide lucide-message-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/> <path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><svg class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><svg class="lucide lucide-package" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/> <path d="M12 22V12"/> <polyline points="3.29 7 12 12 20.71 7"/> <path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 7h6v6"/> <path d="m22 7-8.5 8.5-5-5L2 17"/></symbol><symbol id="i-flower-2" viewBox="0 0 24 24"><svg class="lucide lucide-flower-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/> <circle cx="12" cy="8" r="2"/> <path d="M12 10v12"/> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><svg class="lucide lucide-inbox" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><svg class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/> <rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><svg class="lucide lucide-link" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/> <path d="m9 15 6-6"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><svg class="lucide lucide-calendar-days" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/> <path d="M8 13h.01"/> <path d="M12 13h.01"/> <path d="M16 13h.01"/> <path d="M8 17h.01"/> <path d="M12 17h.01"/> <path d="M16 17h.01"/></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M18 17V9"/> <path d="M13 17V5"/> <path d="M8 17v-3"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><svg class="lucide lucide-wallet" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></symbol><symbol id="i-git-merge" viewBox="0 0 24 24"><svg class="lucide lucide-git-merge" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="18" r="3"/> <circle cx="6" cy="6" r="3"/> <path d="M6 21V9a9 9 0 0 0 9 9"/></symbol><symbol id="i-file-chart-column" viewBox="0 0 24 24"><svg class="lucide lucide-file-chart-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M8 18v-1"/> <path d="M12 18v-6"/> <path d="M16 18v-3"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><svg class="lucide lucide-target" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="6"/> <circle cx="12" cy="12" r="2"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><svg class="lucide lucide-network" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="16" y="16" width="6" height="6" rx="1"/> <rect x="2" y="16" width="6" height="6" rx="1"/> <rect x="9" y="2" width="6" height="6" rx="1"/> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/> <path d="M12 12V8"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><svg class="lucide lucide-bell" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><svg class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><svg class="lucide lucide-gift" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14"/> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/> <rect x="3" y="7" width="18" height="4" rx="1"/></symbol><symbol id="i-pen-line" viewBox="0 0 24 24"><svg class="lucide lucide-pen-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 21h8"/> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><svg class="lucide lucide-star" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" /></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="M12 11h4" />
+  <path d="M12 16h4" />
+  <path d="M8 11h.01" />
+  <path d="M8 16h.01" /></symbol><symbol id="i-cake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+  <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+  <path d="M2 21h20" />
+  <path d="M7 8v3" />
+  <path d="M12 8v3" />
+  <path d="M17 8v3" />
+  <path d="M7 4h.01" />
+  <path d="M12 4h.01" />
+  <path d="M17 4h.01" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6"/></symbol></svg>
 
 <a href="#page-inicio" onclick="var p=document.querySelector('.page.active');if(p){if(!p.hasAttribute('tabindex'))p.setAttribute('tabindex','-1');p.focus();}return false" style="position:absolute;left:-9999px;top:0;z-index:10001;padding:8px 16px;background:var(--btn-g1);color:#fff;font-weight:700;border-radius:4px;text-decoration:none" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Saltar al contenido</a>
 
@@ -5755,7 +5785,7 @@ function openKitVarSelectionModal(){
       h+='<div style="font-size:12px;color:var(--red);font-weight:600">&#9888; Sin stock de '+typeInfo.label.toLowerCase()+' disponible</div>';
     }else{
       h+='<select id="kitsel_'+p.key.replace(/[^a-zA-Z0-9]/g,'_')+'" class="fld" style="margin-top:0">';
-      h+='<option value="">-- Elige '+typeInfo.label.toLowerCase()+' --</option>';
+      h+='<option value="">Elige '+typeInfo.label.toLowerCase()+'</option>';
       opts.forEach(function(prod){
         h+='<option value="'+esc(prod.name)+'">'+esc(prod.name)+' ('+prod.stock+' ud)</option>';
       });
@@ -6214,7 +6244,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.20-0035';
+var APP_BUILD='2026.12.20-0905';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -6942,10 +6972,10 @@ function renderStock(){
   var out=0,low=0,ok=0,totalStockVal=0;
   for(var i=0;i<ps.length;i++){if(ps[i].isService||ps[i].cat==='servicios')continue;var s=stOf(ps[i]);if(s==='out')out++;else if(s==='low')low++;else ok++;totalStockVal+=(ps[i].stock||0)*(ps[i].costPrice||0);}
   var stockProds=ps.filter(function(p){return!p.isService&&p.cat!=='servicios';});
-  var kh='<div class="kpi k-blue"><div class="kpi-icon">&#128230;</div><div class="kpi-lbl">Productos</div><div class="kpi-val">'+stockProds.length+'</div><div class="kpi-sub">'+ok+' disponibles</div></div>';
-  kh+='<div class="kpi k-red"><div class="kpi-icon">&#9888;&#65039;</div><div class="kpi-lbl">Alertas</div><div class="kpi-val">'+(out+low)+'</div><div class="kpi-sub">'+out+' agot·'+low+' bajos</div></div>';
-  kh+='<div class="kpi k-green"><div class="kpi-icon">&#9989;</div><div class="kpi-lbl">Con stock</div><div class="kpi-val">'+ok+'</div><div class="kpi-sub">listos para vender</div></div>';
-  kh+='<div class="kpi k-gold"><div class="kpi-icon">&#128176;</div><div class="kpi-lbl">Valor almacén</div><div class="kpi-val">'+fmtShort(totalStockVal)+'</div><div class="kpi-sub">precio coste</div></div>';
+  var kh='<div class="kpi k-blue"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-package"/></svg></div><div class="kpi-lbl">Productos</div><div class="kpi-val">'+stockProds.length+'</div><div class="kpi-sub">'+ok+' disponibles</div></div>';
+  kh+='<div class="kpi k-red"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-triangle-alert"/></svg></div><div class="kpi-lbl">Alertas</div><div class="kpi-val">'+(out+low)+'</div><div class="kpi-sub">'+out+' agot·'+low+' bajos</div></div>';
+  kh+='<div class="kpi k-green"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-check"/></svg></div><div class="kpi-lbl">Con stock</div><div class="kpi-val">'+ok+'</div><div class="kpi-sub">listos para vender</div></div>';
+  kh+='<div class="kpi k-gold"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg></div><div class="kpi-lbl">Valor almacén</div><div class="kpi-val">'+fmtShort(totalStockVal)+'</div><div class="kpi-sub">precio coste</div></div>';
   document.getElementById('kpiEl').innerHTML=kh;
   // Banner
   var bh='';
@@ -7124,7 +7154,7 @@ function stockCardHTML(p){
       +'<div class="card-zoom-hint">&#128269;</div>';
   }else{
     imgArea='<div class="no-img-placeholder" data-name="'+esc(p.name)+'">'
-      +'<div class="pi">'+(isS?'&#10024;':'&#128247;')+'</div>'
+      +(isS?'<div class="pi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg></div>':'<div class="pi pi-ini" aria-hidden="true">'+esc((String(p.name||'?').trim().charAt(0)||'?').toUpperCase())+'</div>')
       +'<div class="pt">'+(isS?'Servicio':'Sin foto')+'</div>';
   }
   // Badge
@@ -7638,11 +7668,11 @@ function renderVentasList(){
   var todaySales=ventasActivas().filter(function(v){return v.date===todayStr;});
   var todayRev=todaySales.reduce(function(a,b){return a+(b.totalRevenue||0);},0);
   var todayCount=todaySales.length;
-  var kh='<div class="kpi"><div class="kpi-icon">&#128722;</div><div class="kpi-lbl">En carrito</div><div class="kpi-val">'+cartQty+'</div><div class="kpi-sub">productos</div></div>';
-  if(cartTotal>0)kh+='<div class="kpi k-blue"><div class="kpi-icon">&#128176;</div><div class="kpi-lbl">Total venta</div><div class="kpi-val">'+fmt(cartTotal)+'</div><div class="kpi-sub">facturaci\u00f3n</div></div>';
-  if(cartProfit>0)kh+='<div class="kpi k-green"><div class="kpi-icon">&#128200;</div><div class="kpi-lbl">Beneficio</div><div class="kpi-val">'+fmt(cartProfit)+'</div><div class="kpi-sub">estimado</div></div>';
+  var kh='<div class="kpi"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shopping-cart"/></svg></div><div class="kpi-lbl">En carrito</div><div class="kpi-val">'+cartQty+'</div><div class="kpi-sub">productos</div></div>';
+  if(cartTotal>0)kh+='<div class="kpi k-blue"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg></div><div class="kpi-lbl">Total venta</div><div class="kpi-val">'+fmt(cartTotal)+'</div><div class="kpi-sub">facturaci\u00f3n</div></div>';
+  if(cartProfit>0)kh+='<div class="kpi k-green"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trending-up"/></svg></div><div class="kpi-lbl">Beneficio</div><div class="kpi-val">'+fmt(cartProfit)+'</div><div class="kpi-sub">estimado</div></div>';
   if(cartQty===0){
-    kh+='<div class="kpi k-gold"><div class="kpi-icon">&#9728;&#65039;</div><div class="kpi-lbl">Hoy</div><div class="kpi-val">'+fmtShort(todayRev)+'</div><div class="kpi-sub">'+todayCount+' venta'+(todayCount!==1?'s':'')+'</div></div>';
+    kh+='<div class="kpi k-gold"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></div><div class="kpi-lbl">Hoy</div><div class="kpi-val">'+fmtShort(todayRev)+'</div><div class="kpi-sub">'+todayCount+' venta'+(todayCount!==1?'s':'')+'</div></div>';
   }
   document.getElementById('ventasKpiEl').innerHTML=kh;
   // Filter products
@@ -7698,7 +7728,7 @@ function ventasCardHTML(p){
       +'<div class="card-zoom-hint">&#128269;</div>';
   }else{
     imgArea='<div class="no-img-placeholder">'
-      +'<div class="pi">'+(isS?'&#10024;':'&#128247;')+'</div>'
+      +(isS?'<div class="pi"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg></div>':'<div class="pi pi-ini" aria-hidden="true">'+esc((String(p.name||'?').trim().charAt(0)||'?').toUpperCase())+'</div>')
       +'<div class="pt">'+(isS?'Servicio':'Sin foto')+'</div>';
   }
   // Badge
@@ -8938,9 +8968,9 @@ function renderContabilidad(){
     sk+='<span style="font-size:15px;font-weight:800;color:var(--text)">'+anualYear+'</span>';
     sk+='<button onclick="if('+(JSON.stringify(_nextAY||null))+'!==null){window._contabAnualYear='+(_nextAY||anualYear)+';renderContabilidad();}" style="width:30px;height:30px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:16px;opacity:'+(_nextAY?'1':'.3')+'" '+(_nextAY?'':'disabled')+'>&rsaquo;</button>';
     sk+='</div>';
-    sk+='<div class="vd-kpi vk-gold"><div class="vd-kpi-icon">&#128176;</div><div class="vd-kpi-val">'+fmt(totRev)+'</div><div class="vd-kpi-lbl">Facturación '+anualYear+'</div></div>';
-    sk+='<div class="vd-kpi vk-green"><div class="vd-kpi-icon">&#128200;</div><div class="vd-kpi-val">'+fmt(totProf)+'</div><div class="vd-kpi-lbl">Beneficio '+anualYearStr+'</div></div>';
-    sk+='<div class="vd-kpi vk-blue"><div class="vd-kpi-icon">&#128203;</div><div class="vd-kpi-val">'+totVentas+'</div><div class="vd-kpi-lbl">Ventas totales</div></div>';
+    sk+='<div class="vd-kpi vk-gold"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg></div><div class="vd-kpi-val">'+fmt(totRev)+'</div><div class="vd-kpi-lbl">Facturación '+anualYear+'</div></div>';
+    sk+='<div class="vd-kpi vk-green"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trending-up"/></svg></div><div class="vd-kpi-val">'+fmt(totProf)+'</div><div class="vd-kpi-lbl">Beneficio '+anualYearStr+'</div></div>';
+    sk+='<div class="vd-kpi vk-blue"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clipboard-list"/></svg></div><div class="vd-kpi-val">'+totVentas+'</div><div class="vd-kpi-lbl">Ventas totales</div></div>';
     document.getElementById('contabSummary').innerHTML=sk;
     // Monthly table
     var lEl=document.getElementById('contabList');
@@ -9012,9 +9042,9 @@ function renderContabilidad(){
   // KPIs
   var totRev=0,totProfit=0;
   fil.forEach(function(v){if(!v.anulada){totRev+=v.totalRevenue||0;totProfit+=v.totalProfit||0;}});
-  var sk='<div class="vd-kpi vk-gold"><div class="vd-kpi-icon">&#128176;</div><div class="vd-kpi-val">'+fmt(totRev)+'</div><div class="vd-kpi-lbl">Facturaci\u00f3n</div></div>';
-  sk+='<div class="vd-kpi vk-green"><div class="vd-kpi-icon">&#128200;</div><div class="vd-kpi-val">'+fmt(totProfit)+'</div><div class="vd-kpi-lbl">Beneficio</div></div>';
-  sk+='<div class="vd-kpi vk-blue"><div class="vd-kpi-icon">&#128203;</div><div class="vd-kpi-val">'+fil.length+'</div><div class="vd-kpi-lbl">Ventas</div></div>';
+  var sk='<div class="vd-kpi vk-gold"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg></div><div class="vd-kpi-val">'+fmt(totRev)+'</div><div class="vd-kpi-lbl">Facturaci\u00f3n</div></div>';
+  sk+='<div class="vd-kpi vk-green"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trending-up"/></svg></div><div class="vd-kpi-val">'+fmt(totProfit)+'</div><div class="vd-kpi-lbl">Beneficio</div></div>';
+  sk+='<div class="vd-kpi vk-blue"><div class="vd-kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clipboard-list"/></svg></div><div class="vd-kpi-val">'+fil.length+'</div><div class="vd-kpi-lbl">Ventas</div></div>';
   document.getElementById('contabSummary').innerHTML=sk;
   var lEl=document.getElementById('contabList');
   if(!fil.length&&!apFil.length){lEl.innerHTML='<div class="vd-empty">&#128203; Aqu\u00ed aparecer\u00e1n tus ventas confirmadas</div>';return;}
@@ -11092,9 +11122,9 @@ function renderClientes(){
   var totalSpent=0;
   Object.keys(cache.byName).forEach(function(k){totalSpent+=cache.byName[k].spent;});
   var bdNear=Object.keys(cache.bdMap).filter(function(id){return cache.bdMap[id];}).length;
-  var kh='<div class="kpi k-blue"><div class="kpi-icon">&#128101;</div><div class="kpi-lbl">Clientes</div><div class="kpi-val">'+(sd().clients||[]).length+'</div><div class="kpi-sub">registrados</div></div>';
-  kh+='<div class="kpi k-gold"><div class="kpi-icon">&#128176;</div><div class="kpi-lbl">Facturado</div><div class="kpi-val kpi-val--sm" style="font-size:16px">'+fmtShort(totalSpent)+'</div><div class="kpi-sub">en clientes</div></div>';
-  kh+='<div class="kpi k-green"><div class="kpi-icon">&#127874;</div><div class="kpi-lbl">Cumplea\u00f1os</div><div class="kpi-val">'+bdNear+'</div><div class="kpi-sub">pr\u00f3ximos 30d</div></div>';
+  var kh='<div class="kpi k-blue"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-users"/></svg></div><div class="kpi-lbl">Clientes</div><div class="kpi-val">'+(sd().clients||[]).length+'</div><div class="kpi-sub">registrados</div></div>';
+  kh+='<div class="kpi k-gold"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg></div><div class="kpi-lbl">Facturado</div><div class="kpi-val kpi-val--sm" style="font-size:16px">'+fmtShort(totalSpent)+'</div><div class="kpi-sub">en clientes</div></div>';
+  kh+='<div class="kpi k-green"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cake"/></svg></div><div class="kpi-lbl">Cumplea\u00f1os</div><div class="kpi-val">'+bdNear+'</div><div class="kpi-sub">pr\u00f3ximos 30d</div></div>';
   var kpiEl=document.getElementById('cliKpiEl');
   if(kpiEl)kpiEl.innerHTML=kh;
 
@@ -11783,7 +11813,7 @@ function openAppointmentModal(dateStr,id){
   // Service
   h+='<span class="sh-lbl">&#10024; Servicio</span>';
   h+='<select id="apptService" class="fld">';
-  h+='<option value="">-- Selecciona servicio --</option>';
+  h+='<option value="">Elige un servicio</option>';
   var svcNames={};
   (data.products||[]).filter(function(p){return p.isService||p.cat==='servicios';}).forEach(function(p){
     if(!svcNames[p.name]){svcNames[p.name]=1;h+='<option value="'+esc(p.name)+'"'+(a&&a.service===p.name?' selected':'')+'>'+esc(p.name)+'</option>';}
@@ -13022,16 +13052,16 @@ function buildJornadaCard(){
     out+='<div style="font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:5px" id="jorTimer">'+jorLiveStr()+'</div>';
     out+='<div style="font-size:12px;color:var(--text3);font-weight:600">Entrada '+esc(a.in)+' · Semana: '+jorFmtDur(jorWeekTotal())+'</div>';
     out+='</div>';
-    out+='<button onclick="jorSalida()" style="padding:12px 16px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#E86A4A,#C74B2E);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(216,74,63,.3)">🔒 Finalizar<br>jornada</button>';
+    out+='<button onclick="jorSalida()" style="padding:12px 16px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#E86A4A,#C74B2E);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(216,74,63,.3)">Finalizar<br>jornada</button>';
     out+='</div></div>';
   }else{
     var hoy=jorDayTotal(_jornada.days[today]);
     out+='<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:13px 15px;box-shadow:var(--shadow-xs);display:flex;align-items:center;gap:12px">';
     out+='<div onclick="openJornadaModal()" style="flex:1;min-width:0;cursor:pointer">';
-    out+='<div style="font-size:14px;font-weight:900;color:var(--text)">🕐 Mi jornada</div>';
+    out+='<div style="font-size:14px;font-weight:900;color:var(--text)"><svg class="ic" aria-hidden="true" focusable="false" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;color:var(--green-dark)"><use href="#i-clock"/></svg>Mi jornada</div>';
     out+='<div style="font-size:12px;color:var(--text3);font-weight:600;margin-top:2px">'+(hoy>0?('Hoy: '+jorFmtDur(hoy)+' · '):'')+'Semana: '+jorFmtDur(jorWeekTotal())+' · toca para estadísticas</div>';
     out+='</div>';
-    out+='<button onclick="jorEntrada()" style="padding:12px 16px;border-radius:var(--r);border:none;background:linear-gradient(135deg,var(--btn-g1),var(--btn-g2));color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(31,170,118,.3)">🔓 Iniciar<br>jornada</button>';
+    out+='<button onclick="jorEntrada()" style="padding:12px 16px;border-radius:var(--r);border:none;background:linear-gradient(135deg,var(--btn-g1),var(--btn-g2));color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(31,170,118,.3)">Iniciar<br>jornada</button>';
     out+='</div>';
   }
   out+='</div>';
@@ -13087,7 +13117,7 @@ function openJornadaModal(){
   var h='<div class="ovl" onclick="if(event.target===this)closeMod()"><div class="sheet" style="max-height:90vh;overflow-y:auto">';
   h+='<div class="sheet-grab"></div>';
   h+='<div style="padding:6px 20px 20px">';
-  h+='<div style="font-size:19px;font-weight:900;margin-bottom:12px">🕐 Mi jornada</div>';
+  h+='<div style="font-size:19px;font-weight:900;margin-bottom:12px"><svg class="ic" aria-hidden="true" focusable="false" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;color:var(--green-dark)"><use href="#i-clock"/></svg>Mi jornada</div>';
   h+='<div id="jorStatsBody"></div>';
   h+='<button class="sbtn" type="button" onclick="closeMod()" style="width:100%;margin-top:14px">Cerrar</button>';
   h+='</div></div></div>';
@@ -13754,12 +13784,10 @@ function renderDashboard(){
   var sedeActiva=SEDES[activeSede]||SEDES.cc;
   out+='<div style="padding:18px 18px 0;display:flex;align-items:center;justify-content:space-between">';
   out+='<div>';
-  out+='<div style="font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.4px">'+greeting+(userName?', '+esc(userName.split(' ')[0]):'')+'</div>';
-  out+='<div style="display:flex;align-items:center;gap:8px;margin-top:3px">';
-  out+='<div style="font-size:12px;color:var(--text3);font-weight:500">'+new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+'</div>';
+  out+='<div style="display:flex;align-items:center;gap:8px">';
   out+='<span role="button" tabindex="0" onclick="openSedeSelector()" class="sede-pill" style="cursor:pointer">'+sedeActiva.emoji+' '+esc(sedeActiva.name)+'</span>';
   out+='</div></div>';
-  out+='<button onclick="openGlobalSearch()" aria-label="Buscar" style="width:42px;height:42px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-xs)">&#128269;</button>';
+  out+='<button onclick="openGlobalSearch()" aria-label="Buscar" style="width:42px;height:42px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-xs)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>';
   out+='</div>';
 
   // MEJORA E: Acciones rápidas reorganizadas
@@ -14732,7 +14760,7 @@ function openClientModalFull(id){
   h+='<div style="background:var(--surface2);border-radius:var(--r-md);padding:14px;margin-bottom:12px">';
   h+='<div style="font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px">&#129340; Salud y objetivos</div>';
   h+='<span class="sh-lbl">Objetivo principal</span>';
-  h+='<select id="cliObjetivo" class="fld"><option value="">-- Selecciona objetivo --</option>';
+  h+='<select id="cliObjetivo" class="fld"><option value="">Elige un objetivo</option>';
   ['Pérdida de peso','Tonificación muscular','Reducción de medidas','Drenaje linfático','Mejora de circulación','Tratamiento anticelulítico','Plan nutricional','Otro'].forEach(function(o){
     h+='<option value="'+esc(o)+'"'+(c&&c.objetivo===o?' selected':'')+'>'+esc(o)+'</option>';
   });
@@ -15282,13 +15310,13 @@ function openBonoModal(editId){
   var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" onclick="event.stopPropagation()">';
   h+='<div class="sh-handle"></div><div class="sh-title">&#127914; '+(b?'Editar bono':'Nuevo bono')+'</div><div class="sh-body">';
   h+='<span class="sh-lbl">Cliente *</span><select id="bn_client" class="fld">';
-  h+='<option value="">-- Selecciona cliente --</option>';
+  h+='<option value="">Elige una clienta</option>';
   (sd().clients||[]).slice().sort(function(a,b){return(a.name||'').localeCompare(b.name||'');}).forEach(function(c){
     h+='<option value="'+c.id+'"'+(b&&b.clientId===c.id?' selected':'')+'>'+esc(c.name)+'</option>';
   });
   h+='</select>';
   h+='<span class="sh-lbl">Servicio</span>';
-  h+='<select id="bn_service" class="fld"><option value="">-- Tipo de sesión --</option>';
+  h+='<select id="bn_service" class="fld"><option value="">Elige el tipo de sesión</option>';
   (data.products||[]).filter(function(p){return p.isService||p.cat==='servicios';}).forEach(function(p){
     h+='<option value="'+esc(p.name)+'"'+(b&&b.service===p.name?' selected':'')+'>'+esc(p.name)+'</option>';
   });
@@ -16614,7 +16642,7 @@ function openWaitingModal(){
   h+='<span class="sh-lbl">Nombre *</span><input id="wt_name" class="fld" placeholder="Nombre del cliente...">';
   h+='<span class="sh-lbl">Teléfono</span><input id="wt_phone" class="fld" type="tel" placeholder="600 000 000">';
   h+='<span class="sh-lbl">Servicio deseado</span>';
-  h+='<select id="wt_service" class="fld"><option value="">-- Cualquier servicio --</option>';
+  h+='<select id="wt_service" class="fld"><option value="">Cualquier servicio</option>';
   (data.products||[]).filter(function(p){return p.isService||p.cat==='servicios';}).forEach(function(p){h+='<option value="'+esc(p.name)+'">'+esc(p.name)+'</option>';});
   h+='</select>';
   h+='<span class="sh-lbl">Nota</span><input id="wt_note" class="fld" placeholder="Preferencia horaria, urgencia...">';
@@ -20680,7 +20708,7 @@ function renderDashboardHero(){
   var greeting=h>=6&&h<14?'Buenos d\u00edas':h>=14&&h<21?'Buenas tardes':'Buenas noches';
   var userName=(sd().userName||'').trim()||'';
   var todayStr=_isoLocal(now);
-  var todayCitas=(sd().appointments||[]).filter(function(a){return a.date===todayStr&&a.status!=='cancelled';}).length;
+  var todayCitas=(sd().appointments||[]).filter(function(a){return a.date===todayStr&&a.status!=='cancelled'&&a.status!=='gcal'&&!a._fromGcal;}).length;
   var doneCitas=(sd().appointments||[]).filter(function(a){return a.date===todayStr&&a.status==='done';}).length;
   var todayRev=ventasActivas().filter(function(v){return v.date===todayStr;}).reduce(function(a,v){return a+(v.totalRevenue||0);},0);
   var dow=['Domingo','Lunes','Martes','Mi\u00e9rcoles','Jueves','Viernes','S\u00e1bado'][now.getDay()];
@@ -20690,7 +20718,7 @@ function renderDashboardHero(){
   h2+='<div style="background:linear-gradient(135deg,rgba('+hexToRgb(sede.color)+',.15) 0%,rgba('+hexToRgb(sede.color)+',.05) 100%);border:1.5px solid rgba('+hexToRgb(sede.color)+',.2);border-radius:var(--r-lg);padding:18px 16px;position:relative;overflow:hidden">';
   h2+='<div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba('+hexToRgb(sede.color)+',.2),transparent 70%);pointer-events:none"></div>';
   h2+='<div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:4px">'+dateStr+'</div>';
-  h2+='<div style="font-size:22px;font-weight:800;color:var(--text);font-family:\'Playfair Display\',Georgia,serif;letter-spacing:-.3px;margin-bottom:12px">'+greeting+(userName?' '+userName.split(' ')[0]:'')+'</div>';
+  h2+='<h2 style="font-size:22px;font-weight:800;color:var(--text);font-family:var(--font-display);letter-spacing:-.3px;margin:0 0 12px">'+greeting+(userName?', '+esc(userName.split(' ')[0]):'')+'</h2>';
   h2+='<div style="display:flex;gap:10px">';
   h2+='<div style="flex:1;background:rgba(255,255,255,.05);border-radius:var(--r-sm);padding:10px;text-align:center">';
   h2+='<div style="font-size:20px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums">'+todayCitas+'</div>';
@@ -21051,6 +21079,8 @@ function syncBookingSlots(sedeId){
   });
   // Bloque 11: tratamientos que las clientas pueden pedir desde la web (la dueña los aprueba)
   cfg.treatments=_cfgTratamientosPublica();
+  // Bloque 10: textos de la web (sin datos de clientas)
+  cfg.web=_cfgWebPublica();
   // FIX-6: Include M&C schedule so booking.html knows which days/hours are available
   fbDB.ref(getBookingPath(sedeId)+'/config').set(cfg).catch(function(){});
   // Merge taken slots (approved requests + appointments)
@@ -22865,6 +22895,9 @@ function openBookingConfigModal(){
   h+='<button type="button" onclick="closeModInstant();openWorkshopsModal()" style="width:100%;padding:11px;border-radius:var(--r-sm);border:none;background:linear-gradient(135deg,#F472B6,#EC4899);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(236,72,153,.25)">⚙️ Gestionar talleres</button>';
   h+='</div>';
 
+  // Bloque 10: la página web que ven las clientas
+  h+='<div class="web-cta-cfg"><div><div class="web-cta-tit">Mi página web</div><div class="set-desc" style="margin:0">Fotos, horario, dirección, Instagram y precios</div></div>'
+    +'<button type="button" class="sbtn pri" onclick="closeModInstant();openWebModal()">Editar</button></div>';
   // Bloque 11: tratamientos que se pueden pedir desde la web
   h+=_htmlConfigTratamientos();
   // Service durations per center
@@ -22913,6 +22946,142 @@ function saveBookingConfig(){
   syncBookingSlots('cc');
   closeMod();
   showToast('✓ Configuración guardada y sincronizada');
+}
+
+/* ══════════════════════════════════════════
+   Bloque 10 · «Mi página web»: lo que ve la clienta en booking.html.
+   Textos en bookingConfig.web (se publican en booking/{sede}/config/web, sin
+   datos de clientas). Fotos aparte en booking/{sede}/fotos (solo se suben al
+   guardar, no en cada sincronización).
+   ══════════════════════════════════════════ */
+var WEB_MAX_FOTOS=6, _webFotos=null;
+function _cfgWeb(){
+  if(!data.bookingConfig)data.bookingConfig={services:{}};
+  var w=data.bookingConfig.web;
+  if(!w)w=data.bookingConfig.web={about:'',horario:'',direccion:'',instagram:'',mostrarPrecios:false,precios:{}};
+  if(!w.precios)w.precios={};
+  return w;
+}
+function _instaLimpio(v){
+  v=String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+  return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:'';
+}
+function _cfgWebPublica(){
+  var w=_cfgWeb(), out={};
+  if(w.about)out.about=String(w.about).slice(0,400);
+  if(w.horario)out.horario=String(w.horario).slice(0,300);
+  if(w.direccion)out.direccion=String(w.direccion).slice(0,120);
+  var ig=_instaLimpio(w.instagram); if(ig)out.instagram=ig;
+  var rs=_urlResenas(); if(rs)out.resenasUrl=rs;
+  out.servicios=BOOKING_SERVICES_CC.map(function(s){
+    var custom=data.bookingConfig.services&&data.bookingConfig.services[s.id];
+    var o={id:s.id,name:s.name,icon:s.icon,dur:(custom&&custom.dur)||s.dur};
+    var p=+w.precios[s.id];
+    if(w.mostrarPrecios&&p>0)o.price=Math.round(p*100)/100;
+    return o;
+  });
+  return out;
+}
+function openWebModal(){
+  var w=_cfgWeb();
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="webTit" onclick="event.stopPropagation()" style="max-height:92vh;overflow-y:auto">';
+  h+='<div class="sh-handle"></div><h2 class="sh-title" id="webTit">Mi página web</h2><div class="sh-body">';
+  h+='<p class="set-desc" style="margin:0 0 12px">Esto es lo que ven las clientas en tu web de reservas. No pongas datos de clientas.</p>';
+  h+='<span class="sh-lbl" id="webFotosLbl">Fotos del centro (hasta '+WEB_MAX_FOTOS+')</span>';
+  h+='<div id="webFotos" class="web-fotos" role="group" aria-labelledby="webFotosLbl"><div class="set-desc">Cargando fotos…</div></div>';
+  h+='<input id="webFotoInp" type="file" accept="image/*" multiple class="sr-only" onchange="webAddFotos(this)">';
+  h+='<label class="sbtn gho web-add" for="webFotoInp">'+'<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg> Añadir fotos</label>';
+  h+='<label class="sh-lbl" for="webAbout">Sobre el centro</label>';
+  h+='<textarea id="webAbout" class="fld" rows="3" maxlength="400" placeholder="Qué ofreces y cómo trabajas, en 2 o 3 frases">'+esc(w.about||'')+'</textarea>';
+  h+='<label class="sh-lbl" for="webHorario">Horario</label>';
+  h+='<textarea id="webHorario" class="fld" rows="3" maxlength="300" placeholder="Lunes a viernes: 10:00–14:00 y 17:00–20:00&#10;Sábados: 10:00–14:00">'+esc(w.horario||'')+'</textarea>';
+  h+='<label class="sh-lbl" for="webDir">Dirección</label>';
+  h+='<input id="webDir" class="fld" maxlength="120" placeholder="Calle Arquímedes 32, Oficina 9, 29100 Coín" value="'+esc(w.direccion||'')+'">';
+  h+='<div class="set-desc" style="margin:-4px 0 10px">Si la dejas vacía se usa la del aviso legal.</div>';
+  h+='<label class="sh-lbl" for="webInsta">Instagram</label>';
+  h+='<input id="webInsta" class="fld" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tucuenta" value="'+esc(w.instagram?('@'+_instaLimpio(w.instagram)):'')+'">';
+  h+='<fieldset class="tr-cfg"><legend class="tr-cfg-tit">Precios</legend>';
+  h+='<label class="regalo-chk"><input type="checkbox" id="webPrecios"'+(w.mostrarPrecios?' checked':'')+'> Mostrar los precios en la web</label>';
+  BOOKING_SERVICES_CC.forEach(function(s){
+    h+='<div class="web-precio"><label for="webP_'+s.id+'">'+esc(s.name)+'</label><input id="webP_'+s.id+'" class="fld" type="number" inputmode="decimal" min="0" max="999" step="0.5" placeholder="€" value="'+(+w.precios[s.id]>0?+w.precios[s.id]:'')+'"></div>';
+  });
+  h+='</fieldset>';
+  h+='<div class="set-desc">El botón de WhatsApp usa «Tu teléfono» de Reservas online, y el de reseñas, el enlace de Ajustes → Reseñas.</div>';
+  h+='<div class="sh-actions"><button class="sbtn gho" type="button" onclick="closeMod()">Cerrar</button><a class="sbtn gho" href="booking.html?sede=cc" target="_blank" rel="noopener">Ver mi web</a><button class="sbtn pri" type="button" onclick="saveWebConfig()">Guardar y publicar</button></div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+  _webFotos=null;
+  if(fbDB&&fbAuth&&fbAuth.currentUser){
+    fbDB.ref(getBookingPath('cc')+'/fotos').once('value').then(function(s){
+      var v=s.val()||{}; _webFotos=Array.isArray(v.lista)?v.lista.filter(function(f){return f&&/^data:image\/(jpeg|png|webp);base64,/.test(f.src||'');}).slice(0,WEB_MAX_FOTOS):[];
+      _pintarWebFotos();
+    }).catch(function(){ _webFotos=[]; _pintarWebFotos(); });
+  }else{ _webFotos=[]; _pintarWebFotos(); }
+}
+function _pintarWebFotos(){
+  var el=document.getElementById('webFotos'); if(!el)return;
+  if(!_webFotos||!_webFotos.length){el.innerHTML='<div class="set-desc">Aún no hay fotos. Pon la fachada, la cabina y algún tratamiento: es lo que más ayuda a decidirse.</div>';return;}
+  var h='';
+  _webFotos.forEach(function(f,i){
+    h+='<div class="web-foto"><img src="'+esc(f.src)+'" alt=""><button type="button" class="web-foto-x" onclick="webQuitarFoto('+i+')" aria-label="Quitar la foto '+(i+1)+'">×</button>';
+    h+='<input class="fld" maxlength="100" placeholder="Qué se ve (opcional)" aria-label="Descripción de la foto '+(i+1)+'" value="'+esc(f.alt||'')+'" oninput="webAltFoto('+i+',this.value)"></div>';
+  });
+  el.innerHTML=h;
+}
+function webQuitarFoto(i){ if(_webFotos){_webFotos.splice(i,1);_pintarWebFotos();} }
+function webAltFoto(i,v){ if(_webFotos&&_webFotos[i])_webFotos[i].alt=String(v||'').slice(0,100); }
+/* Reduce la foto a 1200 px de lado y JPEG ~75 % (unos 100–200 KB) */
+function _fotoReducida(file){
+  return new Promise(function(res,rej){
+    if(!file||!/^image\//.test(file.type)){rej(new Error('tipo'));return;}
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var max=1200, sc=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      var q=.75, d=c.toDataURL('image/jpeg',q);
+      while(d.length>280000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}
+      res(d);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('imagen'));};
+    img.src=url;
+  });
+}
+function webAddFotos(inp){
+  var files=Array.prototype.slice.call(inp.files||[]); inp.value='';
+  if(!_webFotos)_webFotos=[];
+  var hueco=WEB_MAX_FOTOS-_webFotos.length;
+  if(hueco<=0){showToast('Ya tienes '+WEB_MAX_FOTOS+' fotos: quita alguna para añadir otra',4000);return;}
+  if(files.length>hueco)showToast('Solo caben '+hueco+' foto'+(hueco!==1?'s':'')+' más',4000);
+  files.slice(0,hueco).reduce(function(p,f){
+    return p.then(function(){return _fotoReducida(f).then(function(d){_webFotos.push({src:d,alt:''});}).catch(function(){showToast('No se pudo leer una de las fotos',4000);});});
+  },Promise.resolve()).then(_pintarWebFotos);
+}
+function saveWebConfig(){
+  var g=function(id){return document.getElementById(id);};
+  var w=_cfgWeb();
+  var ig=(g('webInsta').value||'').trim();
+  if(ig&&!_instaLimpio(ig)){showToast('⚠️ Revisa el Instagram: solo el nombre de la cuenta, por ejemplo @centrocuidate',5000);g('webInsta').focus();return;}
+  w.about=(g('webAbout').value||'').trim().slice(0,400);
+  w.horario=(g('webHorario').value||'').trim().slice(0,300);
+  w.direccion=(g('webDir').value||'').trim().slice(0,120);
+  w.instagram=_instaLimpio(ig);
+  w.mostrarPrecios=!!g('webPrecios').checked;
+  var precios={};
+  BOOKING_SERVICES_CC.forEach(function(s){var v=parseFloat(String(g('webP_'+s.id).value||'').replace(',','.'));if(v>0&&v<1000)precios[s.id]=Math.round(v*100)/100;});
+  w.precios=precios;
+  if(w.mostrarPrecios&&!Object.keys(precios).length){showToast('⚠️ Pon al menos un precio o desmarca «Mostrar los precios»',5000);return;}
+  save();fbSave();
+  syncBookingSlots('cc');
+  if(_webFotos&&fbDB&&fbAuth&&fbAuth.currentUser){
+    fbDB.ref(getBookingPath('cc')+'/fotos').set({lista:_webFotos.map(function(f){return {src:f.src,alt:String(f.alt||'').slice(0,100)};}),v:Date.now()})
+      .then(function(){closeMod();showToast('✓ Web actualizada');})
+      .catch(function(){showToast('⚠️ Los textos se han guardado, pero las fotos no. Publica las reglas nuevas de Firebase (zona «fotos») y vuelve a guardar.',8000);});
+  }else{
+    closeMod();showToast('✓ Web actualizada');
+  }
 }
 
 /* ══════════════════════════════════════════

@@ -11,7 +11,7 @@
   style-src 'self' 'unsafe-inline';
   font-src 'self' data:;
   img-src 'self' data: blob: https://*.googleapis.com https://*.firebasestorage.app https://*.googleusercontent.com;
-  connect-src 'self' https://*.firebaseio.com https://*.firebasedatabase.app https://*.googleapis.com https://*.googleusercontent.com https://script.google.com https://api.anthropic.com wss://*.firebaseio.com;
+  connect-src 'self' https://*.firebaseio.com https://*.firebasedatabase.app https://*.googleapis.com https://*.googleusercontent.com https://script.google.com https://api.anthropic.com https://*.vercel.app wss://*.firebaseio.com;
   worker-src 'self';
   manifest-src 'self' blob:;
   media-src 'self' blob: data:;
@@ -1799,6 +1799,18 @@ button[style*="width:22px"],button[style*="width:26px"],button[style*="width:28p
 .ic-tile.tone-teal{background:var(--teal-light);color:var(--teal)}
 .ic-tile.tone-purple{background:var(--purple-light);color:var(--purple)}
 [data-theme="dark"] .ic-tile:not(.tone-brand){background:var(--surface3)}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:12px}
+.fac-cuerpo{padding:10px 18px 18px}
+.fac-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 12px;border-radius:var(--r-sm);border:1.5px solid var(--amber);background:rgba(217,119,6,.08);color:var(--text);font-size:var(--fs-sm);font-weight:700}
+.fac-aviso.err{border-color:var(--red);background:var(--red-light)}
+.fac-aviso .btn{min-height:36px;padding:0 var(--s3);font-size:var(--fs-sm)}
+.fac-tkt{margin-top:8px;font-size:12px;font-weight:700;color:var(--text2)}
+.fac-tkt.ok{color:var(--green-dark)}.fac-tkt.err{color:var(--red)}
+.fac-nif{margin:0 0 12px}.fac-nif label.chk{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);font-weight:700;color:var(--text2);min-height:44px;cursor:pointer}
+.fac-nif input[type=checkbox]{width:20px;height:20px}
+.fac-met{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px}.fac-met label{display:flex;align-items:center;gap:6px;min-height:40px;font-size:var(--fs-sm);font-weight:700;color:var(--text2)}
+.fac-est{padding:10px 12px;border-radius:var(--r-sm);background:var(--surface2);font-size:var(--fs-sm);font-weight:600;color:var(--text2);margin:8px 0;line-height:1.5}
+.fac-est.ok{background:var(--green-light);color:var(--green-dark)}.fac-est.err{background:var(--red-light);color:var(--red)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border-radius:var(--r-sm);border:1.5px solid transparent;font:inherit;font-size:var(--fs-md);font-weight:800;cursor:pointer;transition:background var(--dur-fast),transform var(--dur-fast),filter var(--dur-fast)}
 .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-strong));color:#fff}
 .btn-ghost{background:var(--surface2);color:var(--text);border-color:var(--border2)}
@@ -2077,6 +2089,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
 
 <!-- VENTAS PAGE -->
 <div class="page active" id="page-ventas" role="main" aria-label="Ventas">
+  <div id="facAvisoVentas" aria-live="polite"></div>
   <div class="kpi-row" id="ventasKpiEl"></div>
   <div class="nc-zone" id="ncZone"></div>
   <div class="toolbar">
@@ -2255,6 +2268,7 @@ button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible{outl
     <div class="set-card" id="darkModeSection"></div>
     <div class="set-card" id="pinSection"></div>
     <div class="set-card" id="backupSection"></div>
+    <div class="set-card" id="facturaliaSection"></div>
     <details class="set-avanzado" id="setAvanzado">
       <summary class="set-avanzado-sum"><span>&#128295; Avanzado</span><span class="set-desc set-avanzado-desc">Reposici&#243;n, clave IA, reglas y diagn&#243;stico</span></summary>
       <div class="set-card" id="restockSection"></div>
@@ -3423,6 +3437,7 @@ async function loadUserConfig(uid){
       });
     }
     if(cfg&&typeof cfg.gcalKey==='string'&&cfg.gcalKey){setGcalKey(cfg.gcalKey);}
+    _facCargar(cfg&&cfg.facturalia);
     if(cfg&&cfg.gcalUrl&&cfg.gcalUrl.length>20){
       setGcalUrl(cfg.gcalUrl);
       // Start auto-sync now that we have the URL
@@ -6244,7 +6259,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
    existieran no se borran; simplemente no se muestran ni se piden. */
 var HEALTH_FIELDS_ENABLED=false;
 /* Versión de la app. La sella tools/stamp-version.sh antes de cada publicación. */
-var APP_BUILD='2026.12.20-0905';
+var APP_BUILD='2026.12.20-1043';
 var _updShown=false;
 function checkForAppUpdate(){
   if(_updShown||APP_BUILD==='dev')return;
@@ -7675,6 +7690,7 @@ function renderVentasList(){
     kh+='<div class="kpi k-gold"><div class="kpi-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></div><div class="kpi-lbl">Hoy</div><div class="kpi-val">'+fmtShort(todayRev)+'</div><div class="kpi-sub">'+todayCount+' venta'+(todayCount!==1?'s':'')+'</div></div>';
   }
   document.getElementById('ventasKpiEl').innerHTML=kh;
+  _facPintarAviso();
   // Filter products
   var q=(document.getElementById('ventasSrch').value||'').toLowerCase();
   var ps=data.products,filtered=[];
@@ -8118,7 +8134,9 @@ function _captureCheckoutDraft(){
   var g=function(id){var e=document.getElementById(id);return e?e.value:undefined;};
   var note=g('checkoutNote'),date=g('checkoutDate');
   if(note===undefined&&date===undefined)return; // la ventana del pedido no está abierta
-  _checkoutPrefill={note:note||'',date:date||'',pay:g('checkoutPayMethod')||'',disc:g('checkoutDiscount')||'',ts:Date.now()};
+  var _fc=document.getElementById('coFacOn');
+  _checkoutPrefill={note:note||'',date:date||'',pay:g('checkoutPayMethod')||'',disc:g('checkoutDiscount')||'',ts:Date.now(),
+    fac:_fc&&_fc.checked?{nombre:(g('coFacNombre')||'').trim(),nif:(g('coFacNif')||'').trim(),direccion:(g('coFacDir')||'').trim()}:null};
 }
 function _applyCheckoutPrefill(){
   var p=_checkoutPrefill;if(!p)return;
@@ -8213,6 +8231,7 @@ function editVenta(ventaId){
   if(!v)return;
   if(v.anulada){showToast('Una venta anulada no se puede editar');return;}
   if(v.payMethod==='bono'||v.bonoId){showToast('Las ventas de bonos se gestionan desde Bonos');return;}
+  if(v.factura&&v.factura.estado==='emitida'){showToast('Esta venta ya tiene la factura '+(v.factura.numero||'')+'. Para corregirla, rectif\u00edcala en Facturalia.',6000);return;}
   _startVentaEdit('venta',v);
 }
 function editApunte(apId){
@@ -8387,16 +8406,17 @@ function openFinalizeModal(){
 
   // Método de pago
   h+='<span class="sh-lbl">&#128179; Método de pago</span>';
-  h+='<div style="display:flex;gap:8px;margin-bottom:12px">';
-  var _pm0='Efectivo';try{var _ul=localStorage.getItem('cc_ultimo_pago');if(_ul==='Tarjeta'||_ul==='Bizum'||_ul==='Efectivo')_pm0=_ul;}catch(e){}
-  ['Efectivo','Tarjeta','Bizum'].forEach(function(m,i){
+  h+='<div class="pm-grid">';
+  var _pm0='Efectivo';try{var _ul=localStorage.getItem('cc_ultimo_pago');if(PAY_METHODS.indexOf(_ul)>=0)_pm0=_ul;}catch(e){}
+  PAY_METHODS.forEach(function(m,i){
     var _on=m===_pm0;
     h+='<button id="pm_'+m+'" type="button" aria-pressed="'+_on+'" onclick="selectPayMethod(\''+m+'\')" style="flex:1;padding:11px 4px;border-radius:var(--r-sm);border:2px solid '+(_on?'var(--green)':'var(--border2)')+';background:'+(_on?'var(--green-light)':'var(--surface)')+';color:'+(_on?'var(--green-dark)':'var(--text2)')+';font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s">';
-    h+=['💵','💳','📲'][i]+' '+m;
+    h+=['💵','💳','🏦','📲'][i]+' '+m;
     h+='</button>';
   });
   h+='</div>';
   h+='<input type="hidden" id="checkoutPayMethod" value="'+_pm0+'">';
+  h+=_facCheckoutHTML();
   h+='</div>'; // #coMoney
 
   // Fecha de venta — permite registrar ventas pasadas
@@ -8459,7 +8479,7 @@ function openFinalizeModal(){
 }
 
 function selectPayMethod(m){
-  ['Efectivo','Tarjeta','Bizum'].forEach(function(pm){
+  PAY_METHODS.forEach(function(pm){
     var btn=document.getElementById('pm_'+pm);
     if(!btn)return;
     var sel=(pm===m);
@@ -8494,6 +8514,13 @@ function confirmVenta(){
   var _pf=_checkoutPrefill||{};
   var note=_pf.note||'';
   var payMethod=_pf.pay||'Efectivo';
+  // Factura con NIF: se comprueba ANTES de tocar el stock
+  var _facCli=null;
+  if(_pf.fac){
+    var _fe=_facErrorCliente(_pf.fac);
+    if(_fe){showToast(_fe);return;}
+    _facCli={nombre:_pf.fac.nombre.slice(0,120),nif:_normNif(_pf.fac.nif),direccion:_pf.fac.direccion.slice(0,200)};
+  }
   // F19 FIX: apply discount
   var _discPct=parseFloat(String(_pf.disc||'0').replace(',','.'))||0;
   if(_discPct<0)_discPct=0;if(_discPct>100)_discPct=100;
@@ -8609,6 +8636,11 @@ function confirmVenta(){
   var _promoSel=document.getElementById('checkoutPromoSel');
   var _promoName=_promoSel&&_promoSel.selectedIndex>0?(_promoSel.options[_promoSel.selectedIndex].text.split('(')[0].trim()||undefined):undefined;
   var venta={id:uid(),ventaNum:ventaNum,date:ventaDate,time:(new Date().getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes(),clientName:activeClient.name,clientPhone:activeClient.phone,clientId:activeClient.id||'',discount:_discPct>0?_discPct:undefined,promoName:_promoName,note:note.trim(),payMethod:payMethod,items:items,totalRevenue:totalRevenue,totalProfit:totalProfit};
+  if(_facCli){
+    venta.facturaCliente=_facCli;
+    var _cr=_facFicha(activeClient);
+    if(_cr){_cr.nombreFiscal=_facCli.nombre;_cr.nif=_facCli.nif;_cr.direccionFiscal=_facCli.direccion;}
+  }
   if(!sd().ventas)sd().ventas=[];
   if(_keepNum){
     venta.id=_orig.rec.id;venta.time=_orig.rec.time||venta.time;venta.editedAt=new Date().toISOString();
@@ -8633,6 +8665,7 @@ function confirmVenta(){
   _kitVarSelections={};
   invalidateCliCache(); // FIX-3: refresh client stats after purchase
   save();fbSave();
+  facturaliaProgramar();
   haptic('confirm');
   var ventaParaTicket=venta;
   cart=[];activeClient=null;_resetVentaEditState();updateCartBar();closeMod();
@@ -8645,13 +8678,274 @@ function confirmVenta(){
 /* ═══ TICKET DE VENTA ═══ */
 
 /* ── ANULAR VENTA ── */
+/* ═══ FACTURALIA: las ventas cobradas con tarjeta, transferencia o Bizum se facturan solas ═══
+   - La dirección y la clave de Facturalia se guardan en la config PRIVADA de la cuenta
+     (users/{uid}/config/facturalia), nunca en los datos de la sede ni en la web pública.
+   - La cola no se guarda aparte: son las ventas facturables sin factura. El resultado de cada
+     envío queda en venta.factura = {estado:'emitida'|'ensayo'|'error', numero, ...}.
+   - Facturalia no duplica: si una venta se envía dos veces (dos dispositivos, reintentos)
+     devuelve la misma factura. El efectivo no se factura. */
+var PAY_METHODS=['Efectivo','Tarjeta','Transferencia','Bizum'];
+var FAC_METODOS=['Tarjeta','Transferencia','Bizum'];
+var _fac=null;            // {url, clave, metodos:{Tarjeta,Transferencia,Bizum}, desde, ivaProductos}
+var _facModo=null;        // 'ensayo' | 'real' según la última respuesta de Facturalia
+var _facEnviando=false, _facError='', _facErrorClave=false, _facTimer=null, _facIntervalo=null;
+
+function _normNif(n){return String(n||'').toUpperCase().replace(/[\s.\-]/g,'');}
+// DNI, NIE y CIF con su letra o dígito de control (mismo criterio que Facturalia)
+function _nifValido(nif){
+  var n=_normNif(nif),L='TRWAGMYFPDXBNJZSQVHLCKE',m;
+  if((m=n.match(/^(\d{8})([A-Z])$/)))return L[Number(m[1])%23]===m[2];
+  if((m=n.match(/^([XYZ])(\d{7})([A-Z])$/)))return L[Number('XYZ'.indexOf(m[1])+m[2])%23]===m[3];
+  if((m=n.match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/))){
+    var suma=0;m[2].split('').forEach(function(x,i){x=Number(x);if(i%2===0){var y=x*2;suma+=Math.floor(y/10)+y%10;}else suma+=x;});
+    var c=(10-suma%10)%10,letra='JABCDEFGHI'[c];
+    if('PQRSNW'.indexOf(m[1])>=0)return m[3]===letra;
+    if('ABEH'.indexOf(m[1])>=0)return m[3]===String(c);
+    return m[3]===String(c)||m[3]===letra;
+  }
+  return false;
+}
+function _facErrorCliente(f){
+  if(!f||!String(f.nombre||'').trim())return 'Para la factura con NIF falta el nombre fiscal de la clienta';
+  if(!_nifValido(f.nif))return 'El DNI/NIF de la clienta no es v\u00e1lido: revisa los n\u00fameros y la letra';
+  if(!String(f.direccion||'').trim())return 'Para la factura con NIF falta la direcci\u00f3n de la clienta';
+  return '';
+}
+function _facMetodoDe(v){return v&&v.payMethod==='bono'?(v.cobro||''):((v&&v.payMethod)||'Efectivo');}
+function _facConectado(){return !!(_fac&&_fac.url&&_fac.clave);}
+function _facFacturable(v){
+  if(!_facConectado()||!v||v.anulada||!v.id)return false;
+  if(!v.date||v.date<(_fac.desde||'9999-12-31'))return false;
+  if(!((v.totalRevenue||0)>0))return false;
+  var m=_facMetodoDe(v);
+  return FAC_METODOS.indexOf(m)>=0&&!(_fac.metodos&&_fac.metodos[m]===false);
+}
+function _facOrden(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));}
+// Ventas que aún hay que enviar (las del ensayo se reenvían cuando Facturalia pasa a modo real)
+function _facCola(modo){
+  return (sd().ventas||[]).filter(function(v){
+    if(!_facFacturable(v))return false;
+    var f=v.factura;
+    if(!f)return true;
+    return f.estado==='ensayo'&&modo==='real';
+  }).sort(_facOrden);
+}
+function _facConError(){return (sd().ventas||[]).filter(function(v){return _facFacturable(v)&&v.factura&&v.factura.estado==='error';});}
+
+function _facLineas(v){
+  return (v.items||[]).map(function(it){
+    var serv=!!(v.payMethod==='bono'||it.isService||it.cat==='servicios');
+    var l={concepto:String(it.productName||'Servicio').slice(0,200),cantidad:Number(it.qty)||1,importe:Math.round((Number(it.revenue)||0)*100)/100,tipo:serv?'servicio':'producto'};
+    if(!serv){
+      var p=(data.products||[]).find(function(x){return x&&x.id===it.productId;});
+      l.iva=(p&&[4,10,21].indexOf(Number(p.iva))>=0)?Number(p.iva):(Number(_fac.ivaProductos)||10);
+    }
+    return l;
+  });
+}
+function _facVenta(v){
+  var lineas=_facLineas(v);
+  var out={id:v.id,fecha:v.date,metodo:_facMetodoDe(v),lineas:lineas,total:Math.round(lineas.reduce(function(a,l){return a+l.importe;},0)*100)/100};
+  if(v.facturaCliente)out.cliente=v.facturaCliente;
+  return out;
+}
+
+async function _facPedir(body){
+  var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  var t=setTimeout(function(){if(ctrl)ctrl.abort();},25000);
+  try{
+    var r=await fetch(_fac.url.replace(/\/+$/,'')+'/api/integraciones/centro-cuidate/ventas',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+_fac.clave},
+      body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined
+    });
+    var d=null;try{d=await r.json();}catch(e){}
+    return {status:r.status,d:d||{}};
+  }catch(e){return {status:0,d:{error:'No hay conexi\u00f3n con Facturalia'}};}
+  finally{clearTimeout(t);}
+}
+
+// Envía la cola. Para en el primer fallo de conexión (lo reintenta más tarde) y anota los errores
+// de datos en la venta (se reintentan con «Reintentar»). manual=true: lo pidió la dueña.
+async function facturaliaProcesar(manual){
+  if(_facEnviando||!_facConectado()||!_initialLoadComplete)return;
+  if(manual===true){(sd().ventas||[]).forEach(function(v){if(v&&v.factura&&v.factura.estado==='error')delete v.factura;});}
+  if(!_facCola('real').length){_facPintarAviso();return;}
+  _facEnviando=true;_facPintarAviso();
+  var cambios=0,emitidas=0;
+  try{
+    var p=await _facPedir({accion:'probar'});
+    if(p.status!==200||!p.d.ok){_facFallo(p);return;}
+    _facModo=p.d.modo;_facError='';_facErrorClave=false;
+    var cola=_facCola(_facModo);
+    for(var i=0;i<cola.length;i++){
+      var r=await _facPedir({accion:'venta',venta:_facVenta(cola[i])});
+      // La venta pudo cambiar mientras tanto (otro dispositivo): se busca de nuevo
+      var cur=(sd().ventas||[]).find(function(x){return x&&x.id===cola[i].id;});
+      if(r.status===200&&r.d.ok){
+        _facModo=r.d.modo;
+        if(cur){
+          cur.factura=r.d.modo==='real'
+            ?{estado:'emitida',numero:String(r.d.numero||''),fecha:r.d.fecha||'',simplificada:!!r.d.simplificada,ts:new Date().toISOString()}
+            :{estado:'ensayo',numero:String(r.d.numeroProvisional||''),ts:new Date().toISOString()};
+          cambios++;if(r.d.modo==='real')emitidas++;
+        }
+      }else if(r.status===0||r.status===401||r.status===429||r.status>=500){_facFallo(r);break;}
+      else if(cur){cur.factura={estado:'error',mensaje:String(r.d.error||('Error '+r.status)).slice(0,300),ts:new Date().toISOString()};cambios++;}
+    }
+  }finally{
+    _facEnviando=false;
+    if(cambios){save();fbSave();}
+    _facPintarAviso();
+    if(currentPage==='settings')_facPintarAjustes();
+  }
+  if(manual===true)showToast(_facError?('Facturalia: '+_facError):(emitidas?('\u2713 '+emitidas+' factura'+(emitidas===1?'':'s')+' emitida'+(emitidas===1?'':'s')):'\u2713 Facturalia al d\u00eda'));
+}
+function _facFallo(r){
+  _facErrorClave=r.status===401;
+  _facError=String((r.d&&r.d.error)||(r.status?'Facturalia ha respondido con un error ('+r.status+')':'No hay conexi\u00f3n con Facturalia')).slice(0,300);
+}
+// Tras una venta: un momento después (que se haya guardado) se intenta facturar
+function facturaliaProgramar(){
+  if(!_facConectado())return;
+  clearTimeout(_facTimer);_facTimer=setTimeout(function(){facturaliaProcesar();},1200);
+}
+function _facCargar(cfg){
+  if(cfg&&typeof cfg==='object'&&cfg.url&&cfg.clave){
+    _fac={url:String(cfg.url),clave:String(cfg.clave),metodos:cfg.metodos||{},desde:String(cfg.desde||todayISO()),ivaProductos:Number(cfg.ivaProductos)||10};
+  }else _fac=null;
+  if(_facConectado()&&!_facIntervalo){
+    _facIntervalo=setInterval(function(){facturaliaProcesar();},180000);
+    window.addEventListener('online',function(){facturaliaProgramar();});
+  }
+  // Esperar a que estén cargadas las ventas
+  var n=0,esperar=function(){if(_initialLoadComplete)facturaliaProgramar();else if(n++<60)setTimeout(esperar,1000);};
+  esperar();
+  try{if(currentPage==='settings')_facPintarAjustes();}catch(e){}
+}
+
+// ── Pantallas ──
+function _facPintarAviso(){
+  var el=document.getElementById('facAvisoVentas');if(!el)return;
+  if(!_facConectado()){el.innerHTML='';return;}
+  var pend=_facCola(_facModo||'ensayo').length,err=_facConError().length,h='';
+  if(_facEnviando&&pend)h='<div class="fac-aviso">Enviando '+pend+' venta'+(pend===1?'':'s')+' a Facturalia\u2026</div>';
+  else if(pend||err){
+    var txt=[];
+    if(pend)txt.push(pend+' factura'+(pend===1?'':'s')+' sin enviar a Facturalia');
+    if(err)txt.push(err+' con error');
+    h='<div class="fac-aviso'+(err||_facErrorClave?' err':'')+'" role="status"><span style="flex:1;min-width:180px">'+esc(txt.join(' \u00b7 '))+(_facError?'<br><span style="font-weight:600">'+esc(_facError)+'</span>':'')+'</span>'
+      +'<button type="button" class="btn btn-ghost" onclick="facturaliaProcesar(true)">Reintentar</button>'
+      +(err?'<button type="button" class="btn btn-ghost" onclick="openFacErrores()">Ver</button>':'')+'</div>';
+  }
+  el.innerHTML=h;
+}
+function openFacErrores(){
+  var vs=_facConError();
+  var h='<div class="ovl" onclick="closeMod(event)"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="facErrTit" onclick="event.stopPropagation()"><div class="sh-handle"></div>';
+  h+='<h2 class="sh-title" id="facErrTit">Ventas que Facturalia no ha podido facturar</h2><div class="sh-body">';
+  vs.forEach(function(v){
+    h+='<div class="fac-est err"><strong>'+esc(v.ventaNum||'')+'</strong> \u00b7 '+esc(fdate(v.date))+' \u00b7 '+fmt(v.totalRevenue||0)+'<br>'+esc(v.factura.mensaje||'')+'</div>';
+  });
+  h+='<p class="set-desc">Corrige la venta (por ejemplo el DNI/NIF) y pulsa Reintentar. Si la venta ya tiene factura con otros importes, recti\u00edcala en Facturalia.</p>';
+  h+='<div class="sh-actions"><button type="button" class="sbtn gho" onclick="closeMod()">Cerrar</button><button type="button" class="sbtn pri" onclick="closeMod();facturaliaProcesar(true)">Reintentar</button></div>';
+  h+='</div></div></div>';
+  document.getElementById('modRoot').innerHTML=h;
+  trapFocusInModal(document.getElementById('modRoot'));
+}
+function _facTicketHTML(v){
+  var f=v.factura;
+  if(f&&f.estado==='emitida')return '<div class="fac-tkt ok">Factura '+esc(f.numero||'')+(f.simplificada?' (simplificada)':'')+'</div>';
+  if(f&&f.estado==='ensayo')return '<div class="fac-tkt">Facturalia en ensayo: ser\u00eda la '+esc(f.numero||'')+'</div>';
+  if(f&&f.estado==='error')return '<div class="fac-tkt err">Factura no emitida: '+esc(f.mensaje||'')+'</div>';
+  if(_facFacturable(v))return '<div class="fac-tkt">Factura pendiente de enviar a Facturalia</div>';
+  return '';
+}
+/* Ficha de la clienta de la venta: por id y, si no hay, por nombre (y teléfono si lo hay) */
+function _facFicha(ac){
+  if(!ac)return null;
+  var lista=sd().clients||[];
+  if(ac.id){var porId=lista.find(function(x){return x&&x.id===ac.id;});if(porId)return porId;}
+  var n=String(ac.name||'').trim().toLowerCase();if(!n)return null;
+  var mismos=lista.filter(function(x){return x&&String(x.name||'').trim().toLowerCase()===n;});
+  if(mismos.length>1&&ac.phone){var t=mismos.find(function(x){return x.phone===ac.phone;});if(t)return t;}
+  return mismos.length===1?mismos[0]:(mismos.find(function(x){return x.phone===ac.phone;})||null);
+}
+function _facCheckoutHTML(){
+  if(_chequeMode)return '';
+  var c=activeClient?(_facFicha(activeClient)||activeClient):{};
+  var h='<div class="fac-nif">';
+  h+='<label class="chk"><input type="checkbox" id="coFacOn" onchange="var b=document.getElementById(\'coFacBox\');if(b)b.hidden=!this.checked"> Factura con NIF (empresa o la clienta la pide)</label>';
+  h+='<div id="coFacBox" hidden>';
+  h+='<label class="sh-lbl" for="coFacNombre">Nombre fiscal</label><input id="coFacNombre" class="fld" maxlength="120" autocomplete="off" value="'+esc(c.nombreFiscal||c.name||'')+'">';
+  h+='<label class="sh-lbl" for="coFacNif">DNI / NIF</label><input id="coFacNif" class="fld" maxlength="15" autocomplete="off" placeholder="12345678Z" value="'+esc(c.nif||'')+'">';
+  h+='<label class="sh-lbl" for="coFacDir">Direcci\u00f3n</label><input id="coFacDir" class="fld" maxlength="200" autocomplete="off" placeholder="Calle, C.P., localidad" value="'+esc(c.direccionFiscal||'')+'">';
+  h+='<div class="set-desc">Sin estos datos la factura es simplificada. Solo se factura lo cobrado con tarjeta, transferencia o Bizum.</div>';
+  h+='</div></div>';
+  return h;
+}
+function _facPintarAjustes(){
+  var el=document.getElementById('facturaliaSection');if(!el)return;
+  var c=_fac||{url:'',clave:'',metodos:{},desde:todayISO(),ivaProductos:10};
+  var h='<div class="set-card-title">&#129534; Facturalia (facturas autom\u00e1ticas)</div><div class="fac-cuerpo">';
+  h+='<div class="set-desc" style="margin-bottom:8px;line-height:1.6">Cada venta cobrada con <strong>tarjeta, transferencia o Bizum</strong> se factura sola en Facturalia (serie CC) y su PDF queda en tu Drive para la gestora. El efectivo no se factura.</div>';
+  if(_facConectado()){
+    var pend=_facCola(_facModo||'ensayo').length,err=_facConError().length;
+    var est=_facErrorClave?'<div class="fac-est err">'+esc(_facError)+'</div>'
+      :_facError?'<div class="fac-est err">'+esc(_facError)+'</div>'
+      :'<div class="fac-est ok">Conectado'+(_facModo?' \u00b7 Facturalia en modo <strong>'+(_facModo==='real'?'real (emite facturas)':'ensayo (no emite)')+'</strong>':'')+'</div>';
+    h+=est;
+    if(pend||err)h+='<div class="set-desc">'+(pend?pend+' venta'+(pend===1?'':'s')+' sin enviar':'')+(pend&&err?' \u00b7 ':'')+(err?err+' con error':'')+'</div>';
+  }
+  h+='<label class="sh-lbl" for="facUrl">Direcci\u00f3n de Facturalia</label><input id="facUrl" class="fld" type="url" inputmode="url" autocomplete="off" placeholder="https://tu-facturalia.vercel.app" value="'+esc(c.url||'')+'">';
+  h+='<label class="sh-lbl" for="facClave">Clave de conexi\u00f3n</label><input id="facClave" class="fld" type="password" autocomplete="off" placeholder="'+(c.clave?'Guardada \u00b7 pega otra para cambiarla':'fcc1.\u2026')+'" value="">';
+  h+='<div class="set-desc">Se genera en Facturalia \u203a Datos \u203a Centro Cu\u00eddate. Se guarda solo en tu cuenta.</div>';
+  h+='<fieldset class="fac-met" style="border:0;padding:0"><legend class="sh-lbl">Facturar lo cobrado con</legend>';
+  FAC_METODOS.forEach(function(m){h+='<label><input type="checkbox" id="facM_'+m+'"'+(c.metodos&&c.metodos[m]===false?'':' checked')+'> '+m+'</label>';});
+  h+='<label style="opacity:.6"><input type="checkbox" disabled> Efectivo (no se factura)</label></fieldset>';
+  h+='<div class="row2"><div><label class="sh-lbl" for="facDesde">Facturar ventas desde</label><input id="facDesde" class="fld" type="date" value="'+esc(c.desde||todayISO())+'"></div>';
+  h+='<div><label class="sh-lbl" for="facIva">IVA de los productos</label><select id="facIva" class="fld">'+[10,21,4].map(function(r){return '<option value="'+r+'"'+(Number(c.ivaProductos)===r?' selected':'')+'>'+r+' %</option>';}).join('')+'</select></div></div>';
+  h+='<div class="set-desc">Los tratamientos y bonos van con IVA 21 %. El IVA de los productos se usa si el producto no tiene uno propio.</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">';
+  h+='<button type="button" class="btn btn-primary" onclick="facGuardar()">Guardar y probar</button>';
+  if(_facConectado())h+='<button type="button" class="btn btn-ghost" onclick="facturaliaProcesar(true)">Enviar pendientes</button><button type="button" class="btn btn-danger" onclick="facDesconectar()">Desconectar</button>';
+  h+='</div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+async function facGuardar(){
+  var g=function(id){return ((document.getElementById(id)||{}).value||'').trim();};
+  var url=g('facUrl').replace(/\/+$/,''),clave=g('facClave')||(_fac&&_fac.clave)||'';
+  if(!/^https:\/\/[a-z0-9.-]+\.vercel\.app$/i.test(url)){showToast('La direcci\u00f3n de Facturalia debe ser la de Vercel, por ejemplo https://tu-facturalia.vercel.app');return;}
+  if(!/^fcc1\.[A-Za-z0-9_-]{20,}$/.test(clave)){showToast('Pega la clave que genera Facturalia (empieza por fcc1.)');return;}
+  var metodos={};FAC_METODOS.forEach(function(m){var e=document.getElementById('facM_'+m);metodos[m]=!!(e&&e.checked);});
+  var desde=g('facDesde')||todayISO();
+  var cfg={url:url,clave:clave,metodos:metodos,desde:desde,ivaProductos:Number(g('facIva'))||10};
+  var antes=_fac;_fac=cfg;
+  var r=await _facPedir({accion:'probar'});
+  if(r.status!==200||!r.d.ok){_fac=antes;_facFallo(r);showToast('No se ha guardado: '+_facError,7000);_facError='';_facErrorClave=false;_facPintarAjustes();return;}
+  _facModo=r.d.modo;_facError='';_facErrorClave=false;
+  fbSaveConfig({facturalia:cfg});
+  _facCargar(cfg);
+  showToast('\u2713 Facturalia conectada'+(r.d.titular?' ('+r.d.titular+')':'')+' \u00b7 modo '+(r.d.modo==='real'?'real':'ensayo'));
+  _facPintarAjustes();
+}
+function facDesconectar(_ok){
+  if(_ok!==true){mdcConfirm('Las ventas dejar\u00e1n de enviarse a Facturalia desde <strong>todos tus dispositivos</strong>. Las facturas ya emitidas no cambian.','Desconectar Facturalia','S\u00ed, desconectar',function(){closeMod();facDesconectar(true);});return;}
+  _fac=null;_facModo=null;_facError='';_facErrorClave=false;
+  if(fbDB&&FB_CONFIG_PATH)fbDB.ref(FB_CONFIG_PATH+'/facturalia').remove().catch(function(){});
+  showToast('Facturalia desconectada');
+  _facPintarAjustes();_facPintarAviso();
+}
+
 function anularVenta(ventaId){
   var v=(sd().ventas||[]).find(function(x){return x.id===ventaId;});
   if(!v)return;
   if(v.anulada){showToast('Esta venta ya está anulada');return;}
   var label=v.ventaNum+' · '+fmt(v.totalRevenue||0)+(v.clientName?' · '+v.clientName:'');
   mdcConfirm(
-    '\u00bfAnular la venta <strong>'+esc(label)+'</strong>?<br><span style="font-size:12px;color:var(--text3)">Se marcará como anulada y se devolverá el stock. No se borra del historial.</span>',
+    '\u00bfAnular la venta <strong>'+esc(label)+'</strong>?<br><span style="font-size:12px;color:var(--text3)">Se marcará como anulada y se devolverá el stock. No se borra del historial.</span>'
+      +(v.factura&&v.factura.estado==='emitida'?'<br><span style="font-size:12px;color:var(--red);font-weight:700">Tiene la factura '+esc(v.factura.numero||'')+': anúlala también en Facturalia (Historial › Anular).</span>':''),
     'Anular venta','Sí, anular',
     function(){
       // 1. Mark as anulada
@@ -8725,7 +9019,7 @@ function showVentaTicket(venta){
   // Dashed divider
   h+='<div class="ticket-divider"><div class="ticket-circle"></div><div class="ticket-circle"></div></div>';
   h+='<div class="ticket-body">';
-  var pmIcons={'Efectivo':'💵','Tarjeta':'💳','Bizum':'📲','bono':'🎟️'};
+  var pmIcons={'Efectivo':'💵','Tarjeta':'💳','Transferencia':'🏦','Bizum':'📲','bono':'🎟️'};
   var pmIcon=pmIcons[venta.payMethod]||'💵';
   h+='<div class="ticket-meta"><span>'+fdate(venta.date)+' · '+venta.time+'</span><span>'+pmIcon+' '+(venta.payMethod||'Efectivo')+'</span></div>';
   // Items
@@ -8767,6 +9061,7 @@ function showVentaTicket(venta){
     h+='<div class="ticket-client">👤 '+esc(venta.clientName||'')+(venta.clientPhone?' · '+esc(venta.clientPhone):'')+'</div>';
   }
   if(venta.note)h+='<div class="ticket-client" style="margin-top:6px;font-style:italic">📝 '+esc(venta.note)+'</div>';
+  h+=_facTicketHTML(venta);
   h+='</div>';
   h+='<div class="ticket-footer">¡Gracias por tu compra! · '+(SEDES[activeSede]||SEDES.cc).name+'</div>';
   h+='</div>'; // ticket-wrap
@@ -9936,6 +10231,7 @@ function renderSettings(){
       +(ownerPh?'<button onclick="sendRestockAlert()" style="width:100%;padding:10px;border-radius:var(--r-sm);border:none;background:#0B7A6B;color:#fff;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px">&#128172; Enviar alerta de stock ahora</button>':'')
       +'</div>';
   }
+  _facPintarAjustes();
   var ak=document.getElementById('apiKeySection');
   if(ak){
     var savedKey=getAnthropicKey();
@@ -15324,6 +15620,7 @@ function openBonoModal(editId){
   h+='<div class="row2">';
   h+='<div><span class="sh-lbl">Total sesiones</span><input id="bn_total" class="fld" type="number" min="1" max="50" inputmode="numeric" placeholder="10" value="'+(b?b.total:10)+'"></div>';
   if(!b)h+='<div><span class="sh-lbl">Precio (€)</span><input id="bn_price" class="fld" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value=""></div>';
+  if(!b)h+='</div><div><label class="sh-lbl" for="bn_cobro">Cobrado con</label><select id="bn_cobro" class="fld">'+PAY_METHODS.map(function(m){return '<option value="'+m+'">'+m+'</option>';}).join('')+'</select>';
   else h+='<div><span class="sh-lbl">Restantes</span><input id="bn_remaining" class="fld" type="number" min="0" value="'+b.remaining+'"></div>';
   h+='</div>';
   h+='<span class="sh-lbl">Fecha de caducidad (opcional)</span>';
@@ -15383,8 +15680,10 @@ function saveBono(editId){
         clientName:clientName,clientPhone:clientPhone,
         items:[{productName:'Bono '+total+' sesiones'+(service?' ('+service+')':''),qty:1,sellPrice:price,revenue:price,cost:0,profit:price,cat:'servicios'}],
         totalRevenue:price,totalProfit:price,totalCost:0,
-        payMethod:'bono',bonoId:bonoId
+        payMethod:'bono',bonoId:bonoId,
+        cobro:(function(){var c=(document.getElementById('bn_cobro')||{}).value;return PAY_METHODS.indexOf(c)>=0?c:'Efectivo';})()
       });
+      facturaliaProgramar();
       showToast('\u2713 Bono creado y contabilizado: '+fmt(price));
     }else{
       showToast('\u2713 Bono creado: '+total+' sesiones');
@@ -18367,9 +18666,9 @@ function saveDietToClient(clientId){
 function openCajaDia(){
   var today=_isoLocal(new Date());
   var ventasHoy=ventasActivas().filter(function(v){return v.date===today;});
-  var caja={Efectivo:0,Tarjeta:0,Bizum:0,Otros:0};
+  var caja={Efectivo:0,Tarjeta:0,Transferencia:0,Bizum:0,Otros:0};
   ventasHoy.forEach(function(v){
-    var pm=v.payMethod||'Efectivo';
+    var pm=_facMetodoDe(v)||'Otros';
     if(caja[pm]!==undefined)caja[pm]+=v.totalRevenue||0;
     else caja.Otros+=v.totalRevenue||0;
   });
@@ -18380,7 +18679,7 @@ function openCajaDia(){
   h+='<div class="sh-body">';
   h+='<div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">'+new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+'</div>';
   // Breakdown
-  [['Efectivo','💵','var(--green)'],['Tarjeta','💳','var(--blue)'],['Bizum','📲','var(--purple)'],['Otros','📦','var(--text2)']].forEach(function(row){
+  [['Efectivo','💵','var(--green)'],['Tarjeta','💳','var(--blue)'],['Transferencia','🏦','var(--blue)'],['Bizum','📲','var(--purple)'],['Otros','📦','var(--text2)']].forEach(function(row){
     if(!caja[row[0]])return;
     h+='<div style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--surface2);border-radius:var(--r-md);margin-bottom:8px">';
     h+='<span style="font-size:22px">'+row[1]+'</span>';
@@ -19470,7 +19769,7 @@ function openAdvancedVentasFilter(){
   h+='<span class="sh-lbl">Buscar (cliente o producto)</span>';
   h+='<input id="vfQ" class="fld" placeholder="Nombre cliente, producto..." value="'+esc(_ventaFilters.q)+'">';
   h+='<span class="sh-lbl">Método de pago</span>';
-  h+='<select id="vfMethod" class="fld"><option value="">Todos</option><option value="Efectivo"'+ (_ventaFilters.method==='Efectivo'?' selected':'')+'>Efectivo</option><option value="Tarjeta"'+(_ventaFilters.method==='Tarjeta'?' selected':'')+'>Tarjeta</option><option value="Bizum"'+(_ventaFilters.method==='Bizum'?' selected':'')+'>Bizum</option></select>';
+  h+='<select id="vfMethod" class="fld"><option value="">Todos</option><option value="Efectivo"'+ (_ventaFilters.method==='Efectivo'?' selected':'')+'>Efectivo</option><option value="Tarjeta"'+(_ventaFilters.method==='Tarjeta'?' selected':'')+'>Tarjeta</option><option value="Transferencia"'+(_ventaFilters.method==='Transferencia'?' selected':'')+'>Transferencia</option><option value="Bizum"'+(_ventaFilters.method==='Bizum'?' selected':'')+'>Bizum</option></select>';
   h+='<div class="row2"><div><span class="sh-lbl">Desde</span><input id="vfFrom" type="date" class="fld" value="'+_ventaFilters.dateFrom+'"></div>';
   h+='<div><span class="sh-lbl">Hasta</span><input id="vfTo" type="date" class="fld" value="'+_ventaFilters.dateTo+'"></div></div>';
   h+='<div class="sh-actions"><button class="sbtn gho" onclick="clearVentaFilters()">Limpiar</button><button class="sbtn pri" onclick="applyVentaFilters()">Aplicar filtro</button></div>';
@@ -22148,6 +22447,7 @@ function _ventaDeTaller(w,workshopId,attendeeKey,af,wsName){
   sd().ventas.push(venta);
   sd().ventaCounter++;
   save();fbSave();
+  facturaliaProgramar();
   return venta;
 }
 

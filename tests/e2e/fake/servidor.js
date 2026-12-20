@@ -9,7 +9,7 @@ const { join, normalize } = require('node:path');
 const RAIZ = join(__dirname, '..', '..', '..');
 const DB_HOST = 'centrocuidatecoin-default-rtdb.europe-west1.firebasedatabase.app';
 const SDK = readFileSync(join(__dirname, 'firebase-fake-sdk.js'), 'utf8');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 function podar(v) {
   if (v === null || v === undefined) return undefined;
